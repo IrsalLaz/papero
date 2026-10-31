@@ -1,0 +1,59 @@
+import { useEffect, useRef } from 'react';
+import type { PageSource } from '@/core/document/types';
+import { type RenderPriority, renderPage } from '@/core/render/page-renderer';
+import { cn } from '@/lib/cn';
+
+interface PageCanvasProps {
+  source: PageSource;
+  /** CSS pixels; the bitmap is rendered at this size times the device pixel ratio. */
+  width: number;
+  height: number;
+  label: string;
+  priority?: RenderPriority;
+  /** Lets thumbnails wait until they scroll into view. */
+  enabled?: boolean;
+  className?: string;
+}
+
+export function PageCanvas({
+  source,
+  width,
+  height,
+  label,
+  priority = 'low',
+  enabled = true,
+  className,
+}: PageCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (!enabled || width <= 0) return;
+    let cancelled = false;
+    renderPage(source, width * window.devicePixelRatio, priority).then(
+      (bitmap) => {
+        const canvas = canvasRef.current;
+        if (cancelled || !canvas) return;
+        // Draw right away: the renderer may close cached bitmaps on a later task.
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
+      },
+      (error: unknown) => {
+        if (!cancelled) console.error('Page render failed', error);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [source, width, priority, enabled]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      role="img"
+      aria-label={label}
+      style={{ width, height }}
+      className={cn('block bg-white', className)}
+    />
+  );
+}

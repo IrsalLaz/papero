@@ -33,6 +33,22 @@
     "incorrect": "Wrong password. Try again.",
     "submit": "Open"
   },
+  "editor": {
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages",
+    "pageOf": "Page {{number}} of {{total}}",
+    "pageImage": "Preview of page {{number}}",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "pages": {
+    "label": "Pages",
+    "select": "Page {{number}}"
+  },
+  "export": {
+    "button": "Export",
+    "comingSoon": "Export is coming soon"
+  },
   "import": {
     "unsupported": "{{fileName}} is not supported. Use PDF, JPG, PNG or WEBP.",
     "docxLater": "Word support is coming soon. For now, save {{fileName}} as a PDF from Word.",

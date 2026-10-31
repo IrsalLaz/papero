@@ -33,6 +33,22 @@
     "incorrect": "Kata sandi salah. Coba lagi.",
     "submit": "Buka"
   },
+  "editor": {
+    "pageCount_one": "{{count}} halaman",
+    "pageCount_other": "{{count}} halaman",
+    "pageOf": "Halaman {{number}} dari {{total}}",
+    "pageImage": "Pratinjau halaman {{number}}",
+    "undo": "Urungkan",
+    "redo": "Ulangi"
+  },
+  "pages": {
+    "label": "Daftar halaman",
+    "select": "Halaman {{number}}"
+  },
+  "export": {
+    "button": "Export",
+    "comingSoon": "Export segera hadir"
+  },
   "import": {
     "unsupported": "{{fileName}} tidak didukung. Gunakan PDF, JPG, PNG, atau WEBP.",
     "docxLater": "Dukungan Word segera hadir. Untuk sementara, simpan {{fileName}} sebagai PDF dari Word.",
