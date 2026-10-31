@@ -2,7 +2,7 @@
 
 Editor dokumen berbasis web untuk merapikan hasil foto/scan, menandatangani, lalu mengekspor ke PDF atau gambar. **Semua proses berjalan di browser**, dan file Anda tidak pernah diunggah ke server.
 
-> **Status:** tahap M2 (export dasar) selesai. Sudah bisa: upload PDF dan gambar, mengelola halaman, undo/redo, serta export ke PDF (A4, F4, Letter, ukuran asli) atau JPG/PNG dalam ZIP. Berikutnya M3: crop, perspektif, rotate, serta posisi dan skala. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
+> **Status:** tahap M3 (geometri) selesai. Sudah bisa: upload PDF dan gambar, foto dirapikan otomatis, potong, perspektif, putar, luruskan, posisi di kertas, kelola halaman, undo/redo, serta export ke PDF atau JPG/PNG. Berikutnya M4: filter dan efek scan. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
 >
 > `pdf-scan-like` adalah nama kerja; nama produk belum ditetapkan.
 
@@ -43,7 +43,7 @@ Baseline per Oktober 2026. Saat scaffold, pakai rilis stabil terbaru dalam versi
 | UI | React 19.x, Tailwind CSS 4.x, shadcn/ui (Radix UI), lucide-react |
 | State | Zustand 5 + Immer |
 | PDF | pdfjs-dist 6.x (render), @cantoo/pdf-lib + fontkit (tulis) |
-| Gambar | OpenCV.js 4.x di Web Worker, WebGL2 untuk pratinjau filter |
+| Gambar | TypeScript murni di Web Worker: deteksi tepi, warp perspektif, filter |
 | Anotasi | Konva + react-konva |
 | Word dan HEIC | docx-preview + html-to-image, libheif-js |
 | Penyimpanan dan offline | Dexie 4 (IndexedDB), OPFS, vite-plugin-pwa |
