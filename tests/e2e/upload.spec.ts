@@ -28,17 +28,19 @@ test('imports a PDF and an image as pages', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'Pratinjau halaman 3' })).toBeVisible();
 });
 
-test('explains formats that are not supported yet', async ({ page }) => {
+test('explains files it cannot open', async ({ page }) => {
   await page.goto('/');
   await uploadFiles(page, [
+    { name: 'data.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from('PK') },
     {
-      name: 'surat.docx',
+      name: 'rusak.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: Buffer.from('PK'),
     },
   ]);
 
-  await expect(page.getByText(/Dukungan Word segera hadir/)).toBeVisible();
+  await expect(page.getByText('data.xlsx tidak didukung', { exact: false })).toBeVisible();
+  await expect(page.getByText('rusak.docx tidak bisa dibuka', { exact: false })).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Rapikan dokumen tanpa mengunggahnya' }),
   ).toBeVisible();
