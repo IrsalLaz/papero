@@ -1,0 +1,9 @@
+{
+  "app": {
+    "name": "pdf-scan-like",
+    "language": {
+      "label": "Language",
+      "switchTo": "Ganti ke Bahasa Indonesia"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "app": {
+    "name": "pdf-scan-like",
+    "language": {
+      "label": "Bahasa",
+      "switchTo": "Switch to English"
+    }
+  }
+}
