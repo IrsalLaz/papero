@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vite/
+
+# Copied from node_modules/pdfjs-dist at dev/build time
+public/pdfjs/
+
+.env
+.env.*
+!.env.example
+*.local
+
+.DS_Store
+Thumbs.db
