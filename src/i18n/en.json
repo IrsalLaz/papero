@@ -43,7 +43,14 @@
   },
   "pages": {
     "label": "Pages",
-    "select": "Page {{number}}"
+    "select": "Page {{number}}",
+    "drag": {
+      "start": "Picked up page {{number}}.",
+      "over": "Page {{number}} is over position {{position}}.",
+      "end": "Page {{number}} moved to position {{position}}.",
+      "cancel": "Page move cancelled.",
+      "instructions": "Drag a thumbnail, or long-press it on touch screens, to reorder pages. The page menu can also move pages."
+    }
   },
   "export": {
     "button": "Export",

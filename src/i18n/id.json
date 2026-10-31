@@ -43,7 +43,14 @@
   },
   "pages": {
     "label": "Daftar halaman",
-    "select": "Halaman {{number}}"
+    "select": "Halaman {{number}}",
+    "drag": {
+      "start": "Halaman {{number}} diambil.",
+      "over": "Halaman {{number}} berada di posisi {{position}}.",
+      "end": "Halaman {{number}} dipindah ke posisi {{position}}.",
+      "cancel": "Pemindahan halaman dibatalkan.",
+      "instructions": "Seret thumbnail, atau tekan lama di layar sentuh, untuk mengubah urutan halaman. Menu halaman juga bisa memindahkan halaman."
+    }
   },
   "export": {
     "button": "Export",
