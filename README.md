@@ -2,7 +2,7 @@
 
 Editor dokumen berbasis web untuk merapikan hasil foto/scan, menandatangani, lalu mengekspor ke PDF atau gambar. **Semua proses berjalan di browser**, dan file Anda tidak pernah diunggah ke server.
 
-> **Status:** tahap M1 (fondasi dan upload) selesai. Sudah bisa: upload PDF dan gambar, melihat dan mengelola halaman, undo/redo. Berikutnya M2: export PDF dan gambar. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
+> **Status:** tahap M2 (export dasar) selesai. Sudah bisa: upload PDF dan gambar, mengelola halaman, undo/redo, serta export ke PDF (A4, F4, Letter, ukuran asli) atau JPG/PNG dalam ZIP. Berikutnya M3: crop, perspektif, rotate, serta posisi dan skala. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
 >
 > `pdf-scan-like` adalah nama kerja; nama produk belum ditetapkan.
 
@@ -54,7 +54,7 @@ Alasan setiap pilihan ada di [PRD.md §8](PRD.md#8-pendekatan-teknis).
 
 ## Memulai
 
-Prasyarat: Node.js 24 LTS (minimal 22.13) dan pnpm 12. Tanpa instalasi global, pnpm bisa dijalankan lewat `npx pnpm@12 <perintah>`.
+Prasyarat: Node.js 24 LTS (minimal 22.13) dan pnpm 12. pnpm versi lama ditolak (`engines.pnpm`), karena pnpm global versi lama mengabaikan field `packageManager` dan menulis ulang lockfile. Tanpa memperbarui pnpm global, jalankan lewat `npx pnpm@12 <perintah>`, misalnya `npx pnpm@12 dev`.
 
 ```bash
 pnpm install
