@@ -5,5 +5,10 @@
       "label": "Language",
       "switchTo": "Ganti ke Bahasa Indonesia"
     }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "notifications": "Notifications"
   }
 }

@@ -5,5 +5,10 @@
       "label": "Bahasa",
       "switchTo": "Switch to English"
     }
+  },
+  "common": {
+    "cancel": "Batal",
+    "close": "Tutup",
+    "notifications": "Notifikasi"
   }
 }
