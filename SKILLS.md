@@ -52,7 +52,9 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
 3. Cek lisensi: `pnpm view <pkg> license`. Harus MIT, Apache-2.0, BSD, atau ISC.
 4. Cek perawatan: rilis terakhir ≤ 12 bulan, issue kritis ditanggapi. Jika paket asli mati, cari fork yang dipelihara (contoh: `@cantoo/pdf-lib` menggantikan `pdf-lib`).
 5. Pastikan paket tidak memuat aset dari CDN atau mengirim telemetri saat runtime.
-6. Pasang: `pnpm add <pkg>` (atau `pnpm add -D` untuk dev tool). Versi terkunci lewat `pnpm-lock.yaml`.
+6. Pasang: `pnpm add <pkg>@<versi>` (atau `pnpm add -D` untuk dev tool). Versi terkunci lewat `pnpm-lock.yaml`.
+   - pnpm 12 menolak versi yang umurnya di bawah *minimum release age* (default 1 hari). Pilih versi yang sudah lewat batas itu (cek `pnpm view <pkg> time`).
+   - Jangan menambahkan `minimumReleaseAgeExclude` di `pnpm-workspace.yaml` untuk melewati kebijakan tersebut. Jika pnpm menambahkannya otomatis, hapus dan turunkan versinya.
 7. Ukur dampak bundle dengan `pnpm build`. Jika menambah > 50 KB gzip ke bundle awal, muat lewat `import()` dinamis.
 8. Commit tersendiri: `build(deps): add <pkg> for <alasan>`, terpisah dari commit fitur yang memakainya.
 
