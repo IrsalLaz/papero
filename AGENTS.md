@@ -95,14 +95,14 @@ Baseline per Oktober 2026. Saat scaffold atau upgrade, pakai rilis stabil terbar
 
 | Area | Pilihan |
 | --- | --- |
-| Runtime dev | Node.js 24 LTS (minimal 22.12), pnpm 10 |
+| Runtime dev | Node.js 24 LTS (minimal 22.13), pnpm 12 |
 | Bahasa | TypeScript 7.x, `strict: true` |
 | Build | Vite 8.x |
 | UI | React 19.x |
 | Styling | Tailwind CSS 4.x |
 | Komponen | shadcn/ui (Radix UI), lucide-react |
 | State | Zustand 5 + Immer |
-| Render PDF | pdfjs-dist 5.x |
+| Render PDF | pdfjs-dist 6.x |
 | Tulis PDF | @cantoo/pdf-lib + @pdf-lib/fontkit |
 | Pemrosesan gambar | OpenCV.js 4.x (@techstark/opencv-js), di Web Worker |
 | Pratinjau filter/noise | WebGL2, fallback Canvas 2D |
@@ -116,7 +116,7 @@ Baseline per Oktober 2026. Saat scaffold atau upgrade, pakai rilis stabil terbar
 | i18n | i18next + react-i18next |
 | Font | @fontsource-variable/inter (self-host) |
 | Lint/format | Biome 2 |
-| Tes | Vitest 4, Testing Library, Playwright |
+| Tes | Vitest 5, Testing Library, Playwright |
 
 Jika ada alat yang belum kompatibel dengan TypeScript 7, kunci di 6.0.x dan catat alasannya di README.
 

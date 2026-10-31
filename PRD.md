@@ -298,13 +298,13 @@ Satu-satunya lalu lintas jaringan adalah unduhan aset aplikasi dari server stati
 
 | Kebutuhan | Pilihan | Alasan |
 | --- | --- | --- |
-| Runtime dev | Node.js 24 LTS (minimal 22.12) + pnpm 10 | LTS dan didukung Vite 8. |
+| Runtime dev | Node.js 24 LTS (minimal 22.13) + pnpm 12 | LTS, didukung Vite 8 dan pdfjs-dist 6. |
 | Bahasa | TypeScript 7.x, mode `strict` | Rilis stabil terbaru dengan type-check native yang cepat. |
 | Build | Vite 8.x | Bundler Rolldown, build cepat, dukungan WASM dan worker bawaan. |
 | Framework UI | React 19.x | Ekosistem besar, mudah mencari kontributor. |
 | Styling dan komponen | Tailwind CSS 4.x + shadcn/ui (Radix UI) + lucide-react | Tampilan minimalis, aksesibilitas bawaan. |
 | State dan riwayat | Zustand 5 + Immer | Ringan; patch Immer dipakai untuk undo/redo. |
-| Render PDF | pdfjs-dist 5.x | Standar de facto, parsing di worker bawaan. |
+| Render PDF | pdfjs-dist 6.x | Standar de facto, parsing di worker bawaan. |
 | Tulis PDF | @cantoo/pdf-lib + @pdf-lib/fontkit | Fork pdf-lib yang masih dipelihara (pdf-lib asli tidak dirilis ulang sejak 2021). |
 | Pemrosesan gambar | OpenCV.js 4.x (@techstark/opencv-js) di Web Worker | Deteksi tepi, perspektif, remap untuk distort, ambang adaptif. |
 | Pratinjau filter dan noise | WebGL2 shader, fallback Canvas 2D | Real-time di HP. |
@@ -318,7 +318,7 @@ Satu-satunya lalu lintas jaringan adalah unduhan aset aplikasi dari server stati
 | i18n | i18next + react-i18next | Bahasa Indonesia default, Inggris. |
 | Font | Inter via @fontsource-variable/inter | Di-host sendiri, tanpa request ke Google Fonts. |
 | Lint dan format | Biome 2 | Satu alat, cepat, tidak bergantung pada API compiler TypeScript. |
-| Tes | Vitest 4 + Testing Library; Playwright untuk E2E | Unit, komponen, dan tes privasi jaringan. |
+| Tes | Vitest 5 + Testing Library; Playwright untuk E2E | Unit, komponen, dan tes privasi jaringan. |
 | Hosting | Hosting statis (Cloudflare Pages, Vercel, atau Netlify) | Tanpa server aplikasi untuk dipelihara. |
 
 Jika ada alat yang belum kompatibel dengan TypeScript 7, kunci di 6.0.x dan catat alasannya di README.

@@ -38,17 +38,17 @@ Baseline per Oktober 2026. Saat scaffold, pakai rilis stabil terbaru dalam versi
 
 | Area | Pilihan |
 | --- | --- |
-| Runtime dev | Node.js 24 LTS (minimal 22.12), pnpm 10 |
+| Runtime dev | Node.js 24 LTS (minimal 22.13), pnpm 12 |
 | Bahasa dan build | TypeScript 7.x, Vite 8.x |
 | UI | React 19.x, Tailwind CSS 4.x, shadcn/ui (Radix UI), lucide-react |
 | State | Zustand 5 + Immer |
-| PDF | pdfjs-dist 5.x (render), @cantoo/pdf-lib + fontkit (tulis) |
+| PDF | pdfjs-dist 6.x (render), @cantoo/pdf-lib + fontkit (tulis) |
 | Gambar | OpenCV.js 4.x di Web Worker, WebGL2 untuk pratinjau filter |
 | Anotasi | Konva + react-konva |
 | Word dan HEIC | docx-preview + html-to-image, libheif-js |
 | Penyimpanan dan offline | Dexie 4 (IndexedDB), OPFS, vite-plugin-pwa |
 | Lain-lain | Comlink, fflate, i18next, Inter (self-host) |
-| Kualitas | Biome 2, Vitest 4, Testing Library, Playwright |
+| Kualitas | Biome 2, Vitest 5, Testing Library, Playwright |
 
 Alasan setiap pilihan ada di [PRD.md §8](PRD.md#8-pendekatan-teknis).
 
@@ -56,7 +56,7 @@ Alasan setiap pilihan ada di [PRD.md §8](PRD.md#8-pendekatan-teknis).
 
 > Bagian ini berlaku setelah proyek di-scaffold.
 
-Prasyarat: Node.js 24 LTS (minimal 22.12) dan pnpm 10.
+Prasyarat: Node.js 24 LTS (minimal 22.13) dan pnpm 12. Tanpa instalasi global, pnpm bisa dijalankan lewat `npx pnpm@12 <perintah>`.
 
 ```bash
 pnpm install
