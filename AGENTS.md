@@ -87,7 +87,7 @@ docs(prd): clarify free edit scope
 
 Aplikasi web editor dokumen yang 100% berjalan di browser. Pengguna mengunggah PDF, gambar, atau Word; merapikan hasil foto/scan (crop, posisi, perspektif, rotate, distort, filter, efek noise ala scanner); menambah teks dan tanda tangan; lalu mengekspor ke PDF atau gambar. Target pengguna: pelajar/mahasiswa, pekerja kantoran, dan masyarakat umum. Detail lengkap ada di [PRD.md](PRD.md).
 
-Status saat ini: tahapan **M1 (fondasi dan upload) selesai**; berikutnya **M2 (export dasar)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
+Status saat ini: tahapan **M2 (export dasar) selesai**; berikutnya **M3 (geometri)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
 
 ## 4. Stack
 
@@ -131,11 +131,14 @@ src/
     document/       # model halaman, store + undo/redo, registry sumber biner
     pdf/            # pemuatan pdf.js, membuka PDF, kata sandi
     image/          # utilitas gambar; filter dan noise menyusul di M4
-    render/         # render halaman ke bitmap dengan cache LRU dan antrean prioritas
+    render/         # render halaman ke bitmap (cache LRU) dan rasterisasi halaman PDF
+    export/         # layout kertas, rencana per halaman, penyusun PDF, export gambar/ZIP
   features/
     upload/         # layar awal, pemilih file, drop zone, impor, dialog kata sandi
     editor/         # layout editor, top bar, tampilan halaman, shortcut
     pages/          # rail thumbnail, toolbar dan menu halaman
+    export/         # dialog export dan build di latar belakang
+  workers/          # Web Worker (Comlink): pdf-export.worker.ts
   hooks/            # hook React umum
   i18n/             # id.json, en.json, setup i18next
   lib/              # utilitas tanpa React (cn, id)
@@ -148,7 +151,9 @@ docs/
 public/             # aset statis; public/pdfjs/ disalin otomatis saat build (di-ignore git)
 ```
 
-Yang akan ditambahkan: `features/export/` (M2), `core/pipeline/` dan `workers/` (M3), serta `tools/` berisi satu folder per alat (M3 sampai M5).
+Yang akan ditambahkan: `core/pipeline/` dan worker OpenCV (M3), serta `tools/` berisi satu folder per alat (M3 sampai M5).
+
+Kode yang berjalan di worker (misalnya `core/export/build-pdf.ts`) tidak boleh memakai `document` atau `window`. Bila perlu API DOM, injeksikan sebagai fungsi, seperti `EncodeImage`.
 
 ## 6. Perintah
 
