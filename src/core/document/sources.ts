@@ -6,7 +6,15 @@ import type { SourceId } from './types';
  * history entries small and serializable.
  */
 export type LoadedSource =
-  | { kind: 'pdf'; id: SourceId; name: string; bytes: ArrayBuffer; pdf: PDFDocumentProxy }
+  | {
+      kind: 'pdf';
+      id: SourceId;
+      name: string;
+      bytes: ArrayBuffer;
+      pdf: PDFDocumentProxy;
+      /** Only in memory, never persisted: export needs it to decrypt the file again. */
+      password?: string;
+    }
   | { kind: 'image'; id: SourceId; name: string; blob: Blob };
 
 const sources = new Map<SourceId, LoadedSource>();

@@ -8,7 +8,7 @@ const fakePdf = {} as PDFDocumentProxy;
 
 function makeDeps(overrides: Partial<ImportDeps> = {}): ImportDeps {
   return {
-    openPdf: vi.fn(async () => fakePdf),
+    openPdf: vi.fn(async () => ({ pdf: fakePdf })),
     readPageSizes: vi.fn(async () => [
       { width: 595, height: 842 },
       { width: 842, height: 595 },
@@ -84,18 +84,21 @@ describe('importFiles', () => {
     ]);
   });
 
-  it('passes the file name along when asking for a password', async () => {
+  it('asks for a password by file name and keeps it with the source for export', async () => {
     const requestPassword = vi.fn(async () => 'secret');
     const deps = makeDeps({
-      openPdf: vi.fn(async (_bytes, ask) => {
-        await ask('required');
-        return fakePdf;
-      }),
+      openPdf: vi.fn(async (_bytes, ask) => ({
+        pdf: fakePdf,
+        password: (await ask('required')) ?? undefined,
+      })),
     });
 
     await importFiles([file('kontrak.pdf')], { ...options, requestPassword }, deps);
 
     expect(requestPassword).toHaveBeenCalledWith('kontrak.pdf', 'required');
+    expect(deps.registerSource).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'pdf', name: 'kontrak.pdf', password: 'secret' }),
+    );
   });
 
   it('still imports large files but warns about them', async () => {

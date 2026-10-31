@@ -18,11 +18,17 @@ export interface PageSize {
   height: number;
 }
 
+export interface OpenedPdf {
+  pdf: PDFDocumentProxy;
+  /** The password that opened the file, kept in memory so export can decrypt it too. */
+  password?: string;
+}
+
 /** Opens a PDF, asking for a password as many times as needed until it opens or the user gives up. */
 export async function openPdf(
   bytes: ArrayBuffer,
   requestPassword: RequestPassword,
-): Promise<PDFDocumentProxy> {
+): Promise<OpenedPdf> {
   const pdfjs = await loadPdfJs();
   let password: string | undefined;
 
@@ -34,7 +40,7 @@ export async function openPdf(
       ...PDFJS_ASSET_OPTIONS,
     });
     try {
-      return await task.promise;
+      return { pdf: await task.promise, password };
     } catch (error) {
       if (!(error instanceof pdfjs.PasswordException)) throw error;
       const reason: PasswordReason =

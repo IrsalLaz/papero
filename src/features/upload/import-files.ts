@@ -93,10 +93,12 @@ export async function importFiles(
 
 async function importPdf(file: File, options: ImportOptions, deps: ImportDeps): Promise<Page[]> {
   const bytes = await file.arrayBuffer();
-  const pdf = await deps.openPdf(bytes, (reason) => options.requestPassword(file.name, reason));
+  const { pdf, password } = await deps.openPdf(bytes, (reason) =>
+    options.requestPassword(file.name, reason),
+  );
   const sizes = await deps.readPageSizes(pdf);
   const sourceId = createId();
-  deps.registerSource({ kind: 'pdf', id: sourceId, name: file.name, bytes, pdf });
+  deps.registerSource({ kind: 'pdf', id: sourceId, name: file.name, bytes, pdf, password });
   return sizes.map((size, pageIndex) => ({
     id: createId(),
     source: { kind: 'pdf', sourceId, pageIndex, width: size.width, height: size.height },
