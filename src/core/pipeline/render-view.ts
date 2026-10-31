@@ -1,13 +1,18 @@
+import { drawAnnotations } from '@/core/annotate/draw-canvas';
 import { hasColorEdits } from '@/core/document/edits';
 import { getSource } from '@/core/document/sources';
 import type { PageEdits, PageSource } from '@/core/document/types';
 import { editedSize, isAxisAligned, rotatedSize } from '@/core/geometry/quad';
+import type { Raster } from '@/core/geometry/raster';
 import type { Corners } from '@/core/geometry/warp';
 import { releaseCanvas, renderPdfPage } from '@/core/render/rasterize';
 import { imageWorker, transferRaster } from './image-worker';
 
 /** The edits that change a page's pixels (layout only matters on paper). */
-export type PageView = Pick<PageEdits, 'rotation' | 'quad' | 'straighten' | 'filter' | 'scan'>;
+export type PageView = Pick<
+  PageEdits,
+  'rotation' | 'quad' | 'straighten' | 'filter' | 'scan' | 'annotations'
+>;
 
 export function viewOf(edits: PageEdits): PageView {
   return {
@@ -16,12 +21,20 @@ export function viewOf(edits: PageEdits): PageView {
     straighten: edits.straighten,
     filter: edits.filter,
     scan: edits.scan,
+    annotations: edits.annotations,
   };
 }
 
 /** A stable key for caches and effect dependencies. */
 export function viewKey(view: PageView): string {
-  return JSON.stringify([view.rotation, view.quad, view.straighten, view.filter, view.scan]);
+  return JSON.stringify([
+    view.rotation,
+    view.quad,
+    view.straighten,
+    view.filter,
+    view.scan,
+    view.annotations,
+  ]);
 }
 
 /** Mobile Safari refuses canvases much larger than this. */
@@ -88,24 +101,33 @@ export async function renderView(
   }
   if (result !== turned) releaseCanvas(turned);
 
-  const upright = view.straighten === 0 ? result : straightened(result, view.straighten);
-  return hasColorEdits(view) ? colorized(upright, view) : upright;
+  const page = view.straighten === 0 ? result : straightened(result, view.straighten);
+
+  // Filter, then annotations on top, then the scan effect over both: a signature should look
+  // scanned too (PRD F13).
+  const { filter, scan } = view;
+  if (hasColorEdits({ filter, scan: { ...scan, intensity: 0 } })) {
+    await inWorker(page, (raster) => imageWorker().filter(raster, filter));
+  }
+  await drawAnnotations(context(page), view.annotations, page.width, page.height);
+  if (scan.intensity > 0) await inWorker(page, (raster) => imageWorker().scan(raster, scan));
+  return page;
 }
 
-/** Filter, then scan effect, in the image worker. */
-async function colorized(input: HTMLCanvasElement, view: PageView): Promise<HTMLCanvasElement> {
-  const pixels = context(input).getImageData(0, 0, input.width, input.height);
-  const result = await imageWorker().colorize(
+/** Hands the canvas pixels to the image worker and paints back what it returns. */
+async function inWorker(
+  canvas: HTMLCanvasElement,
+  process: (raster: Raster) => Promise<Raster>,
+): Promise<void> {
+  const pixels = context(canvas).getImageData(0, 0, canvas.width, canvas.height);
+  const result = await process(
     transferRaster({ width: pixels.width, height: pixels.height, data: pixels.data }),
-    view.filter,
-    view.scan,
   );
-  context(input).putImageData(
+  context(canvas).putImageData(
     new ImageData(result.data as Uint8ClampedArray<ArrayBuffer>, result.width, result.height),
     0,
     0,
   );
-  return input;
 }
 
 async function renderTurned(

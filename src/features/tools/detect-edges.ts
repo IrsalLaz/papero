@@ -11,12 +11,13 @@ const DETECT_WIDTH = 640;
 export async function detectPageEdges(page: Page): Promise<Quad | null> {
   const canvas = await renderView(
     page.source,
-    // Detection needs the photo as taken: no crop, filter or scan effect.
+    // Detection needs the photo as taken: no crop, filter, annotations or scan effect.
     {
       rotation: page.edits.rotation,
       straighten: 0,
       filter: DEFAULT_EDITS.filter,
       scan: DEFAULT_EDITS.scan,
+      annotations: [],
     },
     DETECT_WIDTH,
   );

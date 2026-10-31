@@ -17,9 +17,13 @@ const api = {
     return detectDocument(source);
   },
 
-  /** The colour edits in pipeline order: filter first, then the scan effect. */
-  colorize(source: Raster, filter: FilterSettings, scan: ScanSettings): Raster {
+  filter(source: Raster, filter: FilterSettings): Raster {
     applyFilter(source, filter);
+    return transfer(source, [source.data.buffer as ArrayBuffer]);
+  },
+
+  /** Runs last, after annotations are drawn, so they look scanned too. */
+  scan(source: Raster, scan: ScanSettings): Raster {
     const result = applyScanEffect(source, scan);
     return transfer(result, [result.data.buffer as ArrayBuffer]);
   },
