@@ -79,6 +79,7 @@ pnpm dev          # server dev di http://localhost:5173
 | [PRD.md](PRD.md) | Kebutuhan produk: tujuan, persona, fitur, kriteria penerimaan, metrik, roadmap |
 | [AGENTS.md](AGENTS.md) | Aturan kerja untuk agen AI dan kontributor: git, privasi, stack, struktur, gaya kode |
 | [SKILLS.md](SKILLS.md) | Prosedur langkah demi langkah untuk tugas berulang |
+| [docs/changelog/](docs/changelog/) | Ringkasan fitur yang ditambahkan, diubah, dan dihapus di setiap tahapan development |
 
 ## Kontribusi
 
