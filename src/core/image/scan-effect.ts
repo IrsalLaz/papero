@@ -1,6 +1,5 @@
 import type { ScanSettings } from '@/core/document/types';
 import { boxBlur, type Raster } from '@/core/geometry/raster';
-import { warpPerspective } from '@/core/geometry/warp';
 
 /** Seeded PRNG: the same seed always gives the same sequence. */
 export function mulberry32(seed: number): () => number {
@@ -14,21 +13,21 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-/** A deterministic value in [0, 1) for a grid cell, independent of drawing order. */
-function cellNoise(seed: number, x: number, y: number): number {
+/** A deterministic 32-bit hash for a grid cell, independent of drawing order. */
+function cellHash(seed: number, x: number, y: number): number {
   let h =
     Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(x, 0xc2b2ae35) ^ Math.imul(y, 0x27d4eb2f);
   h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
   h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  return (h ^ (h >>> 16)) >>> 0;
 }
 
 /** Grain cells across the page width. Fixed, so a preview and a 300 DPI export share one pattern. */
 const GRAIN_CELLS_ACROSS = 1400;
 
 /**
- * Makes a page look like it went through a scanner (PRD F13): tone, slight blur, a small random
- * tilt, uneven lamp light, grain and dust, in that order. Every random choice comes from
+ * Makes a page look like it went through a scanner (PRD F13): slight blur, a small random tilt,
+ * then tone, uneven lamp light and grain in one pass, then dust. Every random choice comes from
  * `settings.seed` and is placed in page-relative units, so the effect looks the same at any
  * resolution. Returns the input untouched at intensity 0.
  */
@@ -48,28 +47,11 @@ export function applyScanEffect(raster: Raster, settings: ScanSettings): Raster 
 
   const { width, height } = raster;
   let out: Raster = { width, height, data: raster.data.slice() };
-  tone(out, settings.tone, strength);
   if (settings.blur) blur(out, strength);
   if (settings.skew) out = rotate(out, tilt);
-  lamp(out, lightAngle, strength);
-  if (settings.grain) grain(out, settings.seed, strength);
+  shade(out, settings, strength, lightAngle);
   if (settings.dust) dust(out, specks);
   return out;
-}
-
-/** Photocopy grey or aged warm paper: partly desaturated, blacks lifted a little. */
-function tone({ data }: Raster, kind: ScanSettings['tone'], strength: number): void {
-  const tint = kind === 'warm' ? [1, 0.965, 0.87] : [0.97, 0.97, 0.975];
-  const lift = 18 * strength;
-  for (let o = 0; o < data.length; o += 4) {
-    const gray =
-      0.2126 * (data[o] ?? 0) + 0.7152 * (data[o + 1] ?? 0) + 0.0722 * (data[o + 2] ?? 0);
-    for (let c = 0; c < 3; c++) {
-      const mixed = (data[o + c] ?? 0) * (1 - 0.6 * strength) + gray * 0.6 * strength;
-      const tinted = mixed * (1 - strength + strength * (tint[c] ?? 1));
-      data[o + c] = lift + tinted * (1 - lift / 255);
-    }
-  }
 }
 
 function blur(raster: Raster, strength: number): void {
@@ -86,55 +68,86 @@ function blur(raster: Raster, strength: number): void {
 
 /** Turns the page `degrees` clockwise around its centre; uncovered corners become white. */
 function rotate(raster: Raster, degrees: number): Raster {
-  const { width, height } = raster;
+  const { width, height, data } = raster;
+  const out = new Uint8ClampedArray(data.length).fill(255);
   const radians = (degrees * Math.PI) / 180;
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);
   const cx = width / 2;
   const cy = height / 2;
-  // Where each output corner comes from in the source: the inverse rotation.
-  const source = (x: number, y: number) =>
-    [cx + (x - cx) * cos + (y - cy) * sin, cy - (x - cx) * sin + (y - cy) * cos] as const;
-  return warpPerspective(
-    raster,
-    [source(0, 0), source(width, 0), source(width, height), source(0, height)],
-    width,
-    height,
-  );
-}
 
-/** A lamp off to one side: up to 10% darker on the far edge. */
-function lamp({ width, height, data }: Raster, angle: number, strength: number): void {
-  const dx = Math.cos(angle);
-  const dy = Math.sin(angle);
-  const span = Math.abs(dx) + Math.abs(dy);
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const t = ((x / width - 0.5) * dx + (y / height - 0.5) * dy) / span + 0.5;
-      const factor = 1 - 0.1 * strength * t;
+    // Source position of this row's first pixel centre (inverse rotation), then step along x.
+    const py = y + 0.5 - cy;
+    let sx = cx + (0.5 - cx) * cos + py * sin - 0.5;
+    let sy = cy - (0.5 - cx) * sin + py * cos - 0.5;
+    for (let x = 0; x < width; x++, sx += cos, sy -= sin) {
+      if (sx < 0 || sy < 0 || sx > width - 1 || sy > height - 1) continue;
+      const x0 = Math.floor(sx);
+      const y0 = Math.floor(sy);
+      const x1 = Math.min(width - 1, x0 + 1);
+      const y1 = Math.min(height - 1, y0 + 1);
+      const ax = sx - x0;
+      const ay = sy - y0;
+      const i00 = (y0 * width + x0) * 4;
+      const i10 = (y0 * width + x1) * 4;
+      const i01 = (y1 * width + x0) * 4;
+      const i11 = (y1 * width + x1) * 4;
       const o = (y * width + x) * 4;
-      data[o] = (data[o] ?? 0) * factor;
-      data[o + 1] = (data[o + 1] ?? 0) * factor;
-      data[o + 2] = (data[o + 2] ?? 0) * factor;
+      for (let c = 0; c < 3; c++) {
+        const top = (data[i00 + c] ?? 0) * (1 - ax) + (data[i10 + c] ?? 0) * ax;
+        const bottom = (data[i01 + c] ?? 0) * (1 - ax) + (data[i11 + c] ?? 0) * ax;
+        out[o + c] = top * (1 - ay) + bottom * ay;
+      }
     }
   }
+  return { width, height, data: out };
 }
 
-function grain({ width, height, data }: Raster, seed: number, strength: number): void {
-  const amplitude = 22 * strength;
+/**
+ * Tone (photocopy grey or aged warm paper: partly desaturated, blacks lifted), a lamp off to one
+ * side (up to 10% darker on the far edge) and grain, in one pass over the pixels.
+ */
+function shade(
+  { width, height, data }: Raster,
+  settings: ScanSettings,
+  strength: number,
+  lightAngle: number,
+): void {
+  const tint = settings.tone === 'warm' ? [1, 0.965, 0.87] : [0.97, 0.97, 0.975];
+  const keep = tint.map((t) => (1 - strength + strength * t) * (1 - (18 * strength) / 255));
+  const [keepR = 1, keepG = 1, keepB = 1] = keep;
+  const lift = 18 * strength;
+  const mix = 0.6 * strength;
+
+  const dx = Math.cos(lightAngle);
+  const dy = Math.sin(lightAngle);
+  const span = Math.abs(dx) + Math.abs(dy);
+  const amplitude = settings.grain ? 22 * strength : 0;
   const cells = GRAIN_CELLS_ACROSS / width;
+
   for (let y = 0; y < height; y++) {
     const cy = Math.floor(y * cells);
+    const rowLight = ((y / height - 0.5) * dy) / span + 0.5;
     for (let x = 0; x < width; x++) {
-      // Two uniforms summed: a cheap bell-shaped noise around zero.
-      const cx = Math.floor(x * cells);
-      const noise = (cellNoise(seed, cx, cy) + cellNoise(seed + 1, cx, cy) - 1) * amplitude;
       const o = (y * width + x) * 4;
-      data[o] = (data[o] ?? 0) + noise;
-      data[o + 1] = (data[o + 1] ?? 0) + noise;
-      data[o + 2] = (data[o + 2] ?? 0) + noise;
+      const r = data[o] ?? 0;
+      const g = data[o + 1] ?? 0;
+      const b = data[o + 2] ?? 0;
+      const gray = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const light = 1 - 0.1 * strength * (((x / width - 0.5) * dx) / span + rowLight);
+      const noise = amplitude ? grainAt(settings.seed, Math.floor(x * cells), cy) * amplitude : 0;
+      data[o] = (lift + (r + (gray - r) * mix) * keepR) * light + noise;
+      data[o + 1] = (lift + (g + (gray - g) * mix) * keepG) * light + noise;
+      data[o + 2] = (lift + (b + (gray - b) * mix) * keepB) * light + noise;
     }
   }
+}
+
+/** Bell-shaped noise in about [-1, 1] for a grain cell: two 16-bit halves of one hash, summed. */
+function grainAt(seed: number, x: number, y: number): number {
+  const h = cellHash(seed, x, y);
+  return ((h & 0xffff) + (h >>> 16)) / 65535 - 1;
 }
 
 function dust(

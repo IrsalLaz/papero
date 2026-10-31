@@ -72,44 +72,52 @@ function flattenBackground(raster: Raster): void {
   const w = Math.max(1, Math.floor(width / factor));
   const h = Math.max(1, Math.floor(height / factor));
 
-  for (let channel = 0; channel < 3; channel++) {
-    const small = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        let sum = 0;
-        let count = 0;
-        for (let dy = 0; dy < factor; dy++) {
-          const sy = y * factor + dy;
-          if (sy >= height) break;
-          for (let dx = 0; dx < factor; dx++) {
-            const sx = x * factor + dx;
-            if (sx >= width) break;
-            sum += data[(sy * width + sx) * 4 + channel] ?? 0;
-            count++;
-          }
-        }
-        small[y * w + x] = count ? sum / count : 255;
+  // Average every factor × factor block, all three channels in one pass.
+  const sums = [new Float32Array(w * h), new Float32Array(w * h), new Float32Array(w * h)];
+  for (let y = 0; y < h * factor; y++) {
+    const row = Math.floor(y / factor) * w;
+    for (let x = 0; x < w * factor; x++) {
+      const cell = row + Math.floor(x / factor);
+      const o = (y * width + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const sum = sums[c] as Float32Array;
+        sum[cell] = (sum[cell] ?? 0) + (data[o + c] ?? 0);
       }
     }
-    const background = boxBlur(dilate(small, w, h, 3), w, h, 4, 2);
+  }
+  const area = factor * factor;
+  const backgrounds = sums.map((sum) => {
+    for (let i = 0; i < sum.length; i++) sum[i] = (sum[i] ?? 0) / area;
+    return boxBlur(dilate(sum, w, h, 3), w, h, 4, 2);
+  });
 
-    for (let y = 0; y < height; y++) {
-      const fy = Math.min(h - 1, Math.max(0, (y + 0.5) / factor - 0.5));
-      const y0 = Math.floor(fy);
-      const y1 = Math.min(h - 1, y0 + 1);
-      const ty = fy - y0;
-      for (let x = 0; x < width; x++) {
-        const fx = Math.min(w - 1, Math.max(0, (x + 0.5) / factor - 0.5));
-        const x0 = Math.floor(fx);
-        const x1 = Math.min(w - 1, x0 + 1);
-        const tx = fx - x0;
-        const top =
-          (background[y0 * w + x0] ?? 255) * (1 - tx) + (background[y0 * w + x1] ?? 255) * tx;
-        const bottom =
-          (background[y1 * w + x0] ?? 255) * (1 - tx) + (background[y1 * w + x1] ?? 255) * tx;
+  // Bilinear weights per column, computed once and shared by every row and channel.
+  const x0s = new Int32Array(width);
+  const x1s = new Int32Array(width);
+  const txs = new Float32Array(width);
+  for (let x = 0; x < width; x++) {
+    const fx = Math.min(w - 1, Math.max(0, (x + 0.5) / factor - 0.5));
+    x0s[x] = Math.floor(fx);
+    x1s[x] = Math.min(w - 1, (x0s[x] ?? 0) + 1);
+    txs[x] = fx - (x0s[x] ?? 0);
+  }
+
+  for (let y = 0; y < height; y++) {
+    const fy = Math.min(h - 1, Math.max(0, (y + 0.5) / factor - 0.5));
+    const row0 = Math.floor(fy) * w;
+    const row1 = Math.min(h - 1, Math.floor(fy) + 1) * w;
+    const ty = fy - Math.floor(fy);
+    for (let x = 0; x < width; x++) {
+      const x0 = x0s[x] ?? 0;
+      const x1 = x1s[x] ?? 0;
+      const tx = txs[x] ?? 0;
+      const o = (y * width + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const bg = backgrounds[c] as Float32Array;
+        const top = (bg[row0 + x0] ?? 255) * (1 - tx) + (bg[row0 + x1] ?? 255) * tx;
+        const bottom = (bg[row1 + x0] ?? 255) * (1 - tx) + (bg[row1 + x1] ?? 255) * tx;
         const paper = Math.max(1, top * (1 - ty) + bottom * ty);
-        const o = (y * width + x) * 4 + channel;
-        data[o] = Math.min(255, ((data[o] ?? 0) / paper) * 255);
+        data[o + c] = ((data[o + c] ?? 0) / paper) * 255;
       }
     }
   }
