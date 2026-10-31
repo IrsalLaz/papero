@@ -213,8 +213,13 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
 
 **Aturan**
 
-- Halaman PDF tanpa edit geometri, filter, atau efek scan memakai **jalur vektor**: `copyPages` dari dokumen sumber, lalu anotasi digambar sebagai objek PDF.
+- Halaman PDF tanpa edit geometri, filter, atau efek scan memakai **jalur vektor**:
+  - ukurannya sudah sama dengan kertas tujuan (selisih < 1 pt) → `copyPages` apa adanya, sehingga link dan anotasi ikut;
+  - ukurannya beda → `embedPage` dengan bounding box = CropBox, lalu `drawPage` di tengah kertas. `/Rotate` ditangani `embeddedPagePlacement`, karena `embedPage` mengabaikannya.
 - Halaman lain memakai **jalur raster**: render pipeline pada DPI pilihan → encode → `drawImage` memenuhi halaman.
+- Kode: `core/export/plan.ts` (keputusan per halaman, murni), `core/export/build-pdf.ts` (pdf-lib, tanpa DOM), `workers/pdf-export.worker.ts`, dan `core/export/export-pdf.ts` (client yang bisa di-abort).
+- PDF berpassword dibuka ulang dengan kata sandi yang disimpan di registry sumber (hanya di memori). Hasil export tidak dienkripsi, dan dialog memberi tahu pengguna.
+- `copyPages` dikelompokkan per sumber agar font yang dipakai bersama hanya ditulis sekali. Halaman yang digandakan butuh panggilan terpisah, karena satu objek halaman tidak boleh muncul dua kali di page tree.
 
 **Ukuran kertas (point, 1 pt = 1/72 inci)**
 
@@ -237,11 +242,11 @@ Ukuran piksel raster = `mm ÷ 25,4 × DPI`. Contoh A4 pada 200 DPI = 1654 × 233
 4. Simpan dengan `pdfDoc.save({ useObjectStreams: true })`, unduh lewat `<a download>` dan object URL, lalu `revokeObjectURL`.
 5. Jalankan seluruh export di worker dengan progress per halaman.
 6. Tes:
-   - halaman yang hanya diberi anotasi tetap bisa diekstrak teksnya (via `getTextContent` pdf.js);
-   - ukuran halaman sesuai tabel;
+   - unit (`build-pdf.test.ts`, environment Node): ukuran halaman, halaman yang disalin tetap punya Font tanpa XObject, halaman ber-`/Rotate`, duplikat, dan sumber berpassword;
+   - E2E (`export.spec.ts`): buka file unduhan dengan pdf-lib di Node dan periksa ukuran serta resource-nya;
    - 20 halaman selesai ≤ 10 detik di mesin acuan.
 
-**Selesai bila:** semua tes lolos dan estimasi ukuran file di dialog export mendekati hasil sebenarnya (selisih ≤ 20%).
+**Selesai bila:** semua tes lolos. Dialog menampilkan ukuran file yang tepat, karena file dibangun di latar belakang sebelum tombol Unduh aktif.
 
 ---
 
