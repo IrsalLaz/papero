@@ -3,11 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import type { Page } from '@/core/document/types';
 import { cn } from '@/lib/cn';
+import { CropPanel } from './CropPanel';
+import { PerspectivePanel } from './PerspectivePanel';
 import { useSelectedPage } from './page-edits';
 import { RotatePanel } from './RotatePanel';
 import { closeTool, type ToolId, useToolStore } from './tool-store';
 
 const PANELS: Partial<Record<ToolId, ComponentType<{ page: Page }>>> = {
+  crop: CropPanel,
+  perspective: PerspectivePanel,
   rotate: RotatePanel,
 };
 

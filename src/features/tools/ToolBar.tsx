@@ -1,4 +1,4 @@
-import { type LucideIcon, RotateCw } from 'lucide-react';
+import { Crop, type LucideIcon, RotateCw, Scan } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
 import { type ToolId, toggleTool, useToolStore } from './tool-store';
@@ -11,6 +11,8 @@ interface ToolButton {
 
 /** PRD UX principle 3: at most seven main tools, each with an icon and a text label. */
 export const TOOLS: readonly ToolButton[] = [
+  { id: 'crop', icon: Crop, shortcut: 'C' },
+  { id: 'perspective', icon: Scan, shortcut: 'P' },
   { id: 'rotate', icon: RotateCw, shortcut: 'R' },
 ];
 

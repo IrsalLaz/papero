@@ -1,8 +1,11 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDocumentStore } from '@/core/document/store';
-import { editedSize } from '@/core/geometry/quad';
-import { viewOf } from '@/core/pipeline/render-view';
+import { editedSize, rotatedSize } from '@/core/geometry/quad';
+import { type PageView as PageViewEdits, viewOf } from '@/core/pipeline/render-view';
 import { PageToolbar } from '@/features/pages/PageToolbar';
+import { QuadEditor } from '@/features/tools/QuadEditor';
+import { cropAspectFor, useToolStore } from '@/features/tools/tool-store';
 import { useElementSize } from '@/hooks/use-element-size';
 import { fitPage } from './fit-page';
 import { PageCanvas } from './PageCanvas';
@@ -11,19 +14,35 @@ import { PageCanvas } from './PageCanvas';
 const MARGIN_X = 32;
 /** Taller than MARGIN_X so the page toolbar at the bottom never covers the page. */
 const MARGIN_Y = 64;
+/** While cropping the page toolbar is hidden, so corner handles only need room to be grabbed. */
+const MARGIN_Y_EDITING = 32;
 
 export function PageView() {
   const { t } = useTranslation();
   const pages = useDocumentStore((state) => state.doc.pages);
   const selectedPageId = useDocumentStore((state) => state.selectedPageId);
+  const tool = useToolStore((state) => state.active);
+  const cropAspect = useToolStore((state) => state.cropAspect);
   const [areaRef, area] = useElementSize<HTMLDivElement>();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const index = pages.findIndex((page) => page.id === selectedPageId);
   const page = pages[index];
-  const fitted = page
-    ? fitPage(editedSize(page.source, page.edits), {
+  // While cropping, show the whole turned page so the handles can reach every edge.
+  const editingQuad = tool === 'crop' || tool === 'perspective';
+
+  let view: PageViewEdits | null = null;
+  let size = null;
+  if (page) {
+    view = editingQuad ? { rotation: page.edits.rotation, straighten: 0 } : viewOf(page.edits);
+    size = editingQuad
+      ? rotatedSize(page.source, page.edits.rotation)
+      : editedSize(page.source, page.edits);
+  }
+  const fitted = size
+    ? fitPage(size, {
         width: area.width - MARGIN_X * 2,
-        height: area.height - MARGIN_Y * 2,
+        height: area.height - (editingQuad ? MARGIN_Y_EDITING : MARGIN_Y) * 2,
       })
     : null;
 
@@ -32,19 +51,34 @@ export function PageView() {
       ref={areaRef}
       className="relative grid h-full place-items-center overflow-hidden bg-canvas"
     >
-      {page && fitted && (
-        <PageCanvas
-          key={page.id}
-          source={page.source}
-          view={viewOf(page.edits)}
-          width={fitted.width}
-          height={fitted.height}
-          priority="high"
-          label={t('editor.pageImage', { number: index + 1 })}
-          className="rounded-sm shadow-lg ring-1 ring-black/5"
-        />
+      {page && view && fitted && (
+        <div className="relative" style={{ width: fitted.width, height: fitted.height }}>
+          <PageCanvas
+            key={page.id}
+            canvasRef={canvasRef}
+            source={page.source}
+            view={view}
+            width={fitted.width}
+            height={fitted.height}
+            priority="high"
+            label={t('editor.pageImage', { number: index + 1 })}
+            className="rounded-sm shadow-lg ring-1 ring-black/5"
+          />
+          {editingQuad && (
+            <QuadEditor
+              key={`${page.id}-${tool}`}
+              page={page}
+              mode={tool}
+              aspect={tool === 'crop' ? cropAspectFor(cropAspect, fitted) : null}
+              width={fitted.width}
+              height={fitted.height}
+              canvasRef={canvasRef}
+            />
+          )}
+        </div>
       )}
-      <PageToolbar />
+      {/* Hidden while cropping: on phones it would sit over the bottom corner handles. */}
+      {!editingQuad && <PageToolbar />}
     </div>
   );
 }

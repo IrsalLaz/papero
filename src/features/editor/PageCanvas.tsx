@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import type { PageSource } from '@/core/document/types';
 import { type PageView, viewKey } from '@/core/pipeline/render-view';
 import { type RenderPriority, renderPage } from '@/core/render/page-renderer';
@@ -17,6 +17,8 @@ interface PageCanvasProps {
   /** Lets thumbnails wait until they scroll into view. */
   enabled?: boolean;
   className?: string;
+  /** Receives the canvas element too, e.g. for the crop magnifier. */
+  canvasRef?: RefObject<HTMLCanvasElement | null>;
 }
 
 export function PageCanvas({
@@ -28,6 +30,7 @@ export function PageCanvas({
   priority = 'low',
   enabled = true,
   className,
+  canvasRef: externalRef,
 }: PageCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stableView = useStableValue(view, viewKey(view));
@@ -55,7 +58,10 @@ export function PageCanvas({
 
   return (
     <canvas
-      ref={canvasRef}
+      ref={(element) => {
+        canvasRef.current = element;
+        if (externalRef) externalRef.current = element;
+      }}
       role="img"
       aria-label={label}
       style={{ width, height }}

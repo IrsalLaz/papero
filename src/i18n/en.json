@@ -122,5 +122,27 @@
     "matchAll": "Use this rotation on all pages",
     "matched_one": "Rotation applied to {{count}} page.",
     "matched_other": "Rotation applied to {{count}} pages."
+  },
+  "crop": {
+    "aspect": "Aspect ratio",
+    "free": "Free",
+    "hint": "Drag the corners to crop. Arrow keys move the focused corner, Shift for bigger steps.",
+    "reset": "Remove crop",
+    "overlay": "Crop area"
+  },
+  "perspective": {
+    "detect": "Detect edges",
+    "hint": "Drag the four corners to the edges of the paper. The result is straightened into a rectangle.",
+    "reset": "Remove perspective",
+    "notFound": "No paper edges found. Drag the corners by hand.",
+    "failed": "Edge detection failed. Please try again.",
+    "overlay": "Perspective corners"
+  },
+  "quad": {
+    "handle": "corner handle",
+    "topLeft": "Top-left corner",
+    "topRight": "Top-right corner",
+    "bottomRight": "Bottom-right corner",
+    "bottomLeft": "Bottom-left corner"
   }
 }

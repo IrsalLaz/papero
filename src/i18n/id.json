@@ -122,5 +122,27 @@
     "matchAll": "Samakan rotasi semua halaman",
     "matched_one": "Rotasi disamakan untuk {{count}} halaman.",
     "matched_other": "Rotasi disamakan untuk {{count}} halaman."
+  },
+  "crop": {
+    "aspect": "Rasio",
+    "free": "Bebas",
+    "hint": "Tarik sudut untuk memotong. Panah keyboard menggeser sudut yang dipilih, Shift untuk langkah besar.",
+    "reset": "Hapus potongan",
+    "overlay": "Area potong"
+  },
+  "perspective": {
+    "detect": "Deteksi tepi otomatis",
+    "hint": "Tarik keempat sudut ke tepi kertas. Hasilnya diluruskan menjadi persegi panjang.",
+    "reset": "Hapus perspektif",
+    "notFound": "Tepi kertas tidak ditemukan. Tarik sudutnya secara manual.",
+    "failed": "Deteksi tepi gagal. Coba lagi.",
+    "overlay": "Sudut perspektif"
+  },
+  "quad": {
+    "handle": "pegangan sudut",
+    "topLeft": "Sudut kiri atas",
+    "topRight": "Sudut kanan atas",
+    "bottomRight": "Sudut kanan bawah",
+    "bottomLeft": "Sudut kiri bawah"
   }
 }
