@@ -3,15 +3,21 @@ import { createId } from '@/lib/id';
 
 export type ToastTone = 'info' | 'warning' | 'error';
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface Toast {
   id: string;
   tone: ToastTone;
   message: string;
+  action?: ToastAction;
 }
 
 interface ToastStore {
   toasts: Toast[];
-  show: (tone: ToastTone, message: string) => void;
+  show: (tone: ToastTone, message: string, action?: ToastAction) => void;
   dismiss: (id: string) => void;
 }
 
@@ -21,9 +27,11 @@ const MAX_VISIBLE = 4;
 export const useToastStore = create<ToastStore>()((set, get) => ({
   toasts: [],
 
-  show(tone, message) {
+  show(tone, message, action) {
     const id = createId();
-    set((state) => ({ toasts: [...state.toasts, { id, tone, message }].slice(-MAX_VISIBLE) }));
+    set((state) => ({
+      toasts: [...state.toasts, { id, tone, message, action }].slice(-MAX_VISIBLE),
+    }));
     setTimeout(() => get().dismiss(id), DURATION_MS[tone]);
   },
 
@@ -32,6 +40,6 @@ export const useToastStore = create<ToastStore>()((set, get) => ({
   },
 }));
 
-export function showToast(tone: ToastTone, message: string): void {
-  useToastStore.getState().show(tone, message);
+export function showToast(tone: ToastTone, message: string, action?: ToastAction): void {
+  useToastStore.getState().show(tone, message, action);
 }

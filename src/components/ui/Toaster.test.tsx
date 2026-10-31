@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Toaster } from './Toaster';
 import { showToast, useToastStore } from './toast-store';
 
@@ -19,6 +19,17 @@ describe('Toaster', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Tutup' }));
     expect(region).not.toHaveTextContent('File besar');
+  });
+
+  it('runs the toast action and closes the toast', async () => {
+    const onClick = vi.fn();
+    render(<Toaster />);
+    act(() => showToast('info', 'Halaman dihapus', { label: 'Urungkan', onClick }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Urungkan' }));
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(screen.queryByText('Halaman dihapus')).not.toBeInTheDocument();
   });
 
   it('keeps only the most recent toasts', () => {

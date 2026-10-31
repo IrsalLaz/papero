@@ -46,6 +46,18 @@ export function Toaster() {
               )}
             />
             <p className="flex-1">{toast.message}</p>
+            {toast.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.action?.onClick();
+                  dismiss(toast.id);
+                }}
+                className="-my-1 rounded-md px-2 py-1 font-medium text-accent hover:bg-accent-soft"
+              >
+                {toast.action.label}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
