@@ -1,106 +1,96 @@
 # pdf-scan-like
 
-Editor dokumen berbasis web untuk merapikan hasil foto/scan, menandatangani, lalu mengekspor ke PDF atau gambar. **Semua proses berjalan di browser**, dan file Anda tidak pernah diunggah ke server.
+A web app for tidying up photographed or scanned documents, signing them, and exporting them as PDF or images. **Everything runs in your browser**: your files are never uploaded to a server.
 
-> **Status:** tahap M6 (Word, HEIC, dan pengerasan) selesai; keenam tahapan MVP sudah dibangun. Sudah bisa: upload PDF, Word (.docx), gambar, dan HEIC (di browser yang bisa membacanya), foto dirapikan otomatis (tepi dan filter Kertas), potong, perspektif, putar, luruskan, posisi di kertas, filter Kertas/Putih/Hitam-putih/Abu-abu, efek scan, teks, pena, stabilo, whiteout, tanda tangan (gambar atau unggah, tersimpan di perangkat), kelola halaman, undo/redo, serta export ke PDF atau JPG/PNG. Ada tes E2E untuk privasi jaringan, aksesibilitas (nama kontrol, kontras, target sentuh, keyboard), dan performa (export 20 halaman ≤ 10 detik). Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
->
-> `pdf-scan-like` adalah nama kerja; nama produk belum ditetapkan.
+> `pdf-scan-like` is a working name; the product name is not final yet.
 
-## Fitur yang direncanakan
+## What it does
 
-**MVP**
+- **Opens** PDF (including password-protected ones), Word (.docx), JPG, PNG, WEBP, and HEIC files. Several files can be combined into one document.
+- **Tidies up photos automatically**: when you add a photo of a document, it is cropped to the paper's edges and given the Paper filter.
+- **Fixes the page**: crop, perspective correction (with automatic edge detection), rotate, straighten a tilted photo, and position the page on A4, F4, or Letter paper.
+- **Cleans up the colours** with the Original, Paper, White, Black & white, and Grey filters, plus brightness and contrast.
+- **Makes a document look scanned** with grain, dust specks, a slight tilt, and a light blur.
+- **Annotates**: text, pen, highlighter, and whiteout.
+- **Signs**: draw a signature or upload a photo of one. Its white background is removed automatically, and you can save it on your device for later.
+- **Manages pages**: reorder, duplicate, and delete pages, with undo and redo.
+- **Exports** to PDF (A4, F4, Letter, or the original size) or to JPG/PNG. A multi-page image export downloads as a ZIP file.
 
-- Upload PDF, gambar (JPG, PNG, WEBP, HEIC), dan Word (.docx)
-- Deteksi tepi otomatis, crop, posisi dan skala, perspektif, rotate
-- Filter: Asli, Kertas, Putih, Hitam-putih, Grayscale
-- Efek scan (noise) agar dokumen tampak seperti hasil scanner
-- Free edit: teks, pena, stabilo, whiteout
-- Sisip gambar dan tanda tangan (hapus latar putih otomatis)
-- Kelola halaman: urutkan, hapus, duplikat, gabung file
-- Export PDF (A4, F4, Letter) dan gambar (JPG/PNG, ZIP)
-- Undo/redo
+The interface is available in Indonesian and English and works on both phones and desktops.
 
-**Berikutnya:** distort (mesh warp), kamera langsung, autosave lokal, mode offline (PWA), lalu OCR.
+## Privacy
 
-Rincian lengkap ada di [PRD.md](PRD.md).
+- Files are read straight from your device, processed in memory, and the result is downloaded back to your device.
+- The server only hosts the app itself; no backend ever receives your documents.
+- All fonts, scripts, and libraries are hosted with the app, so nothing is loaded from third-party CDNs.
+- A Content Security Policy only allows network connections to the app's own origin.
 
-## Privasi
+## How to use it
 
-- File dibaca dengan File API dan diproses di browser (Web Worker + WebAssembly).
-- Server hanya menyajikan file aplikasi statis; tidak ada backend yang menerima dokumen.
-- Font, WASM, dan library di-host sendiri; tidak ada CDN pihak ketiga saat runtime.
-- Content Security Policy membatasi `connect-src` ke origin sendiri.
-- Tes E2E memastikan tidak ada request jaringan yang membawa isi atau nama file.
+1. **Open files.** Click **Choose files** or drag files onto the page. Use **Add files** to append more files to the same document.
+2. **Pick a page** in the page strip, then choose a tool from the toolbar:
 
-## Tech stack
+   | Tool | Shortcut | Use it to |
+   | --- | --- | --- |
+   | Crop | `C` | Drag the corners to cut away the edges, with a free or fixed aspect ratio |
+   | Perspective | `P` | Drag four corners to the paper's edges, or use **Detect edges**, to straighten a photo taken at an angle |
+   | Rotate | `R` | Rotate in 90° steps, or straighten a slightly tilted photo |
+   | Filter | `F` | Choose a colour filter and adjust brightness and contrast |
+   | Scan effect | `S` | Make the page look like it came out of a scanner |
+   | Annotate | `T` | Add text, write with the pen, highlight, or cover something with whiteout |
+   | Signature | `G` | Draw or upload a signature, then place it on the page |
+   | Position | `L` | Set the margin and how the page fits on the paper (also in the page menu) |
 
-Baseline per Oktober 2026. Saat scaffold, pakai rilis stabil terbaru dalam versi mayor berikut.
+   Most tools offer **Apply to all pages**. Click **Done** or press `Esc` to close a tool.
+3. **Manage pages** from the page strip: drag a thumbnail (or long-press it on a touch screen) to reorder pages, or open its menu to move, duplicate, or delete it.
+4. **Export.** Click **Export** (or press `Ctrl+S`), choose PDF or images, the paper size, orientation, and quality, then click **Download**.
 
-| Area | Pilihan |
+### Keyboard shortcuts
+
+| Keys | Action |
 | --- | --- |
-| Runtime dev | Node.js 24 LTS (minimal 22.13), pnpm 12 |
-| Bahasa dan build | TypeScript 7.x, Vite 8.x |
-| UI | React 19.x, Tailwind CSS 4.x, shadcn/ui (Radix UI), lucide-react |
-| State | Zustand 5 + Immer |
-| PDF | pdfjs-dist 6.x (render), @cantoo/pdf-lib + @cantoo/fontkit (tulis) |
-| Gambar | TypeScript murni di Web Worker: deteksi tepi, warp perspektif, filter, efek scan |
-| Anotasi | Overlay DOM + SVG sendiri, digambar ke canvas dan PDF |
-| Word dan HEIC | docx-preview (digambar lewat SVG), decoder HEIC bawaan browser |
-| Penyimpanan dan offline | IndexedDB (tanda tangan), Dexie 4 + OPFS dan vite-plugin-pwa (rencana) |
-| Lain-lain | Comlink, fflate, i18next, Inter/Lora/Caveat (self-host) |
-| Kualitas | Biome 2, Vitest 5, Testing Library, Playwright |
+| `Ctrl+Z` / `Ctrl+Shift+Z` or `Ctrl+Y` | Undo / redo |
+| `Ctrl+S` | Open the export dialog |
+| `Page Up` / `Page Down` | Previous / next page |
+| `Alt+↑` / `Alt+↓` | Move the selected page earlier / later |
+| `Delete` | Delete the selected page, or the selected annotation while annotating |
+| `Esc` | Deselect an annotation, or close the active tool |
 
-Alasan setiap pilihan ada di [PRD.md §8](PRD.md#8-pendekatan-teknis).
+On a Mac, use `Cmd` instead of `Ctrl`.
 
-## Memulai
+### Good to know
 
-Prasyarat: Node.js 24 LTS (minimal 22.13) dan pnpm 12. pnpm versi lama ditolak (`engines.pnpm`), karena pnpm global versi lama mengabaikan field `packageManager` dan menulis ulang lockfile. Tanpa memperbarui pnpm global, jalankan lewat `npx pnpm@12 <perintah>`, misalnya `npx pnpm@12 dev`.
+- **Vector quality is kept.** PDF pages with no crop, perspective, filter, or scan effect are copied as they are, so their text stays sharp and selectable. Edited pages and pages with the scan effect are exported as images.
+- **Word files are converted previews.** Layout and fonts may differ slightly from Word. For an exact result, save the file as a PDF from Word first.
+- **HEIC photos** open in browsers that can read them (Safari). In other browsers, convert them to JPG first. On an iPhone, go to Settings › Camera › Formats › Most Compatible.
+- **Exporting a password-protected PDF** produces a file without a password.
+
+## Running it locally
+
+Requires Node.js 22.13 or later (Node.js 24 LTS recommended). pnpm runs through `npx`, so it does not need to be installed globally.
 
 ```bash
-pnpm install
-pnpm dev          # server dev di http://localhost:5173
+npx -y pnpm@12.16.1 install
+npx -y pnpm@12.16.1 dev        # http://localhost:5173
 ```
 
-Sebelum menjalankan tes E2E pertama kali, pasang browser Playwright:
+To try the production build, which is what users get (including its Content Security Policy):
 
 ```bash
-pnpm exec playwright install chromium
+npx -y pnpm@12.16.1 build
+npx -y pnpm@12.16.1 preview    # http://localhost:4173
 ```
 
-| Perintah | Fungsi |
-| --- | --- |
-| `pnpm build` | Pemeriksaan tipe lalu build produksi ke `dist/` |
-| `pnpm preview` | Pratinjau hasil build |
-| `pnpm typecheck` | Pemeriksaan tipe |
-| `pnpm lint` / `pnpm format` | Biome |
-| `pnpm test` | Unit dan komponen (Vitest) |
-| `pnpm test:e2e` | End-to-end di Chrome desktop dan mobile (Playwright) |
+To open the app on a phone on the same Wi-Fi network, add `--host` (for example, `npx -y pnpm@12.16.1 dev --host`), then open the "Network" address shown in the terminal.
 
-Tes E2E berjalan terhadap build produksi. Setiap tes gagal bila ada error console (termasuk pelanggaran CSP) atau request selain `GET` ke origin aplikasi sendiri.
+## Hosting
 
-## Deploy
+`pnpm build` produces a static site in `dist/` that can be hosted anywhere, such as Cloudflare Pages, Vercel, or Netlify.
 
-Hasil `pnpm build` adalah situs statis dan bisa di-host di mana saja (Cloudflare Pages, Vercel, Netlify).
+- The Content Security Policy is added to `index.html` at build time.
+- `frame-ancestors` does not work in a `<meta>` tag, so set it as an HTTP header on your host: `Content-Security-Policy: frame-ancestors 'none'`.
+- `img-src` allows `data:` URLs: Word pages are drawn from SVG images, and Chrome only lets the app read those pixels when the SVG comes from a data URL. Data URLs never make a network request.
 
-- Content Security Policy sudah disisipkan ke `index.html` saat build.
-- `frame-ancestors` tidak berlaku lewat tag `<meta>`, jadi atur di header HTTP hosting: `Content-Security-Policy: frame-ancestors 'none'`.
-- Pengecualian CSP: `img-src` mengizinkan `data:`. Halaman Word digambar dari gambar SVG, dan Chrome hanya mengizinkan membaca piksel SVG foreignObject bila dimuat dari data URL, bukan blob URL. data URL tidak membuat request jaringan.
+## License
 
-## Dokumentasi
-
-| File | Isi |
-| --- | --- |
-| [PRD.md](PRD.md) | Kebutuhan produk: tujuan, persona, fitur, kriteria penerimaan, metrik, roadmap |
-| [AGENTS.md](AGENTS.md) | Aturan kerja untuk agen AI dan kontributor: git, privasi, stack, struktur, gaya kode |
-| [SKILLS.md](SKILLS.md) | Prosedur langkah demi langkah untuk tugas berulang |
-| [docs/changelog/](docs/changelog/) | Ringkasan fitur yang ditambahkan, diubah, dan dihapus di setiap tahapan development |
-
-## Kontribusi
-
-- Commit memakai [Conventional Commits](https://www.conventionalcommits.org/) dan dibuat granular (satu perubahan logis per commit).
-- Push ke remote hanya dilakukan oleh pemilik repo.
-- Baca [AGENTS.md](AGENTS.md) sebelum berkontribusi.
-
-## Lisensi
-
-Belum ditentukan.
+Not decided yet.
