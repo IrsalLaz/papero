@@ -118,22 +118,23 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
 
 ## `add-filter`
 
-**Kapan dipakai:** menambah atau mengubah filter warna (Kertas, Putih, Hitam-putih, Grayscale, dan seterusnya).
+**Kapan dipakai:** menambah atau mengubah filter warna (Kertas, Putih, Hitam-putih, Abu-abu, dan seterusnya).
 
 **Langkah**
 
-1. Daftarkan filter di registry `src/core/image/filters.ts` dengan bentuk: `id`, `labelKey`, `defaultParams`, `cpu(imageData, params)`, dan `shader` (fragment GLSL untuk pratinjau WebGL2).
-2. Implementasi CPU adalah acuan kebenaran dan dipakai saat export. Shader hanya untuk pratinjau cepat.
-3. Resep acuan:
-   - **Kertas:** estimasi latar dengan dilate 7×7 lalu median blur 21; bagi citra dengan latar (`src / bg × 255`), regangkan kontras, beri sedikit tint hangat.
-   - **Putih:** sama seperti Kertas, lalu piksel yang mendekati putih dipaksa ke `#FFFFFF`; warna tinta dipertahankan.
-   - **Hitam-putih:** grayscale lalu ambang adaptif Gaussian; ukuran blok sebanding resolusi (sekitar 1/40 sisi pendek, harus ganjil).
-   - **Grayscale:** luminans Rec. 709.
-4. Tes paritas: selisih rata-rata absolut antara hasil shader dan CPU ≤ 2/255 pada gambar fixture.
-5. Ukur performa: pratinjau pada proxy 1600 px ≤ 300 ms.
-6. Tambahkan label dan thumbnail pratinjau filter, lalu teks lewat `i18n-string`.
+1. Tambahkan preset ke `FilterPreset` (`src/core/document/types.ts`) dan cabangnya di `applyFilter` (`src/core/image/filters.ts`). Fungsinya mengubah `Raster` di tempat, tanpa DOM.
+2. Satu implementasi CPU dipakai untuk pratinjau dan export, lewat image worker. Pratinjau WebGL tidak dipakai; bila performa tidak cukup, optimalkan loop CPU dulu dan ukur.
+3. Resep yang dipakai:
+   - **Kertas:** estimasi latar per kanal (downscale ke ±200 px sisi pendek, dilate radius 3, box blur), bagi citra dengan latar, lalu levels 0,08–0,93 dengan tint hangat.
+   - **Putih:** sama, dengan levels 0,10–0,85 tanpa tint, sehingga kertas menjadi putih murni dan warna tinta tetap.
+   - **Hitam-putih:** grayscale lalu ambang adaptif: piksel adalah tinta bila lebih gelap 12 dari rata-rata lokal (radius ±1/30 sisi pendek).
+   - **Abu-abu:** luma Rec. 709.
+   - Kecerahan dan kontras diterapkan setelah preset.
+4. Tes di `filters.test.ts` memakai halaman sintetis dengan pencahayaan tidak rata. Bandingkan array piksel dengan `samePixels`, bukan `toEqual` yang lambat.
+5. Ukur performa dengan raster 1170 × 1655 (pratinjau HP 3×) dan 1654 × 2339 (A4 200 DPI). Target pratinjau ≤ 300 ms.
+6. Tambahkan label di `filter.presets.*` lewat `i18n-string`; panel Filter otomatis menampilkan thumbnail pratinjau preset baru.
 
-**Selesai bila:** tes paritas dan performa lolos, dan "Terapkan ke semua halaman" bekerja.
+**Selesai bila:** tes dan target performa lolos, dan "Terapkan ke semua halaman" bekerja.
 
 ---
 
@@ -143,28 +144,26 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
 
 **Aturan yang tidak boleh berubah**
 
-- Deterministik: PRNG ber-seed (misalnya mulberry32), seed disimpan di parameter halaman. Seed yang sama harus menghasilkan piksel yang sama di pratinjau dan export.
-- Diterapkan **paling akhir**, setelah anotasi, sehingga tanda tangan ikut tampak hasil scan.
+- Deterministik: semua angka acak berasal dari `mulberry32(seed)` (diambil dalam urutan tetap di awal) atau dari hash sel grain. Seed disimpan di edit halaman.
+- Semua posisi dan ukuran relatif terhadap lebar halaman (grain memakai 1400 sel melintang), sehingga pratinjau dan export 300 DPI memakai pola yang sama.
+- Diterapkan **paling akhir**. Setelah anotasi hadir (M5), efek ini diterapkan di atas anotasi sehingga tanda tangan ikut tampak hasil scan.
 - Halaman dengan efek scan selalu dirasterisasi saat export.
-- Satu slider **Intensitas** (0–100) memetakan semua sub-parameter; opsi lanjutan hanya untuk pengguna yang membukanya.
+- Intensitas 0 mengembalikan raster tanpa perubahan.
 
-**Urutan sub-efek**
+**Urutan sub-efek** (`src/core/image/scan-effect.ts`)
 
-1. **Tone:** desaturasi sebagian, angkat hitam sedikit, beri tint abu fotokopi atau kekuningan.
-2. **Blur ringan:** Gaussian σ 0,3–0,8 px (pada 200 DPI).
-3. **Miring dan geser:** rotasi acak ±0,5–1,5°, offset beberapa piksel, isi tepi dengan warna kertas.
-4. **Pencahayaan tidak rata:** gradien halus dari satu sisi.
-5. **Grain:** noise Gaussian per piksel, σ sebanding intensitas.
-6. **Bintik debu:** titik gelap kecil acak, kepadatan per megapiksel sebanding intensitas.
+1. **Blur ringan** (opsional): box blur radius ±lebar/1400.
+2. **Miring** (opsional): rotasi acak ±0,5–1,5° × intensitas, rotasi afin dengan sudut kosong diisi putih.
+3. **Tone, lampu, dan grain** dalam satu lintasan: desaturasi sebagian dan hitam diangkat (abu fotokopi atau kekuningan), gradien cahaya hingga 10%, dan grain berbentuk lonceng per sel (opsional).
+4. **Bintik debu** (opsional): hingga 70 bintik di posisi relatif.
 
 **Langkah**
 
-1. Ubah fungsi di `src/core/image/scan-effect.ts` dan shader pratinjaunya.
-2. Pastikan semua parameter diturunkan dari skala resolusi (DPI), bukan piksel absolut, agar pratinjau proxy dan export terlihat sama.
-3. Tes: seed sama → hasil identik; intensitas 0 → citra tidak berubah; tes paritas shader vs CPU.
-4. Bandingkan visual pada fixture dokumen teks, foto, dan halaman bertanda tangan.
+1. Ubah fungsi di `src/core/image/scan-effect.ts`; jangan ubah urutan pengambilan angka acak tanpa alasan, karena pola semua dokumen yang ada akan berubah.
+2. Tes: seed sama → piksel identik; seed beda → berbeda; intensitas 0 → input dikembalikan; input tidak dimutasi; opsi yang mati tidak menambah noise.
+3. Ukur performa seperti di skill `add-filter`.
 
-**Selesai bila:** tes lolos, intensitas 0 tidak mengubah apa pun, dan pratinjau sama dengan export.
+**Selesai bila:** tes lolos dan pratinjau sama dengan export.
 
 ---
 
