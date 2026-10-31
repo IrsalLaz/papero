@@ -50,6 +50,12 @@ function validSelection(
   return doc.pages[index]?.id ?? null;
 }
 
+/** First page present after an undo/redo that was not there before, so the user sees it return. */
+function reappearedPage(before: DocumentState, after: DocumentState): PageId | null {
+  const known = new Set(before.pages.map((page) => page.id));
+  return after.pages.find((page) => !known.has(page.id))?.id ?? null;
+}
+
 export const useDocumentStore = create<DocumentStore>()((set, get) => {
   function commit(recipe: (draft: Draft<DocumentState>) => void, options: CommitOptions = {}) {
     const { doc, past, selectedPageId } = get();
@@ -129,7 +135,7 @@ export const useDocumentStore = create<DocumentStore>()((set, get) => {
         doc: next,
         past: past.slice(0, -1),
         future: [...future, entry],
-        selectedPageId: validSelection(next, selectedPageId),
+        selectedPageId: reappearedPage(doc, next) ?? validSelection(next, selectedPageId),
       });
     },
 
@@ -142,7 +148,7 @@ export const useDocumentStore = create<DocumentStore>()((set, get) => {
         doc: next,
         past: [...past, entry],
         future: future.slice(0, -1),
-        selectedPageId: validSelection(next, selectedPageId),
+        selectedPageId: reappearedPage(doc, next) ?? validSelection(next, selectedPageId),
       });
     },
 

@@ -105,6 +105,23 @@ describe('document store', () => {
     expect(store().selectedPageId).toBe('a');
   });
 
+  it('selects the page that undo brings back', () => {
+    store().addPages([page('a'), page('b'), page('c')]);
+    store().removePages(['b']);
+    expect(store().selectedPageId).toBe('a');
+    store().undo();
+    expect(store().selectedPageId).toBe('b');
+  });
+
+  it('selects the page that redo brings back', () => {
+    store().addPages([page('a')]);
+    store().duplicatePage('a');
+    const copy = store().selectedPageId;
+    store().undo();
+    store().redo();
+    expect(store().selectedPageId).toBe(copy);
+  });
+
   it(`keeps at most ${HISTORY_LIMIT} undo steps`, () => {
     for (let i = 0; i < HISTORY_LIMIT + 5; i++) store().addPages([page(`p${i}`)]);
     expect(store().past).toHaveLength(HISTORY_LIMIT);
