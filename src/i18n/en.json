@@ -144,5 +144,23 @@
     "topRight": "Top-right corner",
     "bottomRight": "Bottom-right corner",
     "bottomLeft": "Bottom-left corner"
+  },
+  "layout": {
+    "paper": "Preview on {{paper}} paper. The paper size is set in the Export dialog.",
+    "originalPaper": "Export uses the original size, so margins and position do not apply. Choose A4, F4 or Letter in the Export dialog.",
+    "papers": {
+      "a4": "A4",
+      "f4": "F4",
+      "letter": "Letter"
+    },
+    "margin": "Margin",
+    "noMargin": "None",
+    "fit": "Size on paper",
+    "contain": "Fit",
+    "cover": "Fill",
+    "fitHint": "Fit: the whole page is visible. Fill: the page covers the printable area and its edges are cut off.",
+    "applyAll": "Apply to all pages",
+    "applied_one": "Position applied to {{count}} page.",
+    "applied_other": "Position applied to {{count}} pages."
   }
 }

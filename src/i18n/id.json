@@ -144,5 +144,23 @@
     "topRight": "Sudut kanan atas",
     "bottomRight": "Sudut kanan bawah",
     "bottomLeft": "Sudut kiri bawah"
+  },
+  "layout": {
+    "paper": "Pratinjau di kertas {{paper}}. Ukuran kertas diatur di dialog Export.",
+    "originalPaper": "Export memakai ukuran asli, jadi margin dan posisi tidak dipakai. Pilih A4, F4, atau Letter di dialog Export.",
+    "papers": {
+      "a4": "A4",
+      "f4": "F4",
+      "letter": "Letter"
+    },
+    "margin": "Margin",
+    "noMargin": "Tanpa",
+    "fit": "Ukuran di kertas",
+    "contain": "Muat",
+    "cover": "Penuhi",
+    "fitHint": "Muat: seluruh halaman terlihat. Penuhi: halaman memenuhi area cetak dan tepinya terpotong.",
+    "applyAll": "Terapkan ke semua halaman",
+    "applied_one": "Posisi diterapkan ke {{count}} halaman.",
+    "applied_other": "Posisi diterapkan ke {{count}} halaman."
   }
 }

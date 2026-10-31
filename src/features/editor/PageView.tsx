@@ -1,9 +1,13 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDocumentStore } from '@/core/document/store';
+import { outputPageSize } from '@/core/export/layout';
+import { placeOnPaper } from '@/core/export/plan';
+import { loadExportSettings } from '@/core/export/settings';
 import { editedSize, rotatedSize } from '@/core/geometry/quad';
 import { type PageView as PageViewEdits, viewOf } from '@/core/pipeline/render-view';
 import { PageToolbar } from '@/features/pages/PageToolbar';
+import { PaperPreview } from '@/features/tools/PaperPreview';
 import { QuadEditor } from '@/features/tools/QuadEditor';
 import { cropAspectFor, useToolStore } from '@/features/tools/tool-store';
 import { useElementSize } from '@/hooks/use-element-size';
@@ -39,19 +43,56 @@ export function PageView() {
       ? rotatedSize(page.source, page.edits.rotation)
       : editedSize(page.source, page.edits);
   }
-  const fitted = size
-    ? fitPage(size, {
-        width: area.width - MARGIN_X * 2,
-        height: area.height - (editingQuad ? MARGIN_Y_EDITING : MARGIN_Y) * 2,
-      })
-    : null;
+  const box = {
+    width: area.width - MARGIN_X * 2,
+    height: area.height - (editingQuad ? MARGIN_Y_EDITING : MARGIN_Y) * 2,
+  };
+  const fitted = size ? fitPage(size, box) : null;
+
+  // The position tool shows the page on its export paper, margins and clipping included.
+  const settings = tool === 'layout' ? loadExportSettings() : null;
+  let onPaper = null;
+  if (page && settings && settings.paper !== 'original') {
+    const content = editedSize(page.source, page.edits);
+    const paper = outputPageSize(
+      { kind: page.source.kind, ...content },
+      settings.paper,
+      settings.orientation,
+    );
+    const paperFit = fitPage(paper, box);
+    if (paperFit) {
+      onPaper = {
+        paper,
+        scale: paperFit.width / paper.width,
+        ...placeOnPaper(content, paper, page.edits.layout),
+      };
+    }
+  }
 
   return (
     <div
       ref={areaRef}
       className="relative grid h-full place-items-center overflow-hidden bg-canvas"
     >
-      {page && view && fitted && (
+      {page && view && onPaper && (
+        <PaperPreview
+          paper={onPaper.paper}
+          placement={onPaper.placement}
+          clip={onPaper.clip}
+          scale={onPaper.scale}
+        >
+          <PageCanvas
+            key={page.id}
+            source={page.source}
+            view={view}
+            width={Math.round(onPaper.placement.width * onPaper.scale)}
+            height={Math.round(onPaper.placement.height * onPaper.scale)}
+            priority="high"
+            label={t('editor.pageImage', { number: index + 1 })}
+          />
+        </PaperPreview>
+      )}
+      {page && view && fitted && !onPaper && (
         <div className="relative" style={{ width: fitted.width, height: fitted.height }}>
           <PageCanvas
             key={page.id}

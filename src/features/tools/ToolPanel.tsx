@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import type { Page } from '@/core/document/types';
 import { cn } from '@/lib/cn';
 import { CropPanel } from './CropPanel';
+import { LayoutPanel } from './LayoutPanel';
 import { PerspectivePanel } from './PerspectivePanel';
 import { useSelectedPage } from './page-edits';
 import { RotatePanel } from './RotatePanel';
@@ -13,6 +14,7 @@ const PANELS: Partial<Record<ToolId, ComponentType<{ page: Page }>>> = {
   crop: CropPanel,
   perspective: PerspectivePanel,
   rotate: RotatePanel,
+  layout: LayoutPanel,
 };
 
 /** Settings for the active tool: a side panel on desktop, a sheet above the tools on phones. */
