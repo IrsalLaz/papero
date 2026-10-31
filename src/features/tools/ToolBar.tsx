@@ -2,6 +2,7 @@ import {
   Crop,
   type LucideIcon,
   Move,
+  PenLine,
   RotateCw,
   Scan,
   ScanLine,
@@ -15,6 +16,8 @@ interface ToolButton {
   id: ToolId;
   icon: LucideIcon;
   shortcut: string;
+  /** Reachable by shortcut and menus, but not shown in the bar (PRD: at most seven tools). */
+  hidden?: boolean;
 }
 
 /** PRD UX principle 3: at most seven main tools, each with an icon and a text label. */
@@ -22,9 +25,10 @@ export const TOOLS: readonly ToolButton[] = [
   { id: 'crop', icon: Crop, shortcut: 'C' },
   { id: 'perspective', icon: Scan, shortcut: 'P' },
   { id: 'rotate', icon: RotateCw, shortcut: 'R' },
-  { id: 'layout', icon: Move, shortcut: 'L' },
   { id: 'filter', icon: SlidersHorizontal, shortcut: 'F' },
   { id: 'scan', icon: ScanLine, shortcut: 'S' },
+  { id: 'annotate', icon: PenLine, shortcut: 'T' },
+  { id: 'layout', icon: Move, shortcut: 'L', hidden: true },
 ];
 
 export function ToolBar() {
@@ -34,7 +38,7 @@ export function ToolBar() {
   return (
     <nav aria-label={t('tools.label')} className="border-border border-t bg-surface">
       <ul className="flex gap-1 overflow-x-auto px-2 py-1.5 md:justify-center">
-        {TOOLS.map(({ id, icon: Icon, shortcut }) => (
+        {TOOLS.filter((tool) => !tool.hidden).map(({ id, icon: Icon, shortcut }) => (
           <li key={id}>
             <button
               type="button"

@@ -6,6 +6,7 @@ import { placeOnPaper } from '@/core/export/plan';
 import { loadExportSettings } from '@/core/export/settings';
 import { editedSize, rotatedSize } from '@/core/geometry/quad';
 import { type PageView as PageViewEdits, viewOf } from '@/core/pipeline/render-view';
+import { AnnotationLayer } from '@/features/annotate/AnnotationLayer';
 import { PageToolbar } from '@/features/pages/PageToolbar';
 import { PaperPreview } from '@/features/tools/PaperPreview';
 import { QuadEditor } from '@/features/tools/QuadEditor';
@@ -34,13 +35,17 @@ export function PageView() {
   const page = pages[index];
   // While cropping, show the whole turned page so the handles can reach every edge.
   const editingQuad = tool === 'crop' || tool === 'perspective';
+  const annotating = tool === 'annotate';
 
   let view: PageViewEdits | null = null;
   let size = null;
   if (page) {
+    // The crop tools show the whole page; the annotate tool draws annotations itself, live.
     view = editingQuad
-      ? { ...viewOf(page.edits), quad: undefined, straighten: 0 }
-      : viewOf(page.edits);
+      ? { ...viewOf(page.edits), quad: undefined, straighten: 0, annotations: [] }
+      : annotating
+        ? { ...viewOf(page.edits), annotations: [] }
+        : viewOf(page.edits);
     size = editingQuad
       ? rotatedSize(page.source, page.edits.rotation)
       : editedSize(page.source, page.edits);
@@ -107,6 +112,14 @@ export function PageView() {
             label={t('editor.pageImage', { number: index + 1 })}
             className="rounded-sm shadow-lg ring-1 ring-black/5"
           />
+          {annotating && (
+            <AnnotationLayer
+              page={page}
+              width={fitted.width}
+              height={fitted.height}
+              canvasRef={canvasRef}
+            />
+          )}
           {editingQuad && (
             <QuadEditor
               key={`${page.id}-${tool}`}

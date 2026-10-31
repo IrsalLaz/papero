@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Copy,
   EllipsisVertical,
+  Move,
   Trash2,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/DropdownMenu';
 import { useDocumentStore } from '@/core/document/store';
+import { toggleTool } from '@/features/tools/tool-store';
 import { deletePageWithUndo, movePageBy, selectPageBy } from './page-commands';
 
 /** Floating bar under the page: page navigation plus the menu for the selected page. */
@@ -89,6 +91,11 @@ export function PageToolbar() {
           <DropdownMenuItem onSelect={() => duplicatePage(selectedPageId)}>
             <Copy aria-hidden />
             {t('pages.duplicate')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => toggleTool('layout')}>
+            <Move aria-hidden />
+            {t('pages.layout')}
+            <DropdownMenuShortcut>L</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="danger" onSelect={() => deletePageWithUndo(selectedPageId)}>

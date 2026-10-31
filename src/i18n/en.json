@@ -58,7 +58,8 @@
       "end": "Page {{number}} moved to position {{position}}.",
       "cancel": "Page move cancelled.",
       "instructions": "Drag a thumbnail, or long-press it on touch screens, to reorder pages. The page menu can also move pages."
-    }
+    },
+    "layout": "Position on paper"
   },
   "export": {
     "button": "Export",
@@ -115,7 +116,8 @@
     "layout": "Position",
     "done": "Done",
     "filter": "Filter",
-    "scan": "Scan effect"
+    "scan": "Scan effect",
+    "annotate": "Annotate"
   },
   "rotate": {
     "left": "Rotate left",
@@ -201,5 +203,56 @@
     "applied_one": "Scan effect applied to {{count}} page.",
     "applied_other": "Scan effect applied to {{count}} pages.",
     "rasterNote": "Pages with the scan effect are exported as images, so their text cannot be selected."
+  },
+  "annotate": {
+    "layer": "Page annotation area",
+    "modes": "Annotation mode",
+    "mode": {
+      "select": "Select",
+      "text": "Text",
+      "pen": "Pen",
+      "highlighter": "Highlight",
+      "whiteout": "Whiteout"
+    },
+    "hints": {
+      "select": "Tap an annotation to select it, then move, resize or rotate it. Delete removes it.",
+      "text": "Tap the page where the text should go, then type.",
+      "pen": "Write or draw straight on the page.",
+      "highlighter": "Mark text; the colour is see-through so the text stays readable.",
+      "whiteout": "Drag a box to cover part of the page in the paper colour around it."
+    },
+    "color": "Colour",
+    "colors": {
+      "black": "Black",
+      "blue": "Blue",
+      "red": "Red",
+      "green": "Green",
+      "yellow": "Yellow",
+      "pink": "Pink"
+    },
+    "thickness": "Thickness",
+    "font": "Font",
+    "fonts": {
+      "sans": "Sans",
+      "serif": "Serif",
+      "hand": "Handwriting"
+    },
+    "size": "Size",
+    "align": "Align",
+    "aligns": {
+      "left": "Left",
+      "center": "Centre",
+      "right": "Right"
+    },
+    "delete": "Delete annotation",
+    "resize": "Resize",
+    "rotate": "Rotate",
+    "describe": {
+      "text": "Text: {{text}}",
+      "ink": "Pen stroke",
+      "highlight": "Highlight",
+      "whiteout": "Whiteout",
+      "image": "Image"
+    }
   }
 }

@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { useDocumentStore } from '@/core/document/store';
+import { selectAnnotation, useAnnotateStore } from '@/features/annotate/annotate-store';
+import { removeAnnotation } from '@/features/annotate/annotation-commands';
 import { openExportDialog } from '@/features/export/export-dialog-store';
 import { deletePageWithUndo, movePageBy, selectPageBy } from '@/features/pages/page-commands';
 import { TOOLS } from '@/features/tools/ToolBar';
@@ -81,12 +83,20 @@ export function useEditorShortcuts(): void {
 
       switch (event.key) {
         case 'Delete':
-        case 'Backspace':
+        case 'Backspace': {
+          // In the annotate tool, Delete removes the selected annotation, not the page.
+          const annotation = useAnnotateStore.getState().selectedId;
+          if (annotation && selected && useToolStore.getState().active === 'annotate') {
+            event.preventDefault();
+            removeAnnotation(selected, annotation);
+            break;
+          }
           if (selected) {
             event.preventDefault();
             deletePageWithUndo(selected);
           }
           break;
+        }
         case 'PageUp':
           event.preventDefault();
           selectPageBy(-1);
@@ -96,7 +106,10 @@ export function useEditorShortcuts(): void {
           selectPageBy(1);
           break;
         case 'Escape':
-          if (useToolStore.getState().active) {
+          if (useAnnotateStore.getState().selectedId) {
+            event.preventDefault();
+            selectAnnotation(null);
+          } else if (useToolStore.getState().active) {
             event.preventDefault();
             closeTool();
           }

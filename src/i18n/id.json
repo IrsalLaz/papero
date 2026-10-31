@@ -58,7 +58,8 @@
       "end": "Halaman {{number}} dipindah ke posisi {{position}}.",
       "cancel": "Pemindahan halaman dibatalkan.",
       "instructions": "Seret thumbnail, atau tekan lama di layar sentuh, untuk mengubah urutan halaman. Menu halaman juga bisa memindahkan halaman."
-    }
+    },
+    "layout": "Posisi di kertas"
   },
   "export": {
     "button": "Export",
@@ -115,7 +116,8 @@
     "layout": "Posisi",
     "done": "Selesai",
     "filter": "Filter",
-    "scan": "Efek scan"
+    "scan": "Efek scan",
+    "annotate": "Anotasi"
   },
   "rotate": {
     "left": "Putar kiri",
@@ -201,5 +203,56 @@
     "applied_one": "Efek scan diterapkan ke {{count}} halaman.",
     "applied_other": "Efek scan diterapkan ke {{count}} halaman.",
     "rasterNote": "Halaman dengan efek scan diekspor sebagai gambar, jadi teksnya tidak bisa dipilih."
+  },
+  "annotate": {
+    "layer": "Area anotasi halaman",
+    "modes": "Mode anotasi",
+    "mode": {
+      "select": "Pilih",
+      "text": "Teks",
+      "pen": "Pena",
+      "highlighter": "Stabilo",
+      "whiteout": "Whiteout"
+    },
+    "hints": {
+      "select": "Ketuk anotasi untuk memilih, lalu geser, ubah ukuran, atau putar. Delete menghapusnya.",
+      "text": "Ketuk halaman di tempat teks harus muncul, lalu ketik.",
+      "pen": "Tulis atau gambar langsung di halaman.",
+      "highlighter": "Tandai teks; warnanya transparan sehingga teks tetap terbaca.",
+      "whiteout": "Tarik kotak untuk menutup bagian halaman dengan warna kertas di sekitarnya."
+    },
+    "color": "Warna",
+    "colors": {
+      "black": "Hitam",
+      "blue": "Biru",
+      "red": "Merah",
+      "green": "Hijau",
+      "yellow": "Kuning",
+      "pink": "Merah muda"
+    },
+    "thickness": "Ketebalan",
+    "font": "Huruf",
+    "fonts": {
+      "sans": "Sans",
+      "serif": "Serif",
+      "hand": "Tulisan"
+    },
+    "size": "Ukuran",
+    "align": "Rata",
+    "aligns": {
+      "left": "Kiri",
+      "center": "Tengah",
+      "right": "Kanan"
+    },
+    "delete": "Hapus anotasi",
+    "resize": "Ubah ukuran",
+    "rotate": "Putar",
+    "describe": {
+      "text": "Teks: {{text}}",
+      "ink": "Coretan pena",
+      "highlight": "Stabilo",
+      "whiteout": "Whiteout",
+      "image": "Gambar"
+    }
   }
 }

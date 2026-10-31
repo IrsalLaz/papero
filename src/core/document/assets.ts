@@ -35,3 +35,17 @@ export function assetBitmap(id: string): Promise<ImageBitmap> | undefined {
   }
   return bitmap;
 }
+
+const urls = new Map<string, string>();
+
+/** An object URL for showing the asset in the DOM, created once per asset. */
+export function assetUrl(id: string): string | undefined {
+  const asset = assets.get(id);
+  if (!asset) return undefined;
+  let url = urls.get(id);
+  if (!url) {
+    url = URL.createObjectURL(asset.png);
+    urls.set(id, url);
+  }
+  return url;
+}

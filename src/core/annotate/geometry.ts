@@ -97,3 +97,19 @@ export function simplifyPoints(points: readonly number[], minStep: number): numb
   }
   return out;
 }
+
+/** Scales about the box centre, so a rotated annotation grows in place. */
+export function scaleAboutCentre<T extends Annotation>(
+  annotation: T,
+  factor: number,
+  pageAspect: number,
+): T {
+  const before = annotationBox(annotation, pageAspect);
+  const scaled = scaleAnnotation(annotation, factor);
+  const after = annotationBox(scaled, pageAspect);
+  return moveAnnotation(
+    scaled,
+    before.x + before.width / 2 - (after.x + after.width / 2),
+    before.y + before.height / 2 - (after.y + after.height / 2),
+  );
+}
