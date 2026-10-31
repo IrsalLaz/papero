@@ -26,7 +26,7 @@ test('crops a photographed sheet automatically, with undo', async ({ page }) => 
   await uploadFiles(page, [photoOfSheetFile('tugas.png')]);
 
   const notifications = page.getByRole('region', { name: 'Notifikasi' });
-  await expect(notifications).toContainText('Tepi kertas dirapikan otomatis pada 1 foto.');
+  await expect(notifications).toContainText('Foto dirapikan otomatis');
   // The sheet is about 370 × 570 px inside a 600 × 800 photo.
   await expect.poll(() => previewAspect(page)).toBeCloseTo(370 / 570, 1);
 
@@ -37,7 +37,9 @@ test('crops a photographed sheet automatically, with undo', async ({ page }) => 
 test('detects the sheet again from the perspective tool', async ({ page }) => {
   await page.goto('/');
   await uploadFiles(page, [photoOfSheetFile('tugas.png')]);
-  await expect(page.getByRole('region', { name: 'Notifikasi' })).toContainText('dirapikan');
+  await expect(page.getByRole('region', { name: 'Notifikasi' })).toContainText(
+    'dirapikan otomatis',
+  );
 
   await page.getByRole('button', { name: 'Perspektif' }).click();
   await page.getByRole('button', { name: 'Hapus perspektif' }).click();
