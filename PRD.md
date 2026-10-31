@@ -114,7 +114,7 @@ Prioritas: **P0** = MVP, **P1** = v1, **P2** = v2.
 | ID | Fitur | Kebutuhan inti | Prioritas |
 | --- | --- | --- | --- |
 | F01 | Upload PDF | Drag-drop, pilih file, banyak file sekaligus; PDF berpassword meminta kata sandi. | P0 |
-| F02 | Upload gambar | JPG, PNG, WEBP; HEIC dari iPhone dikonversi otomatis. | P0 |
+| F02 | Upload gambar | JPG, PNG, WEBP; HEIC dari iPhone dikonversi otomatis bila browser bisa membacanya (Safari), selain itu muncul panduan mengubah ke JPG. | P0 |
 | F03 | Upload Word | File .docx dirender menjadi halaman; layout dasar (teks, tabel, gambar) dipertahankan. | P0 |
 | F04 | Kamera langsung | Foto beruntun dari HP; tiap jepretan menjadi satu halaman. | P1 |
 | F05 | Crop | Crop bebas atau rasio preset (A4, F4, Letter, 1:1); tepi dokumen terdeteksi otomatis. | P0 |
@@ -277,7 +277,7 @@ flowchart LR
     SW["Service worker<br/>cache aset untuk offline"]
     ST["Document store (Zustand)<br/>halaman, parameter edit, riwayat undo"]
     LS["Penyimpanan lokal<br/>IndexedDB + OPFS"]
-    DX["docx-preview (main thread, lazy)<br/>Word ke halaman"]
+    DX["docx-preview (main thread, lazy)<br/>Word ke gambar halaman"]
     subgraph W["Web Worker"]
       P["pdf.js<br/>render halaman PDF"]
       CV["Image worker (TypeScript)<br/>deteksi tepi, warp, filter, efek scan"]
@@ -311,8 +311,8 @@ Satu-satunya lalu lintas jaringan adalah unduhan aset aplikasi dari server stati
 | Pemrosesan gambar | TypeScript murni di Web Worker (deteksi tepi, warp perspektif, filter) | OpenCV.js (11 MB) ditinggalkan di M3: Embind-nya memakai `new Function` sehingga butuh `unsafe-eval` di CSP. Implementasi sendiri kecil, lolos CSP, dan bisa dites. |
 | Filter dan efek scan | TypeScript di image worker (satu implementasi untuk pratinjau dan export) | Pratinjau dan export identik; tiap proses ≤ 300 ms untuk pratinjau HP. WebGL ditunda sampai ada kebutuhan yang terukur. |
 | Overlay anotasi | DOM + SVG sendiri (`src/features/annotate`), digambar ke canvas oleh `src/core/annotate` | Konva ditinggalkan di M5: overlay DOM memberi tombol yang bisa difokus dan dibaca pembaca layar, tanpa dependency tambahan. Pratinjau dan export memakai satu model anotasi. |
-| Word (.docx) | docx-preview + html-to-image | Tanpa server; butuh DOM sehingga jalan di main thread dan di-lazy-load; fidelity layout terbatas. |
-| HEIC | libheif-js (WASM) | Membuka foto iPhone. |
+| Word (.docx) | docx-preview, digambar lewat SVG foreignObject ke canvas | Tanpa server; jalan di main thread dan di-lazy-load; fidelity layout terbatas. HTML dibuat di dokumen terpisah agar CSP `style-src 'self'` tetap utuh; html-to-image tidak diperlukan. |
+| HEIC | Decoder bawaan browser (Safari) | libheif-js berlisensi LGPL-3.0, di luar AGENTS §1.3; dipakai hanya bila pemilik repo menyetujui. iOS umumnya sudah mengubah HEIC ke JPG saat memilih file. |
 | ZIP | fflate | Kecil dan cepat. |
 | Penyimpanan lokal | IndexedDB (langsung) untuk tanda tangan tersimpan; Dexie 4 + OPFS saat autosave dibangun | Satu object store kecil belum butuh Dexie. |
 | Komunikasi worker | Comlink | RPC sederhana ke Web Worker. |
