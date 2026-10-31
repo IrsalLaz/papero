@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { showToast, type ToastTone } from '@/components/ui/toast-store';
 import { useDocumentStore } from '@/core/document/store';
 import { i18n } from '@/i18n';
+import { autoStraightenPhotos } from './auto-straighten';
 import { type ImportIssue, importFiles } from './import-files';
 import { usePasswordPrompt } from './password-prompt';
 
@@ -35,6 +36,7 @@ async function runImport(files: readonly File[]): Promise<void> {
   });
   useDocumentStore.getState().addPages(pages);
   for (const issue of issues) showToast(toneOf(issue), describeIssue(issue));
+  await autoStraightenPhotos(pages);
 }
 
 function toneOf(issue: ImportIssue): ToastTone {

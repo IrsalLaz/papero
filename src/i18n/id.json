@@ -103,7 +103,9 @@
     "unreadable": "{{fileName}} tidak bisa dibuka. File mungkin rusak.",
     "passwordCancelled": "{{fileName}} tidak dibuka karena kata sandi tidak dimasukkan.",
     "largeDocument": "Dokumen kini berisi {{count}} halaman. Pemrosesan bisa lebih lambat, terutama di HP.",
-    "failed": "Terjadi kesalahan saat membuka file. Coba lagi."
+    "failed": "Terjadi kesalahan saat membuka file. Coba lagi.",
+    "autoCropped_one": "Tepi kertas dirapikan otomatis pada {{count}} foto.",
+    "autoCropped_other": "Tepi kertas dirapikan otomatis pada {{count}} foto."
   },
   "tools": {
     "label": "Alat",

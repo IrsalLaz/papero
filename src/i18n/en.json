@@ -103,7 +103,9 @@
     "unreadable": "{{fileName}} could not be opened. The file may be damaged.",
     "passwordCancelled": "{{fileName}} was not opened because no password was entered.",
     "largeDocument": "The document now has {{count}} pages. Processing may be slower, especially on phones.",
-    "failed": "Something went wrong while opening the files. Please try again."
+    "failed": "Something went wrong while opening the files. Please try again.",
+    "autoCropped_one": "Paper edges were straightened automatically on {{count}} photo.",
+    "autoCropped_other": "Paper edges were straightened automatically on {{count}} photos."
   },
   "tools": {
     "label": "Tools",

@@ -1,0 +1,38 @@
+import { showToast } from '@/components/ui/toast-store';
+import { useDocumentStore } from '@/core/document/store';
+import type { Page, PageId, Quad } from '@/core/document/types';
+import { detectPageEdges } from '@/features/tools/detect-edges';
+import { i18n } from '@/i18n';
+
+/**
+ * PRD UX principle 1: photos arrive already cropped to the sheet of paper. All detected crops go
+ * in as one undo step, and the toast offers to undo them.
+ */
+export async function autoStraightenPhotos(pages: readonly Page[]): Promise<void> {
+  const found = new Map<PageId, Quad>();
+  for (const page of pages) {
+    if (page.source.kind !== 'image') continue;
+    try {
+      const quad = await detectPageEdges(page);
+      if (quad) found.set(page.id, quad);
+    } catch (error) {
+      // A missed detection only means the photo stays uncropped.
+      console.warn('Edge detection failed', error);
+    }
+  }
+  if (found.size === 0) return;
+
+  const store = useDocumentStore.getState();
+  // Leave alone pages that were deleted or cropped by hand while detection ran.
+  const ids = store.doc.pages
+    .filter((page) => found.has(page.id) && !page.edits.quad)
+    .map((page) => page.id);
+  if (ids.length === 0) return;
+  store.updateEdits(ids, (edits, page) => {
+    edits.quad = found.get(page.id);
+  });
+  showToast('info', i18n.t('import.autoCropped', { count: ids.length }), {
+    label: i18n.t('editor.undo'),
+    onClick: () => useDocumentStore.getState().undo(),
+  });
+}
