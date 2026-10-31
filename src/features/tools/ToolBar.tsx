@@ -1,4 +1,12 @@
-import { Crop, type LucideIcon, Move, RotateCw, Scan } from 'lucide-react';
+import {
+  Crop,
+  type LucideIcon,
+  Move,
+  RotateCw,
+  Scan,
+  ScanLine,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
 import { type ToolId, toggleTool, useToolStore } from './tool-store';
@@ -15,6 +23,8 @@ export const TOOLS: readonly ToolButton[] = [
   { id: 'perspective', icon: Scan, shortcut: 'P' },
   { id: 'rotate', icon: RotateCw, shortcut: 'R' },
   { id: 'layout', icon: Move, shortcut: 'L' },
+  { id: 'filter', icon: SlidersHorizontal, shortcut: 'F' },
+  { id: 'scan', icon: ScanLine, shortcut: 'S' },
 ];
 
 export function ToolBar() {

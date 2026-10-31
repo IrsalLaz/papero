@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/Button';
 import type { Page } from '@/core/document/types';
 import { cn } from '@/lib/cn';
 import { CropPanel } from './CropPanel';
+import { FilterPanel } from './FilterPanel';
 import { LayoutPanel } from './LayoutPanel';
 import { PerspectivePanel } from './PerspectivePanel';
 import { useSelectedPage } from './page-edits';
 import { RotatePanel } from './RotatePanel';
+import { ScanPanel } from './ScanPanel';
 import { closeTool, type ToolId, useToolStore } from './tool-store';
 
 const PANELS: Partial<Record<ToolId, ComponentType<{ page: Page }>>> = {
@@ -15,6 +17,8 @@ const PANELS: Partial<Record<ToolId, ComponentType<{ page: Page }>>> = {
   perspective: PerspectivePanel,
   rotate: RotatePanel,
   layout: LayoutPanel,
+  filter: FilterPanel,
+  scan: ScanPanel,
 };
 
 /** Settings for the active tool: a side panel on desktop, a sheet above the tools on phones. */

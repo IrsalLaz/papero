@@ -104,8 +104,8 @@
     "passwordCancelled": "{{fileName}} was not opened because no password was entered.",
     "largeDocument": "The document now has {{count}} pages. Processing may be slower, especially on phones.",
     "failed": "Something went wrong while opening the files. Please try again.",
-    "autoCropped_one": "Paper edges were straightened automatically on {{count}} photo.",
-    "autoCropped_other": "Paper edges were straightened automatically on {{count}} photos."
+    "autoCropped_one": "Photo tidied automatically: cropped to the paper with the Paper filter on {{count}} photo.",
+    "autoCropped_other": "Photos tidied automatically: cropped to the paper with the Paper filter on {{count}} photos."
   },
   "tools": {
     "label": "Tools",
@@ -113,7 +113,9 @@
     "perspective": "Perspective",
     "rotate": "Rotate",
     "layout": "Position",
-    "done": "Done"
+    "done": "Done",
+    "filter": "Filter",
+    "scan": "Scan effect"
   },
   "rotate": {
     "left": "Rotate left",
@@ -164,5 +166,40 @@
     "applyAll": "Apply to all pages",
     "applied_one": "Position applied to {{count}} page.",
     "applied_other": "Position applied to {{count}} pages."
+  },
+  "filter": {
+    "preset": "Filter",
+    "presets": {
+      "original": "Original",
+      "paper": "Paper",
+      "white": "White",
+      "bw": "Black & white",
+      "gray": "Grey"
+    },
+    "brightness": "Brightness",
+    "contrast": "Contrast",
+    "resetAdjustments": "Reset brightness and contrast",
+    "applyAll": "Apply to all pages",
+    "applied_one": "Filter applied to {{count}} page.",
+    "applied_other": "Filter applied to {{count}} pages."
+  },
+  "scan": {
+    "intensity": "Intensity",
+    "intensityHint": "0 turns the effect off. Higher looks more like a scanner.",
+    "tone": "Paper colour",
+    "toneGray": "Photocopy grey",
+    "toneWarm": "Warm",
+    "advanced": "Advanced options",
+    "options": {
+      "grain": "Grain",
+      "dust": "Dust specks",
+      "skew": "Slight tilt",
+      "blur": "Light blur"
+    },
+    "reshuffle": "Shuffle pattern",
+    "applyAll": "Apply to all pages",
+    "applied_one": "Scan effect applied to {{count}} page.",
+    "applied_other": "Scan effect applied to {{count}} pages.",
+    "rasterNote": "Pages with the scan effect are exported as images, so their text cannot be selected."
   }
 }

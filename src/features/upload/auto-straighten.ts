@@ -5,8 +5,9 @@ import { detectPageEdges } from '@/features/tools/detect-edges';
 import { i18n } from '@/i18n';
 
 /**
- * PRD UX principle 1: photos arrive already cropped to the sheet of paper. All detected crops go
- * in as one undo step, and the toast offers to undo them.
+ * PRD UX principle 1: photos arrive already cropped to the sheet of paper, with the Paper filter
+ * on. All of it goes in as one undo step, and the toast offers to undo it. Photos without a clear
+ * sheet (screenshots, pictures) are left alone, filter included.
  */
 export async function autoStraightenPhotos(pages: readonly Page[]): Promise<void> {
   const found = new Map<PageId, Quad>();
@@ -30,6 +31,7 @@ export async function autoStraightenPhotos(pages: readonly Page[]): Promise<void
   if (ids.length === 0) return;
   store.updateEdits(ids, (edits, page) => {
     edits.quad = found.get(page.id);
+    if (edits.filter.preset === 'original') edits.filter.preset = 'paper';
   });
   showToast('info', i18n.t('import.autoCropped', { count: ids.length }), {
     label: i18n.t('editor.undo'),

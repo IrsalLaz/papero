@@ -104,8 +104,8 @@
     "passwordCancelled": "{{fileName}} tidak dibuka karena kata sandi tidak dimasukkan.",
     "largeDocument": "Dokumen kini berisi {{count}} halaman. Pemrosesan bisa lebih lambat, terutama di HP.",
     "failed": "Terjadi kesalahan saat membuka file. Coba lagi.",
-    "autoCropped_one": "Tepi kertas dirapikan otomatis pada {{count}} foto.",
-    "autoCropped_other": "Tepi kertas dirapikan otomatis pada {{count}} foto."
+    "autoCropped_one": "Foto dirapikan otomatis: tepi kertas dipotong dan filter Kertas dipasang pada {{count}} foto.",
+    "autoCropped_other": "Foto dirapikan otomatis: tepi kertas dipotong dan filter Kertas dipasang pada {{count}} foto."
   },
   "tools": {
     "label": "Alat",
@@ -113,7 +113,9 @@
     "perspective": "Perspektif",
     "rotate": "Putar",
     "layout": "Posisi",
-    "done": "Selesai"
+    "done": "Selesai",
+    "filter": "Filter",
+    "scan": "Efek scan"
   },
   "rotate": {
     "left": "Putar kiri",
@@ -164,5 +166,40 @@
     "applyAll": "Terapkan ke semua halaman",
     "applied_one": "Posisi diterapkan ke {{count}} halaman.",
     "applied_other": "Posisi diterapkan ke {{count}} halaman."
+  },
+  "filter": {
+    "preset": "Filter",
+    "presets": {
+      "original": "Asli",
+      "paper": "Kertas",
+      "white": "Putih",
+      "bw": "Hitam-putih",
+      "gray": "Abu-abu"
+    },
+    "brightness": "Kecerahan",
+    "contrast": "Kontras",
+    "resetAdjustments": "Kembalikan kecerahan dan kontras",
+    "applyAll": "Terapkan ke semua halaman",
+    "applied_one": "Filter diterapkan ke {{count}} halaman.",
+    "applied_other": "Filter diterapkan ke {{count}} halaman."
+  },
+  "scan": {
+    "intensity": "Intensitas",
+    "intensityHint": "0 berarti efek mati. Makin tinggi, makin terlihat seperti hasil scanner.",
+    "tone": "Warna kertas",
+    "toneGray": "Abu fotokopi",
+    "toneWarm": "Kekuningan",
+    "advanced": "Opsi lanjutan",
+    "options": {
+      "grain": "Butiran",
+      "dust": "Bintik debu",
+      "skew": "Sedikit miring",
+      "blur": "Blur ringan"
+    },
+    "reshuffle": "Acak pola",
+    "applyAll": "Terapkan ke semua halaman",
+    "applied_one": "Efek scan diterapkan ke {{count}} halaman.",
+    "applied_other": "Efek scan diterapkan ke {{count}} halaman.",
+    "rasterNote": "Halaman dengan efek scan diekspor sebagai gambar, jadi teksnya tidak bisa dipilih."
   }
 }
