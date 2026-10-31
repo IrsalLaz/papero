@@ -74,7 +74,7 @@ export function planPdfExport(pages: readonly Page[], settings: ExportSettings):
   return pages.map(({ source, edits }) => {
     const content = editedSize(source, edits);
     const page = outputPageSize(
-      { kind: source.kind, ...content },
+      { kind: source.kind, ...content, dpi: source.kind === 'image' ? source.dpi : undefined },
       settings.paper,
       settings.orientation,
     );

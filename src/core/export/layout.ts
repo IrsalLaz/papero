@@ -22,7 +22,7 @@ export const PAPER_SIZES: Record<Exclude<PaperSize, 'original'>, Size> = {
 
 const POINTS_PER_INCH = 72;
 
-type SourceShape = Pick<PageSource, 'kind' | 'width' | 'height'>;
+type SourceShape = Pick<PageSource, 'kind' | 'width' | 'height'> & { dpi?: number };
 
 /** Size of a page in the exported PDF, in points. */
 export function outputPageSize(
@@ -32,6 +32,10 @@ export function outputPageSize(
 ): Size {
   if (paper === 'original') {
     if (source.kind === 'pdf') return { width: source.width, height: source.height };
+    if (source.dpi) {
+      const scale = POINTS_PER_INCH / source.dpi;
+      return { width: source.width * scale, height: source.height * scale };
+    }
     // A photo has no physical size, so it gets A4 width at its own aspect ratio.
     const width = PAPER_SIZES.a4.width;
     return { width, height: (width * source.height) / source.width };

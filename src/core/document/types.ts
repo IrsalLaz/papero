@@ -7,7 +7,14 @@ export type SourceId = string;
  */
 export type PageSource =
   | { kind: 'pdf'; sourceId: SourceId; pageIndex: number; width: number; height: number }
-  | { kind: 'image'; sourceId: SourceId; width: number; height: number };
+  | {
+      kind: 'image';
+      sourceId: SourceId;
+      width: number;
+      height: number;
+      /** Known print resolution, e.g. a converted Word page; photos have none. */
+      dpi?: number;
+    };
 
 /** A point in a page's frame: 0..1 on each axis, origin at the top-left. */
 export interface Point {

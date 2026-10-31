@@ -23,6 +23,11 @@ describe('outputPageSize', () => {
     expect(size.height).toBeCloseTo((PAPER_SIZES.a4.width * 3) / 4);
   });
 
+  it('keeps the print size of images that have one, such as Word pages', () => {
+    const letter = { kind: 'image', width: 1632, height: 2112, dpi: 192 } as const;
+    expect(outputPageSize(letter, 'original', 'auto')).toEqual({ width: 612, height: 792 });
+  });
+
   it('turns the paper to match the content when orientation is auto', () => {
     expect(outputPageSize(portraitPdf, 'a4', 'auto')).toEqual(PAPER_SIZES.a4);
     expect(outputPageSize(landscapePhoto, 'f4', 'auto')).toEqual({ width: 935.43, height: 609.45 });
