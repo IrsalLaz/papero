@@ -309,7 +309,7 @@ Satu-satunya lalu lintas jaringan adalah unduhan aset aplikasi dari server stati
 | Render PDF | pdfjs-dist 6.x | Standar de facto, parsing di worker bawaan. |
 | Tulis PDF | @cantoo/pdf-lib + @pdf-lib/fontkit | Fork pdf-lib yang masih dipelihara (pdf-lib asli tidak dirilis ulang sejak 2021). |
 | Pemrosesan gambar | TypeScript murni di Web Worker (deteksi tepi, warp perspektif, filter) | OpenCV.js (11 MB) ditinggalkan di M3: Embind-nya memakai `new Function` sehingga butuh `unsafe-eval` di CSP. Implementasi sendiri kecil, lolos CSP, dan bisa dites. |
-| Pratinjau filter dan noise | WebGL2 shader, fallback Canvas 2D | Real-time di HP. |
+| Filter dan efek scan | TypeScript di image worker (satu implementasi untuk pratinjau dan export) | Pratinjau dan export identik; tiap proses ≤ 300 ms untuk pratinjau HP. WebGL ditunda sampai ada kebutuhan yang terukur. |
 | Kanvas anotasi | Konva + react-konva | Handle transform, layer, dan hit-test siap pakai. |
 | Word (.docx) | docx-preview + html-to-image | Tanpa server; butuh DOM sehingga jalan di main thread dan di-lazy-load; fidelity layout terbatas. |
 | HEIC | libheif-js (WASM) | Membuka foto iPhone. |
