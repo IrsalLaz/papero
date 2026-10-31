@@ -13,7 +13,7 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
 | [`add-filter`](#add-filter) | Menambah filter warna |
 | [`scan-effect`](#scan-effect) | Mengubah efek scan (noise) |
 | [`document-detection`](#document-detection) | Deteksi tepi dokumen dan koreksi perspektif |
-| [`opencv-worker`](#opencv-worker) | Menjalankan OpenCV.js di Web Worker |
+| [`image-worker`](#image-worker) | Menjalankan pemrosesan piksel di Web Worker |
 | [`pdf-export`](#pdf-export) | Mengubah logika export PDF |
 | [`i18n-string`](#i18n-string) | Menambah teks UI |
 | [`update-docs`](#update-docs) | Menjaga dokumentasi tetap sinkron |
@@ -172,38 +172,37 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
 
 **Kapan dipakai:** mengubah deteksi tepi otomatis atau koreksi perspektif (F05, F07).
 
-**Langkah (berjalan di worker OpenCV)**
-
-1. Perkecil gambar ke sisi terpanjang 800 px untuk deteksi; simpan faktor skalanya.
-2. Grayscale → Gaussian blur 5×5 → Canny dengan ambang otomatis dari median (`0,66 × m` dan `1,33 × m`) → dilate 3×3 untuk menutup celah.
-3. `findContours` (`RETR_EXTERNAL`, `CHAIN_APPROX_SIMPLE`), urutkan menurut luas, periksa 5 terbesar.
-4. Untuk tiap kontur: `approxPolyDP` dengan epsilon `0,02 × keliling`. Terima yang pertama memiliki 4 titik, konveks, dan luasnya ≥ 20% gambar.
-5. Urutkan sudut: kiri-atas = `min(x + y)`, kanan-bawah = `max(x + y)`, kanan-atas = `max(x − y)`, kiri-bawah = `max(y − x)`.
-6. Kembalikan ke skala asli. Jika tidak ada kandidat, pakai bingkai seluruh gambar (jangan error).
-7. Ukuran hasil: lebar = `max(|kiri-atas → kanan-atas|, |kiri-bawah → kanan-bawah|)`, tinggi dihitung serupa. Lalu `getPerspectiveTransform` + `warpPerspective` (`INTER_CUBIC` saat export, `INTER_LINEAR` untuk pratinjau).
-8. Bebaskan setiap `cv.Mat` di blok `finally`.
-9. Ukur akurasi pada set fixture foto: target ≥ 85% sudut dalam ±2% lebar gambar.
-
-**Selesai bila:** target akurasi tercapai, fallback bekerja, dan tidak ada kebocoran memori (jumlah Mat hidup kembali ke nol).
-
----
-
-## `opencv-worker`
-
-**Kapan dipakai:** menambah fungsi pemrosesan gambar yang memakai OpenCV.js.
+Kode ada di `src/core/geometry/detect.ts` (TypeScript murni, dites dengan gambar sintetis di `detect.test.ts`) dan berjalan di image worker. OpenCV.js sengaja tidak dipakai: ukurannya 11 MB dan Embind-nya memakai `new Function`, yang butuh `unsafe-eval` di CSP.
 
 **Langkah**
 
-1. Semua pemanggilan OpenCV ada di `src/workers/opencv.worker.ts`, tidak pernah di main thread.
-2. Muat OpenCV secara lazy saat fungsi pertama dipanggil, lalu tunggu runtime siap sebelum dipakai (cara menunggunya tergantung build: `cv.onRuntimeInitialized` atau `await` pada modul).
-3. Ekspos fungsi lewat Comlink (`expose({ detectQuad, warp, ... })`).
-4. Input berupa `ImageBitmap` yang di-*transfer*. Di worker: gambar ke `OffscreenCanvas` → `getImageData` → `cv.matFromImageData`.
-5. Output berupa `ImageData`/`ArrayBuffer` yang dikembalikan dengan `Comlink.transfer` agar tidak disalin.
-6. Bungkus pemrosesan dengan `try/finally` dan panggil `.delete()` untuk setiap Mat.
-7. Jaga memori: tolak atau perkecil input > 48 MP; di Safari iOS, proses per tile bila area kanvas melebihi batas browser.
-8. Tampilkan progress di UI untuk proses > 1 detik.
+1. Grayscale (luma Rec. 709) lalu perkecil ke sisi terpanjang 320 px dengan rata-rata area.
+2. Box blur 2 lintasan, lalu ambang Otsu.
+3. Ambil region terang terbesar (kertas di atas meja gelap); bila gagal, coba region gelap (kertas di atas meja terang).
+4. Tolak region yang menyentuh keempat tepi foto, atau yang luasnya di luar 12–97% foto.
+5. Convex hull dari tepi kiri/kanan tiap baris dan tepi atas/bawah tiap kolom, lalu kurangi menjadi 4 titik dengan membuang titik yang kehilangan luas paling kecil.
+6. Haluskan sudut: pasang garis (total least squares) ke titik di 15–85% panjang tiap sisi, lalu potongkan sisi yang bertetangga. Blur membulatkan sudut; sisi yang lurus tidak terpengaruh.
+7. Urutkan sudut: kiri-atas = `min(x + y)`, kanan-atas = `max(x − y)`, kanan-bawah = `max(x + y)`, kiri-bawah = `max(y − x)`. Hasilnya dinormalisasi 0..1.
+8. Bila tidak ada kandidat, kembalikan `null` (halaman dibiarkan utuh, bukan error).
+9. Warp: `warpPerspective` di `src/core/geometry/warp.ts` (homografi dengan pemetaan terbalik dan bilinear; area di luar sumber menjadi putih).
 
-**Selesai bila:** main thread tidak tersendat saat proses berjalan, dan memori kembali normal setelah proses selesai.
+**Selesai bila:** `detect.test.ts` lolos dengan toleransi ±2% lebar gambar, termasuk kasus kertas miring, kertas lurus, kertas gelap di meja terang, dan foto tanpa kertas.
+
+---
+
+## `image-worker`
+
+**Kapan dipakai:** menambah pemrosesan piksel yang berat (warp, deteksi, filter, efek scan).
+
+**Langkah**
+
+1. Tulis logikanya sebagai fungsi murni atas `Raster` (`{ width, height, data }`, kompatibel dengan ImageData) di `src/core/geometry/` atau `src/core/image/`, tanpa DOM, supaya bisa dites di Vitest.
+2. Ekspos lewat `src/workers/image.worker.ts` (Comlink). Worker dibuat sekali saat pertama dipakai (`imageWorker()`).
+3. Kirim piksel dengan `transferRaster()` dan kembalikan dengan `transfer()`, supaya buffer besar tidak disalin. Raster yang sudah ditransfer tidak boleh dipakai lagi.
+4. Render halaman (pdf.js, canvas) tetap di main thread lewat `renderView`; hanya kerja piksel murni yang masuk worker.
+5. Jaga memori: `renderView` membatasi kanvas di 4096 px per sisi; panggil `releaseCanvas` setelah kanvas sementara dipakai.
+
+**Selesai bila:** main thread tidak tersendat saat proses berjalan, dan fungsi intinya punya tes unit.
 
 ---
 
