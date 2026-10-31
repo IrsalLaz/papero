@@ -79,18 +79,19 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
 
    ```text
    default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self';
-   img-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:;
+   img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:;
    object-src 'none'; base-uri 'self'; form-action 'none'
    ```
 
    - `connect-src` tidak boleh dilonggarkan. Pengecualian lain harus dicatat di README beserta alasannya.
    - `frame-ancestors 'none'` harus diatur sebagai header HTTP di hosting, karena tidak berlaku lewat `<meta>`.
-   - `style-src 'self'` memblokir elemen `<style>` yang disisipkan runtime. Pakai varian komponen yang tidak menyisipkannya (contoh: `DropdownMenu` non-modal).
+   - `style-src 'self'` memblokir elemen `<style>` yang disisipkan runtime. Pakai varian komponen yang tidak menyisipkannya (contoh: `DropdownMenu` non-modal). HTML yang butuh style inline (Word) dibuat di `document.implementation.createHTMLDocument()` dan digambar sebagai gambar SVG.
+   - `img-src data:` hanya untuk gambar SVG halaman Word: Chrome menandai canvas tainted bila SVG foreignObject dimuat dari blob URL. data: URL tidak pernah menyentuh jaringan.
 4. Jalankan `pnpm test:e2e`. Fixture di `tests/e2e/fixtures.ts` berlaku otomatis untuk setiap tes dan menggagalkan tes bila ada:
    - request yang bukan `GET` ke origin sendiri,
    - error console, termasuk pelanggaran CSP.
 
-   Tes privasi khusus (mencari nama atau isi file fixture di URL dan body request selama upload → edit → export) dijadwalkan di M6.
+   `tests/e2e/privacy.spec.ts` merekam setiap request selama impor PDF/Word/foto → filter → efek scan → anotasi → export PDF dan gambar, lalu gagal bila nama file atau isi rahasia fixture muncul di URL, body, atau header, atau bila ada request dengan query string atau body. Tambahkan langkah baru ke tes ini bila fitur baru menyentuh dokumen.
 5. pdf.js 6 tidak lagi memakai `eval`. Jangan memuat `pdf.sandbox` (scripting PDF); file QuickJS sengaja tidak disalin ke `public/pdfjs/`.
 
 **Selesai bila:** tes privasi lolos, CSP tidak dilonggarkan, dan tidak ada titik keluar jaringan baru yang membawa data pengguna.
