@@ -87,7 +87,7 @@
     "defaultName": "dokumen",
     "notProtected": "File hasil export tidak dikunci kata sandi, meskipun PDF aslinya dikunci.",
     "preparing": "Menyiapkan file…",
-    "preparingPage": "Menyiapkan halaman {{number}} dari {{total}}…",
+    "preparingPercent": "Menyiapkan file… {{percent}}%",
     "progress": "Progres export",
     "summary_one": "{{count}} halaman · {{size}}",
     "summary_other": "{{count}} halaman · {{size}}",

@@ -1,4 +1,14 @@
-import { degrees, PDFDocument, type PDFEmbeddedPage, type PDFPage } from '@cantoo/pdf-lib';
+import {
+  clip,
+  degrees,
+  endPath,
+  PDFDocument,
+  type PDFEmbeddedPage,
+  type PDFPage,
+  popGraphicsState,
+  pushGraphicsState,
+  rectangle,
+} from '@cantoo/pdf-lib';
 import type { SourceId } from '@/core/document/types';
 import { embeddedPagePlacement, type Size } from './layout';
 import type { PlannedPage } from './plan';
@@ -8,17 +18,11 @@ export interface PdfSourceData {
   password?: string;
 }
 
-export interface EncodedImage {
-  bytes: Uint8Array;
-  type: 'jpeg' | 'png';
-}
-
-/** Resamples an image source to the planned pixel size and encodes it. */
-export type EncodeImage = (sourceId: SourceId, pixels: Size) => Promise<EncodedImage>;
-
 export interface BuildPdfInput {
   pages: readonly PlannedPage[];
   pdfSources: Readonly<Record<SourceId, PdfSourceData>>;
+  /** JPEG bytes for every planned raster page, keyed by output page index. */
+  rasters: Readonly<Record<number, Uint8Array>>;
   title: string;
 }
 
@@ -30,7 +34,6 @@ const APP_NAME = 'pdf-scan-like';
  */
 export async function buildPdf(
   input: BuildPdfInput,
-  encodeImage: EncodeImage,
   onProgress?: (done: number, total: number) => void,
 ): Promise<Uint8Array> {
   const output = await PDFDocument.create();
@@ -63,27 +66,24 @@ export async function buildPdf(
     if (content.kind === 'pdf-page' && planned.copyAsIs) {
       const copy = copies.get(index);
       if (!copy) throw new Error(`Page ${index} was not copied`);
+      if (content.rotation !== 0) {
+        copy.setRotation(degrees((copy.getRotation().angle + content.rotation) % 360));
+      }
       output.addPage(copy);
     } else if (content.kind === 'pdf-page') {
       const { embedded, box, rotation } = await embedPage(
         pageKey(content.sourceId, content.pageIndex),
       );
-      drawEmbedded(
-        output.addPage([planned.page.width, planned.page.height]),
-        embedded,
-        box,
-        rotation,
-        planned,
+      const page = output.addPage([planned.page.width, planned.page.height]);
+      withClip(page, planned, () =>
+        drawEmbedded(page, embedded, box, rotation + content.rotation, planned),
       );
     } else {
-      const image = await encodeImage(content.sourceId, content.pixels);
-      const embedded =
-        image.type === 'jpeg'
-          ? await output.embedJpg(image.bytes)
-          : await output.embedPng(image.bytes);
-      output
-        .addPage([planned.page.width, planned.page.height])
-        .drawImage(embedded, planned.placement);
+      const bytes = input.rasters[index];
+      if (!bytes) throw new Error(`Missing raster for page ${index}`);
+      const image = await output.embedJpg(bytes);
+      const page = output.addPage([planned.page.width, planned.page.height]);
+      withClip(page, planned, () => page.drawImage(image, planned.placement));
     }
 
     onProgress?.(index + 1, input.pages.length);
@@ -131,6 +131,23 @@ async function copyUntouchedPages(
     }
   }
   return copies;
+}
+
+/** Restricts drawing to the printable area when a fill layout makes the content overflow it. */
+function withClip(page: PDFPage, planned: PlannedPage, draw: () => void): void {
+  const area = planned.clip;
+  if (!area) {
+    draw();
+    return;
+  }
+  page.pushOperators(
+    pushGraphicsState(),
+    rectangle(area.x, area.y, area.width, area.height),
+    clip(),
+    endPath(),
+  );
+  draw();
+  page.pushOperators(popGraphicsState());
 }
 
 function drawEmbedded(

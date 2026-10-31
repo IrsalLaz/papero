@@ -87,7 +87,7 @@
     "defaultName": "document",
     "notProtected": "The exported file is not password protected, even though the original PDF was.",
     "preparing": "Preparing file…",
-    "preparingPage": "Preparing page {{number}} of {{total}}…",
+    "preparingPercent": "Preparing file… {{percent}}%",
     "progress": "Export progress",
     "summary_one": "{{count}} page · {{size}}",
     "summary_other": "{{count}} pages · {{size}}",

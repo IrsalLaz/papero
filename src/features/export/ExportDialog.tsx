@@ -238,9 +238,8 @@ function BuildStatus({ build, pageCount }: { build: ExportBuild; pageCount: numb
           <p className="truncate">
             {build.done === 0
               ? t('export.preparing')
-              : t('export.preparingPage', {
-                  number: Math.min(build.done + 1, build.total),
-                  total: build.total,
+              : t('export.preparingPercent', {
+                  percent: Math.round((build.done / build.total) * 100),
                 })}
           </p>
           <div

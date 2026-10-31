@@ -1,52 +1,75 @@
-import { proxy, wrap } from 'comlink';
+import { proxy, transfer, wrap } from 'comlink';
 import { getSource } from '@/core/document/sources';
 import type { Page, SourceId } from '@/core/document/types';
+import { renderView, viewOf } from '@/core/pipeline/render-view';
+import { releaseCanvas } from '@/core/render/rasterize';
 import { abortable } from '@/lib/abort';
 import type { PdfExportWorkerApi } from '@/workers/pdf-export.worker';
 import type { PdfSourceData } from './build-pdf';
+import { encodeImage } from './encode-image';
 import { planPdfExport } from './plan';
 import { type ExportSettings, QUALITY_PRESETS } from './settings';
 
 export interface ExportOptions {
   signal?: AbortSignal;
+  /** Overall progress: `done` of `total` steps, where rendering and assembling both count. */
   onProgress?: (done: number, total: number) => void;
 }
 
-/** Builds the PDF in a dedicated worker, so a long export never blocks the editor. */
+/**
+ * Renders edited pages here (pdf.js lives on the main thread), then assembles the PDF in a
+ * dedicated worker so a long export never blocks the editor.
+ */
 export async function exportPdf(
   pages: readonly Page[],
   settings: ExportSettings,
   title: string,
   { signal, onProgress }: ExportOptions = {},
 ): Promise<Blob> {
-  const pdfSources: Record<SourceId, PdfSourceData> = {};
-  const imageSources: Record<SourceId, Blob> = {};
-  for (const { source } of pages) {
-    const loaded = getSource(source.sourceId);
-    if (!loaded) throw new Error(`Unknown source ${source.sourceId}`);
-    if (loaded.kind === 'pdf') {
-      pdfSources[loaded.id] = { bytes: loaded.bytes, password: loaded.password };
-    } else {
-      imageSources[loaded.id] = loaded.blob;
+  const plan = planPdfExport(pages, settings);
+  const rasterCount = plan.filter((planned) => planned.content.kind === 'raster').length;
+  const total = rasterCount + plan.length;
+  const { jpegQuality } = QUALITY_PRESETS[settings.quality];
+
+  const rasters: Record<number, Uint8Array> = {};
+  let rendered = 0;
+  for (const [index, planned] of plan.entries()) {
+    const page = pages[index];
+    if (planned.content.kind !== 'raster' || !page) continue;
+    signal?.throwIfAborted();
+    const { pixels } = planned.content;
+    const canvas = await renderView(page.source, viewOf(page.edits), pixels.width);
+    try {
+      rasters[index] = await encodeImage(canvas, pixels, 'jpeg', jpegQuality);
+    } finally {
+      releaseCanvas(canvas);
     }
+    onProgress?.(++rendered, total);
   }
 
+  const pdfSources: Record<SourceId, PdfSourceData> = {};
+  for (const planned of plan) {
+    if (planned.content.kind !== 'pdf-page') continue;
+    const loaded = getSource(planned.content.sourceId);
+    if (loaded?.kind !== 'pdf') throw new Error(`Unknown PDF source ${planned.content.sourceId}`);
+    pdfSources[loaded.id] = { bytes: loaded.bytes, password: loaded.password };
+  }
+
+  signal?.throwIfAborted();
   const worker = new Worker(new URL('../../workers/pdf-export.worker.ts', import.meta.url), {
     type: 'module',
     name: 'pdf-export',
   });
   try {
     const api = wrap<PdfExportWorkerApi>(worker);
+    const job = { pages: plan, pdfSources, rasters, title };
     const bytes = await abortable(
       api.build(
-        {
-          pages: planPdfExport(pages, settings),
-          pdfSources,
-          imageSources,
-          title,
-          jpegQuality: QUALITY_PRESETS[settings.quality].jpegQuality,
-        },
-        proxy((done: number, total: number) => onProgress?.(done, total)),
+        transfer(
+          job,
+          Object.values(rasters).map((raster) => raster.buffer as ArrayBuffer),
+        ),
+        proxy((done: number) => onProgress?.(rasterCount + done, total)),
       ),
       signal,
     );
