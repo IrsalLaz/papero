@@ -10,5 +10,37 @@
     "cancel": "Cancel",
     "close": "Close",
     "notifications": "Notifications"
+  },
+  "upload": {
+    "title": "Tidy up documents without uploading them",
+    "subtitle": "Pick a PDF or a photo of a document, tidy it up, then export. Everything is processed on your device.",
+    "choose": "Choose files",
+    "importing": "Opening files…",
+    "dropHint": "or drag files here",
+    "formats": "PDF, JPG, PNG, WEBP · Word and HEIC coming soon",
+    "addMore": "Add files",
+    "dropToAdd": "Drop to add files"
+  },
+  "privacy": {
+    "badge": "Files are processed on your device, never uploaded",
+    "how": "How?",
+    "explanation": "This app runs entirely in your browser. Files are read straight from your device, processed in memory, and the result is downloaded back to your device. No server ever receives your documents."
+  },
+  "password": {
+    "title": "This PDF is password protected",
+    "description": "Enter the password to open {{fileName}}. It is only used on this device.",
+    "label": "Password",
+    "incorrect": "Wrong password. Try again.",
+    "submit": "Open"
+  },
+  "import": {
+    "unsupported": "{{fileName}} is not supported. Use PDF, JPG, PNG or WEBP.",
+    "docxLater": "Word support is coming soon. For now, save {{fileName}} as a PDF from Word.",
+    "heicLater": "HEIC photos are coming soon. For now, convert {{fileName}} to JPG first.",
+    "largeFile": "{{fileName}} is large, so processing may be slower.",
+    "unreadable": "{{fileName}} could not be opened. The file may be damaged.",
+    "passwordCancelled": "{{fileName}} was not opened because no password was entered.",
+    "largeDocument": "The document now has {{count}} pages. Processing may be slower, especially on phones.",
+    "failed": "Something went wrong while opening the files. Please try again."
   }
 }

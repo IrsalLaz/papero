@@ -10,5 +10,37 @@
     "cancel": "Batal",
     "close": "Tutup",
     "notifications": "Notifikasi"
+  },
+  "upload": {
+    "title": "Rapikan dokumen tanpa mengunggahnya",
+    "subtitle": "Pilih PDF atau foto dokumen, rapikan, lalu export. Semuanya diproses di perangkat Anda.",
+    "choose": "Pilih file",
+    "importing": "Membuka file…",
+    "dropHint": "atau tarik file ke sini",
+    "formats": "PDF, JPG, PNG, WEBP · Word dan HEIC segera hadir",
+    "addMore": "Tambah file",
+    "dropToAdd": "Lepaskan untuk menambahkan file"
+  },
+  "privacy": {
+    "badge": "File diproses di perangkat Anda, tidak diunggah",
+    "how": "Caranya?",
+    "explanation": "Aplikasi ini berjalan sepenuhnya di browser. File dibaca langsung dari perangkat, diolah di memori, lalu hasilnya diunduh kembali ke perangkat Anda. Tidak ada server yang menerima dokumen Anda."
+  },
+  "password": {
+    "title": "PDF ini dilindungi kata sandi",
+    "description": "Masukkan kata sandi untuk membuka {{fileName}}. Kata sandi hanya dipakai di perangkat ini.",
+    "label": "Kata sandi",
+    "incorrect": "Kata sandi salah. Coba lagi.",
+    "submit": "Buka"
+  },
+  "import": {
+    "unsupported": "{{fileName}} tidak didukung. Gunakan PDF, JPG, PNG, atau WEBP.",
+    "docxLater": "Dukungan Word segera hadir. Untuk sementara, simpan {{fileName}} sebagai PDF dari Word.",
+    "heicLater": "Foto HEIC segera didukung. Untuk sementara, ubah {{fileName}} ke JPG terlebih dulu.",
+    "largeFile": "{{fileName}} berukuran besar, jadi pemrosesan bisa lebih lambat.",
+    "unreadable": "{{fileName}} tidak bisa dibuka. File mungkin rusak.",
+    "passwordCancelled": "{{fileName}} tidak dibuka karena kata sandi tidak dimasukkan.",
+    "largeDocument": "Dokumen kini berisi {{count}} halaman. Pemrosesan bisa lebih lambat, terutama di HP.",
+    "failed": "Terjadi kesalahan saat membuka file. Coba lagi."
   }
 }

@@ -1,10 +1,15 @@
-import { useTranslation } from 'react-i18next';
+import { Toaster } from '@/components/ui/Toaster';
+import { EmptyState } from '@/features/upload/EmptyState';
+import { FileDropOverlay } from '@/features/upload/FileDropOverlay';
+import { PasswordDialog } from '@/features/upload/PasswordDialog';
 
 export function App() {
-  const { t } = useTranslation();
   return (
-    <main className="grid min-h-dvh place-items-center">
-      <h1 className="font-semibold text-2xl">{t('app.name')}</h1>
-    </main>
+    <>
+      <EmptyState />
+      <FileDropOverlay />
+      <PasswordDialog />
+      <Toaster />
+    </>
   );
 }
