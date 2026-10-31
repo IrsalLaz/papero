@@ -104,5 +104,23 @@
     "passwordCancelled": "{{fileName}} tidak dibuka karena kata sandi tidak dimasukkan.",
     "largeDocument": "Dokumen kini berisi {{count}} halaman. Pemrosesan bisa lebih lambat, terutama di HP.",
     "failed": "Terjadi kesalahan saat membuka file. Coba lagi."
+  },
+  "tools": {
+    "label": "Alat",
+    "crop": "Potong",
+    "perspective": "Perspektif",
+    "rotate": "Putar",
+    "layout": "Posisi",
+    "done": "Selesai"
+  },
+  "rotate": {
+    "left": "Putar kiri",
+    "right": "Putar kanan",
+    "straighten": "Luruskan",
+    "straightenHint": "Geser untuk meluruskan foto yang sedikit miring. Sudut yang kosong diisi putih.",
+    "resetStraighten": "Kembalikan ke 0°",
+    "matchAll": "Samakan rotasi semua halaman",
+    "matched_one": "Rotasi disamakan untuk {{count}} halaman.",
+    "matched_other": "Rotasi disamakan untuk {{count}} halaman."
   }
 }

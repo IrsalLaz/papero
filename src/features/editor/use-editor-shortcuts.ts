@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useDocumentStore } from '@/core/document/store';
 import { openExportDialog } from '@/features/export/export-dialog-store';
 import { deletePageWithUndo, movePageBy, selectPageBy } from '@/features/pages/page-commands';
+import { TOOLS } from '@/features/tools/ToolBar';
+import { closeTool, toggleTool, useToolStore } from '@/features/tools/tool-store';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -75,6 +77,19 @@ export function useEditorShortcuts(): void {
           event.preventDefault();
           selectPageBy(1);
           break;
+        case 'Escape':
+          if (useToolStore.getState().active) {
+            event.preventDefault();
+            closeTool();
+          }
+          break;
+        default: {
+          const tool = TOOLS.find((entry) => entry.shortcut.toLowerCase() === key);
+          if (tool && selected) {
+            event.preventDefault();
+            toggleTool(tool.id);
+          }
+        }
       }
     };
 

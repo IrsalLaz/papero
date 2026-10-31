@@ -104,5 +104,23 @@
     "passwordCancelled": "{{fileName}} was not opened because no password was entered.",
     "largeDocument": "The document now has {{count}} pages. Processing may be slower, especially on phones.",
     "failed": "Something went wrong while opening the files. Please try again."
+  },
+  "tools": {
+    "label": "Tools",
+    "crop": "Crop",
+    "perspective": "Perspective",
+    "rotate": "Rotate",
+    "layout": "Position",
+    "done": "Done"
+  },
+  "rotate": {
+    "left": "Rotate left",
+    "right": "Rotate right",
+    "straighten": "Straighten",
+    "straightenHint": "Slide to straighten a slightly tilted photo. Empty corners are filled with white.",
+    "resetStraighten": "Reset to 0°",
+    "matchAll": "Use this rotation on all pages",
+    "matched_one": "Rotation applied to {{count}} page.",
+    "matched_other": "Rotation applied to {{count}} pages."
   }
 }
