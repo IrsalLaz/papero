@@ -1,0 +1,91 @@
+# pdf-scan-like
+
+Editor dokumen berbasis web untuk merapikan hasil foto/scan, menandatangani, lalu mengekspor ke PDF atau gambar. **Semua proses berjalan di browser**, dan file Anda tidak pernah diunggah ke server.
+
+> **Status:** perencanaan. Aplikasi belum di-scaffold; repo ini baru berisi dokumen produk dan panduan kerja.
+>
+> `pdf-scan-like` adalah nama kerja; nama produk belum ditetapkan.
+
+## Fitur yang direncanakan
+
+**MVP**
+
+- Upload PDF, gambar (JPG, PNG, WEBP, HEIC), dan Word (.docx)
+- Deteksi tepi otomatis, crop, posisi dan skala, perspektif, rotate
+- Filter: Asli, Kertas, Putih, Hitam-putih, Grayscale
+- Efek scan (noise) agar dokumen tampak seperti hasil scanner
+- Free edit: teks, pena, stabilo, whiteout
+- Sisip gambar dan tanda tangan (hapus latar putih otomatis)
+- Kelola halaman: urutkan, hapus, duplikat, gabung file
+- Export PDF (A4, F4, Letter) dan gambar (JPG/PNG, ZIP)
+- Undo/redo
+
+**Berikutnya:** distort (mesh warp), kamera langsung, autosave lokal, mode offline (PWA), lalu OCR.
+
+Rincian lengkap ada di [PRD.md](PRD.md).
+
+## Privasi
+
+- File dibaca dengan File API dan diproses di browser (Web Worker + WebAssembly).
+- Server hanya menyajikan file aplikasi statis; tidak ada backend yang menerima dokumen.
+- Font, WASM, dan library di-host sendiri; tidak ada CDN pihak ketiga saat runtime.
+- Content Security Policy membatasi `connect-src` ke origin sendiri.
+- Tes E2E memastikan tidak ada request jaringan yang membawa isi atau nama file.
+
+## Tech stack
+
+Baseline per Oktober 2026. Saat scaffold, pakai rilis stabil terbaru dalam versi mayor berikut.
+
+| Area | Pilihan |
+| --- | --- |
+| Runtime dev | Node.js 24 LTS (minimal 22.12), pnpm 10 |
+| Bahasa dan build | TypeScript 7.x, Vite 8.x |
+| UI | React 19.x, Tailwind CSS 4.x, shadcn/ui (Radix UI), lucide-react |
+| State | Zustand 5 + Immer |
+| PDF | pdfjs-dist 5.x (render), @cantoo/pdf-lib + fontkit (tulis) |
+| Gambar | OpenCV.js 4.x di Web Worker, WebGL2 untuk pratinjau filter |
+| Anotasi | Konva + react-konva |
+| Word dan HEIC | docx-preview + html-to-image, libheif-js |
+| Penyimpanan dan offline | Dexie 4 (IndexedDB), OPFS, vite-plugin-pwa |
+| Lain-lain | Comlink, fflate, i18next, Inter (self-host) |
+| Kualitas | Biome 2, Vitest 4, Testing Library, Playwright |
+
+Alasan setiap pilihan ada di [PRD.md §8](PRD.md#8-pendekatan-teknis).
+
+## Memulai
+
+> Bagian ini berlaku setelah proyek di-scaffold.
+
+Prasyarat: Node.js 24 LTS (minimal 22.12) dan pnpm 10.
+
+```bash
+pnpm install
+pnpm dev          # server dev di http://localhost:5173
+```
+
+| Perintah | Fungsi |
+| --- | --- |
+| `pnpm build` | Build produksi ke `dist/` |
+| `pnpm preview` | Pratinjau hasil build |
+| `pnpm typecheck` | Pemeriksaan tipe |
+| `pnpm lint` / `pnpm format` | Biome |
+| `pnpm test` | Unit dan komponen (Vitest) |
+| `pnpm test:e2e` | End-to-end, termasuk tes privasi (Playwright) |
+
+## Dokumentasi
+
+| File | Isi |
+| --- | --- |
+| [PRD.md](PRD.md) | Kebutuhan produk: tujuan, persona, fitur, kriteria penerimaan, metrik, roadmap |
+| [AGENTS.md](AGENTS.md) | Aturan kerja untuk agen AI dan kontributor: git, privasi, stack, struktur, gaya kode |
+| [SKILLS.md](SKILLS.md) | Prosedur langkah demi langkah untuk tugas berulang |
+
+## Kontribusi
+
+- Commit memakai [Conventional Commits](https://www.conventionalcommits.org/) dan dibuat granular (satu perubahan logis per commit).
+- Push ke remote hanya dilakukan oleh pemilik repo.
+- Baca [AGENTS.md](AGENTS.md) sebelum berkontribusi.
+
+## Lisensi
+
+Belum ditentukan.
