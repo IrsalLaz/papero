@@ -202,7 +202,7 @@ Satu layar editor, satu tombol utama (Export), dan alat yang hanya muncul saat d
 6. **Ramah sentuhan.** Target sentuh ≥ 44 px, pinch-zoom dan pan, kaca pembesar saat menarik titik.
 7. **Privasi terlihat.** Layar upload menampilkan "File diproses di perangkat Anda, tidak diunggah" beserta tautan penjelasan singkat.
 8. **Label, bukan hanya ikon.** Ikon selalu disertai teks pendek; bahasa Indonesia default, Inggris tersedia.
-9. **Aksesibel.** WCAG 2.2 AA, navigasi keyboard penuh, shortcut (C crop, P perspektif, R rotate, T teks), mode gelap.
+9. **Aksesibel.** WCAG 2.2 AA, navigasi keyboard penuh, shortcut (C potong, P perspektif, R putar, F filter, S efek scan, T anotasi, G tanda tangan, L posisi di kertas), mode gelap.
 10. **Tanpa tutorial panjang.** Petunjuk kontekstual muncul sekali pada pemakaian pertama tiap alat dan bisa ditutup.
 
 **Gaya visual:** latar netral putih atau abu sangat muda, satu warna aksen, font sans (Inter, di-host sendiri), ikon garis (Lucide), grid spasi 8 px, tanpa iklan di sekitar kanvas.
@@ -273,7 +273,7 @@ flowchart LR
   F["File pengguna<br/>dibaca via File API"]
   D["Unduhan<br/>PDF, JPG, PNG, ZIP"]
   subgraph B["Browser pengguna"]
-    UI["Antarmuka (React)<br/>editor, panel alat, kanvas Konva"]
+    UI["Antarmuka (React)<br/>editor, panel alat, overlay anotasi"]
     SW["Service worker<br/>cache aset untuk offline"]
     ST["Document store (Zustand)<br/>halaman, parameter edit, riwayat undo"]
     LS["Penyimpanan lokal<br/>IndexedDB + OPFS"]
@@ -307,18 +307,18 @@ Satu-satunya lalu lintas jaringan adalah unduhan aset aplikasi dari server stati
 | Styling dan komponen | Tailwind CSS 4.x + shadcn/ui (Radix UI) + lucide-react | Tampilan minimalis, aksesibilitas bawaan. |
 | State dan riwayat | Zustand 5 + Immer | Ringan; patch Immer dipakai untuk undo/redo. |
 | Render PDF | pdfjs-dist 6.x | Standar de facto, parsing di worker bawaan. |
-| Tulis PDF | @cantoo/pdf-lib + @pdf-lib/fontkit | Fork pdf-lib yang masih dipelihara (pdf-lib asli tidak dirilis ulang sejak 2021). |
+| Tulis PDF | @cantoo/pdf-lib + @cantoo/fontkit | Fork pdf-lib yang masih dipelihara (pdf-lib asli tidak dirilis ulang sejak 2021). Font anotasi di-subset dari file WOFF; subset WOFF2 di fontkit rusak. |
 | Pemrosesan gambar | TypeScript murni di Web Worker (deteksi tepi, warp perspektif, filter) | OpenCV.js (11 MB) ditinggalkan di M3: Embind-nya memakai `new Function` sehingga butuh `unsafe-eval` di CSP. Implementasi sendiri kecil, lolos CSP, dan bisa dites. |
 | Filter dan efek scan | TypeScript di image worker (satu implementasi untuk pratinjau dan export) | Pratinjau dan export identik; tiap proses ≤ 300 ms untuk pratinjau HP. WebGL ditunda sampai ada kebutuhan yang terukur. |
-| Kanvas anotasi | Konva + react-konva | Handle transform, layer, dan hit-test siap pakai. |
+| Overlay anotasi | DOM + SVG sendiri (`src/features/annotate`), digambar ke canvas oleh `src/core/annotate` | Konva ditinggalkan di M5: overlay DOM memberi tombol yang bisa difokus dan dibaca pembaca layar, tanpa dependency tambahan. Pratinjau dan export memakai satu model anotasi. |
 | Word (.docx) | docx-preview + html-to-image | Tanpa server; butuh DOM sehingga jalan di main thread dan di-lazy-load; fidelity layout terbatas. |
 | HEIC | libheif-js (WASM) | Membuka foto iPhone. |
 | ZIP | fflate | Kecil dan cepat. |
-| Penyimpanan lokal | Dexie 4 (IndexedDB) + OPFS | Autosave dan tanda tangan tersimpan; OPFS untuk blob besar. |
+| Penyimpanan lokal | IndexedDB (langsung) untuk tanda tangan tersimpan; Dexie 4 + OPFS saat autosave dibangun | Satu object store kecil belum butuh Dexie. |
 | Komunikasi worker | Comlink | RPC sederhana ke Web Worker. |
 | PWA | vite-plugin-pwa (Workbox) | Cache aset untuk mode offline. |
 | i18n | i18next + react-i18next | Bahasa Indonesia default, Inggris. |
-| Font | Inter via @fontsource-variable/inter | Di-host sendiri, tanpa request ke Google Fonts. |
+| Font | Inter (UI), Inter/Lora/Caveat untuk teks anotasi, semua via @fontsource | Di-host sendiri, tanpa request ke Google Fonts. |
 | Lint dan format | Biome 2 | Satu alat, cepat, tidak bergantung pada API compiler TypeScript. |
 | Tes | Vitest 5 + Testing Library; Playwright untuk E2E | Unit, komponen, dan tes privasi jaringan. |
 | Hosting | Hosting statis (Cloudflare Pages, Vercel, atau Netlify) | Tanpa server aplikasi untuk dipelihara. |
