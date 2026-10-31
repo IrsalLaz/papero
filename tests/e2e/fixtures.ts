@@ -1,4 +1,5 @@
 import { crc32, deflateSync } from 'node:zlib';
+import { PDFDict, PDFDocument, PDFName, StandardFonts } from '@cantoo/pdf-lib';
 import { test as base, expect, type Page } from '@playwright/test';
 
 /** Builds a small, valid PDF with one line of text per page. ASCII only, so offsets equal lengths. */
@@ -65,6 +66,23 @@ export function makePng(width: number, height: number, rgb: [number, number, num
 
 export function pdfFile(name: string, pageTexts: string[]) {
   return { name, mimeType: 'application/pdf', buffer: makePdf(pageTexts) };
+}
+
+/** An A4 PDF encrypted with AES-256 that only opens with `password`. */
+export async function encryptedPdfFile(name: string, password: string) {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  doc.addPage([595.28, 841.89]).drawText('Kontrak rahasia', { x: 72, y: 720, font, size: 24 });
+  doc.encrypt({ userPassword: password, ownerPassword: password });
+  return { name, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
+}
+
+/** Number of entries in a page's Font or XObject resources (pdf-lib always writes both). */
+export function resourceCount(
+  page: ReturnType<PDFDocument['getPage']>,
+  kind: 'Font' | 'XObject',
+): number {
+  return page.node.Resources()?.lookupMaybe(PDFName.of(kind), PDFDict)?.keys().length ?? 0;
 }
 
 export function pngFile(name: string) {
