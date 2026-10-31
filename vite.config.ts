@@ -26,8 +26,41 @@ function pdfjsAssets(): Plugin {
   };
 }
 
+/**
+ * Production Content Security Policy (PRD §7). `connect-src 'self'` is the privacy backstop: even
+ * a bug cannot send document data to another origin. `frame-ancestors` only works as an HTTP
+ * header, so the host has to set it.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self'",
+  "img-src 'self' blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
+/** Build only: the dev server relies on inline scripts for hot reload. */
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: 'content-security-policy',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY },
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+}
+
 export default defineConfig({
-  plugins: [pdfjsAssets(), react(), tailwindcss()],
+  plugins: [pdfjsAssets(), contentSecurityPolicy(), react(), tailwindcss()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
