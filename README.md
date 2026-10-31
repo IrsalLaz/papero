@@ -2,7 +2,7 @@
 
 Editor dokumen berbasis web untuk merapikan hasil foto/scan, menandatangani, lalu mengekspor ke PDF atau gambar. **Semua proses berjalan di browser**, dan file Anda tidak pernah diunggah ke server.
 
-> **Status:** perencanaan. Aplikasi belum di-scaffold; repo ini baru berisi dokumen produk dan panduan kerja.
+> **Status:** tahap M1 (fondasi dan upload) selesai. Sudah bisa: upload PDF dan gambar, melihat dan mengelola halaman, undo/redo. Berikutnya M2: export PDF dan gambar. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
 >
 > `pdf-scan-like` adalah nama kerja; nama produk belum ditetapkan.
 
@@ -54,8 +54,6 @@ Alasan setiap pilihan ada di [PRD.md §8](PRD.md#8-pendekatan-teknis).
 
 ## Memulai
 
-> Bagian ini berlaku setelah proyek di-scaffold.
-
 Prasyarat: Node.js 24 LTS (minimal 22.13) dan pnpm 12. Tanpa instalasi global, pnpm bisa dijalankan lewat `npx pnpm@12 <perintah>`.
 
 ```bash
@@ -63,14 +61,30 @@ pnpm install
 pnpm dev          # server dev di http://localhost:5173
 ```
 
+Sebelum menjalankan tes E2E pertama kali, pasang browser Playwright:
+
+```bash
+pnpm exec playwright install chromium
+```
+
 | Perintah | Fungsi |
 | --- | --- |
-| `pnpm build` | Build produksi ke `dist/` |
+| `pnpm build` | Pemeriksaan tipe lalu build produksi ke `dist/` |
 | `pnpm preview` | Pratinjau hasil build |
 | `pnpm typecheck` | Pemeriksaan tipe |
 | `pnpm lint` / `pnpm format` | Biome |
 | `pnpm test` | Unit dan komponen (Vitest) |
-| `pnpm test:e2e` | End-to-end, termasuk tes privasi (Playwright) |
+| `pnpm test:e2e` | End-to-end di Chrome desktop dan mobile (Playwright) |
+
+Tes E2E berjalan terhadap build produksi. Setiap tes gagal bila ada error console (termasuk pelanggaran CSP) atau request selain `GET` ke origin aplikasi sendiri.
+
+## Deploy
+
+Hasil `pnpm build` adalah situs statis dan bisa di-host di mana saja (Cloudflare Pages, Vercel, Netlify).
+
+- Content Security Policy sudah disisipkan ke `index.html` saat build.
+- `frame-ancestors` tidak berlaku lewat tag `<meta>`, jadi atur di header HTTP hosting: `Content-Security-Policy: frame-ancestors 'none'`.
+- Pengecualian CSP: belum ada.
 
 ## Dokumentasi
 
