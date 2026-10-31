@@ -50,9 +50,70 @@ export interface ScanSettings {
   seed: number;
 }
 
+export type AnnotationFont = 'sans' | 'serif' | 'hand';
+
+/**
+ * Annotations live in the edited page's frame: x and y are 0..1 from the top-left, widths are
+ * shares of the page width, heights shares of the page height. Rotation is in degrees,
+ * clockwise, around the box centre.
+ */
+export interface TextAnnotation {
+  id: string;
+  kind: 'text';
+  x: number;
+  y: number;
+  /** Measured box of the text, kept so every renderer rotates around the same centre. */
+  width: number;
+  height: number;
+  rotation: number;
+  text: string;
+  font: AnnotationFont;
+  /** Font size as a share of the page width. */
+  size: number;
+  align: 'left' | 'center' | 'right';
+  color: string;
+}
+
+export interface InkAnnotation {
+  id: string;
+  kind: 'ink';
+  /** Flat list of x, y pairs. */
+  points: number[];
+  /** Stroke width as a share of the page width. */
+  width: number;
+  color: string;
+  /** Translucent and multiplied, so text underneath stays readable. */
+  highlighter: boolean;
+}
+
+/** Covers part of the page in a colour sampled from the paper around it. */
+export interface WhiteoutAnnotation {
+  id: string;
+  kind: 'whiteout';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  color: string;
+}
+
+export interface ImageAnnotation {
+  id: string;
+  kind: 'image';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  /** PNG in the asset registry; kept out of history like page sources. */
+  assetId: string;
+}
+
+export type Annotation = TextAnnotation | InkAnnotation | WhiteoutAnnotation | ImageAnnotation;
+
 /**
  * Non-destructive edits, applied in this order: quarter turns, crop/perspective quad,
- * straightening, filter, then the scan effect. The source itself is never modified.
+ * straightening, filter, annotations, then the scan effect. The source itself is never modified.
  */
 export interface PageEdits {
   rotation: QuarterTurn;
@@ -63,6 +124,7 @@ export interface PageEdits {
   layout: PageLayout;
   filter: FilterSettings;
   scan: ScanSettings;
+  annotations: Annotation[];
 }
 
 export interface Page {

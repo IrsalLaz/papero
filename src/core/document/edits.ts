@@ -7,6 +7,7 @@ export const DEFAULT_EDITS: PageEdits = {
   layout: { fit: 'contain', marginMm: 0 },
   filter: { preset: 'original', brightness: 0, contrast: 0 },
   scan: { intensity: 0, tone: 'gray', grain: true, dust: true, skew: true, blur: true, seed: 1 },
+  annotations: [],
 };
 
 export function randomSeed(): number {
