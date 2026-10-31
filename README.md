@@ -84,7 +84,7 @@ Hasil `pnpm build` adalah situs statis dan bisa di-host di mana saja (Cloudflare
 
 - Content Security Policy sudah disisipkan ke `index.html` saat build.
 - `frame-ancestors` tidak berlaku lewat tag `<meta>`, jadi atur di header HTTP hosting: `Content-Security-Policy: frame-ancestors 'none'`.
-- Pengecualian CSP: belum ada.
+- Pengecualian CSP: `img-src` mengizinkan `data:`. Halaman Word digambar dari gambar SVG, dan Chrome hanya mengizinkan membaca piksel SVG foreignObject bila dimuat dari data URL, bukan blob URL. data URL tidak membuat request jaringan.
 
 ## Dokumentasi
 
