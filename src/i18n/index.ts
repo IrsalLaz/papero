@@ -34,10 +34,15 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
-document.documentElement.lang = i18n.language;
+/** No document in workers or Node-based tests. */
+function setDocumentLanguage(language: string): void {
+  if (typeof document !== 'undefined') document.documentElement.lang = language;
+}
+
+setDocumentLanguage(i18n.language);
 
 i18n.on('languageChanged', (language) => {
-  document.documentElement.lang = language;
+  setDocumentLanguage(language);
   try {
     localStorage.setItem(STORAGE_KEY, language);
   } catch {
