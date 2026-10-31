@@ -78,7 +78,7 @@ Contoh:
 ```text
 feat(perspective): add magnifier loupe while dragging corner handles
 fix(export): keep vector content for annotation-only pdf pages
-perf(filter): move paper filter preview to webgl shader
+perf(filter): speed up the paper filter background estimate
 build(deps): add @cantoo/pdf-lib for pdf writing
 docs(prd): clarify free edit scope
 ```
@@ -87,7 +87,7 @@ docs(prd): clarify free edit scope
 
 Aplikasi web editor dokumen yang 100% berjalan di browser. Pengguna mengunggah PDF, gambar, atau Word; merapikan hasil foto/scan (crop, posisi, perspektif, rotate, distort, filter, efek noise ala scanner); menambah teks dan tanda tangan; lalu mengekspor ke PDF atau gambar. Target pengguna: pelajar/mahasiswa, pekerja kantoran, dan masyarakat umum. Detail lengkap ada di [PRD.md](PRD.md).
 
-Status saat ini: tahapan **M3 (geometri) selesai**; berikutnya **M4 (filter dan efek scan)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
+Status saat ini: tahapan **M4 (filter dan efek scan) selesai**; berikutnya **M5 (anotasi)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
 
 ## 4. Stack
 
@@ -105,7 +105,7 @@ Baseline per Oktober 2026. Saat scaffold atau upgrade, pakai rilis stabil terbar
 | Render PDF | pdfjs-dist 6.x |
 | Tulis PDF | @cantoo/pdf-lib + @pdf-lib/fontkit |
 | Pemrosesan gambar | TypeScript murni di Web Worker (`src/core/geometry`, `src/workers/image.worker.ts`); tanpa OpenCV.js |
-| Pratinjau filter/noise | WebGL2, fallback Canvas 2D |
+| Filter dan efek scan | TypeScript di image worker (`src/core/image`), tanpa WebGL |
 | Anotasi | Konva + react-konva |
 | Word | docx-preview + html-to-image (main thread, lazy) |
 | HEIC | libheif-js |
@@ -130,7 +130,7 @@ src/
   core/
     document/       # model halaman, store + undo/redo, registry sumber biner
     pdf/            # pemuatan pdf.js, membuka PDF, kata sandi
-    image/          # utilitas gambar; filter dan noise menyusul di M4
+    image/          # filter warna, efek scan (murni, tanpa DOM), ukuran gambar
     render/         # render halaman ke bitmap (cache LRU) dan rasterisasi halaman PDF
     export/         # layout kertas, rencana per halaman, penyusun PDF, export gambar/ZIP
     geometry/       # quad, homografi, warp perspektif, deteksi tepi (murni, tanpa DOM)
@@ -140,7 +140,7 @@ src/
     editor/         # layout editor, top bar, tampilan halaman, shortcut
     pages/          # rail thumbnail, toolbar dan menu halaman
     export/         # dialog export dan build di latar belakang
-    tools/          # toolbar, panel, crop/perspektif (QuadEditor), putar, posisi
+    tools/          # toolbar, panel, crop/perspektif (QuadEditor), putar, posisi, filter, efek scan
   workers/          # Web Worker (Comlink): image.worker.ts, pdf-export.worker.ts
   hooks/            # hook React umum
   i18n/             # id.json, en.json, setup i18next
