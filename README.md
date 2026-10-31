@@ -2,7 +2,7 @@
 
 Editor dokumen berbasis web untuk merapikan hasil foto/scan, menandatangani, lalu mengekspor ke PDF atau gambar. **Semua proses berjalan di browser**, dan file Anda tidak pernah diunggah ke server.
 
-> **Status:** tahap M3 (geometri) selesai. Sudah bisa: upload PDF dan gambar, foto dirapikan otomatis, potong, perspektif, putar, luruskan, posisi di kertas, kelola halaman, undo/redo, serta export ke PDF atau JPG/PNG. Berikutnya M4: filter dan efek scan. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
+> **Status:** tahap M4 (filter dan efek scan) selesai. Sudah bisa: upload PDF dan gambar, foto dirapikan otomatis (tepi dan filter Kertas), potong, perspektif, putar, luruskan, posisi di kertas, filter Kertas/Putih/Hitam-putih/Abu-abu, efek scan, kelola halaman, undo/redo, serta export ke PDF atau JPG/PNG. Berikutnya M5: teks, coretan, whiteout, dan tanda tangan. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
 >
 > `pdf-scan-like` adalah nama kerja; nama produk belum ditetapkan.
 
@@ -43,7 +43,7 @@ Baseline per Oktober 2026. Saat scaffold, pakai rilis stabil terbaru dalam versi
 | UI | React 19.x, Tailwind CSS 4.x, shadcn/ui (Radix UI), lucide-react |
 | State | Zustand 5 + Immer |
 | PDF | pdfjs-dist 6.x (render), @cantoo/pdf-lib + fontkit (tulis) |
-| Gambar | TypeScript murni di Web Worker: deteksi tepi, warp perspektif, filter |
+| Gambar | TypeScript murni di Web Worker: deteksi tepi, warp perspektif, filter, efek scan |
 | Anotasi | Konva + react-konva |
 | Word dan HEIC | docx-preview + html-to-image, libheif-js |
 | Penyimpanan dan offline | Dexie 4 (IndexedDB), OPFS, vite-plugin-pwa |
