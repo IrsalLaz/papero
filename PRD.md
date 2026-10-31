@@ -176,7 +176,9 @@ Prioritas: **P0** = MVP, **P1** = v1, **P2** = v2.
 **Halaman dan export (F14–F16)**
 
 - Thumbnail bisa di-drag untuk mengurutkan; multi-select untuk hapus atau rotate massal.
-- Export PDF: ukuran kertas (Asli, A4, F4/Folio, Letter), orientasi, dan kualitas (Kecil 150 DPI, Standar 200 DPI, Tinggi 300 DPI).
+- Export PDF: ukuran kertas (A4 sebagai default, F4/Folio, Letter, Asli), orientasi (Otomatis, Potret, Lanskap), dan kualitas (Kecil 150 DPI, Standar 200 DPI, Tinggi 300 DPI).
+- "Asli" mempertahankan ukuran halaman PDF. Foto tidak punya ukuran fisik, jadi dibuat selebar A4 dengan rasio aslinya.
+- Pada kertas A4/F4/Letter, isi halaman diskalakan agar muat dan diletakkan di tengah. Orientasi "Otomatis" mengikuti bentuk halamannya.
 - Estimasi ukuran file tampil sebelum unduh.
 - Halaman PDF yang hanya diberi anotasi tetap vektor (teks asli tetap bisa dipilih). Halaman dengan edit geometri, filter, atau efek scan dirasterisasi.
 - Export gambar: JPG (kualitas 60–95) atau PNG; lebih dari 1 halaman diunduh sebagai ZIP.
