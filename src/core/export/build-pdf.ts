@@ -1,3 +1,4 @@
+import fontkit from '@cantoo/fontkit';
 import {
   clip,
   degrees,
@@ -9,7 +10,8 @@ import {
   pushGraphicsState,
   rectangle,
 } from '@cantoo/pdf-lib';
-import type { SourceId } from '@/core/document/types';
+import { drawAnnotationsOnPdf, type PdfAnnotationResources } from '@/core/annotate/draw-pdf';
+import type { AnnotationFont, SourceId } from '@/core/document/types';
 import { embeddedPagePlacement, type Size } from './layout';
 import type { PlannedPage } from './plan';
 
@@ -23,6 +25,10 @@ export interface BuildPdfInput {
   pdfSources: Readonly<Record<SourceId, PdfSourceData>>;
   /** JPEG bytes for every planned raster page, keyed by output page index. */
   rasters: Readonly<Record<number, Uint8Array>>;
+  /** Font files for text annotations on vector pages. */
+  fonts?: Partial<Record<AnnotationFont, Uint8Array>>;
+  /** PNG bytes of image annotations on vector pages, by asset id. */
+  images?: Readonly<Record<string, Uint8Array>>;
   title: string;
 }
 
@@ -47,6 +53,7 @@ export async function buildPdf(
     return PDFDocument.load(source.bytes, { password: source.password, updateMetadata: false });
   });
   const copies = await copyUntouchedPages(output, input.pages, openSource);
+  const annotationResources = await embedAnnotationResources(output, input);
   const embedPage = memoize(async (key: string) => {
     const [sourceId, pageIndex] = splitPageKey(key);
     const page = (await openSource(sourceId)).getPage(pageIndex);
@@ -75,9 +82,10 @@ export async function buildPdf(
         pageKey(content.sourceId, content.pageIndex),
       );
       const page = output.addPage([planned.page.width, planned.page.height]);
-      withClip(page, planned, () =>
-        drawEmbedded(page, embedded, box, rotation + content.rotation, planned),
-      );
+      withClip(page, planned, () => {
+        drawEmbedded(page, embedded, box, rotation + content.rotation, planned);
+        drawAnnotationsOnPdf(page, content.annotations, planned.placement, annotationResources);
+      });
     } else {
       const bytes = input.rasters[index];
       if (!bytes) throw new Error(`Missing raster for page ${index}`);
@@ -131,6 +139,30 @@ async function copyUntouchedPages(
     }
   }
   return copies;
+}
+
+/** Embeds only what the vector pages' annotations use: each font (subset) and image once. */
+async function embedAnnotationResources(
+  output: PDFDocument,
+  input: BuildPdfInput,
+): Promise<PdfAnnotationResources> {
+  const resources: PdfAnnotationResources = { fonts: {}, images: {} };
+  const used = input.pages.flatMap((planned) =>
+    planned.content.kind === 'pdf-page' ? planned.content.annotations : [],
+  );
+  if (used.length === 0) return resources;
+
+  output.registerFontkit(fontkit);
+  for (const font of new Set(used.flatMap((a) => (a.kind === 'text' ? [a.font] : [])))) {
+    const bytes = input.fonts?.[font];
+    if (bytes) resources.fonts[font] = await output.embedFont(bytes, { subset: true });
+  }
+  const images: Record<string, Awaited<ReturnType<PDFDocument['embedPng']>>> = {};
+  for (const assetId of new Set(used.flatMap((a) => (a.kind === 'image' ? [a.assetId] : [])))) {
+    const bytes = input.images?.[assetId];
+    if (bytes) images[assetId] = await output.embedPng(bytes);
+  }
+  return { ...resources, images };
 }
 
 /** Restricts drawing to the printable area when a fill layout makes the content overflow it. */

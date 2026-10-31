@@ -1,4 +1,6 @@
 import { proxy, transfer, wrap } from 'comlink';
+import { loadPdfFonts } from '@/core/annotate/pdf-fonts';
+import { getAsset } from '@/core/document/assets';
 import { getSource } from '@/core/document/sources';
 import type { Page, SourceId } from '@/core/document/types';
 import { renderView, viewOf } from '@/core/pipeline/render-view';
@@ -55,6 +57,20 @@ export async function exportPdf(
     pdfSources[loaded.id] = { bytes: loaded.bytes, password: loaded.password };
   }
 
+  // Fonts and images for annotations drawn as PDF objects on vector pages.
+  const vectorAnnotations = plan.flatMap((planned) =>
+    planned.content.kind === 'pdf-page' ? planned.content.annotations : [],
+  );
+  const fonts = await loadPdfFonts(
+    vectorAnnotations.flatMap((a) => (a.kind === 'text' ? [a.font] : [])),
+  );
+  const images: Record<string, Uint8Array> = {};
+  for (const annotation of vectorAnnotations) {
+    if (annotation.kind !== 'image' || images[annotation.assetId]) continue;
+    const asset = getAsset(annotation.assetId);
+    if (asset) images[asset.id] = new Uint8Array(await asset.png.arrayBuffer());
+  }
+
   signal?.throwIfAborted();
   const worker = new Worker(new URL('../../workers/pdf-export.worker.ts', import.meta.url), {
     type: 'module',
@@ -62,7 +78,7 @@ export async function exportPdf(
   });
   try {
     const api = wrap<PdfExportWorkerApi>(worker);
-    const job = { pages: plan, pdfSources, rasters, title };
+    const job = { pages: plan, pdfSources, rasters, fonts, images, title };
     const bytes = await abortable(
       api.build(
         transfer(

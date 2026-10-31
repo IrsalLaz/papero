@@ -1,12 +1,19 @@
 import { hasPixelEdits } from '@/core/document/edits';
-import type { Page, PageLayout, QuarterTurn, SourceId } from '@/core/document/types';
+import type { Annotation, Page, PageLayout, QuarterTurn, SourceId } from '@/core/document/types';
 import { editedSize } from '@/core/geometry/quad';
 import { fitAndCenter, outputPageSize, type Rect, rasterPixels, type Size } from './layout';
 import { type ExportSettings, QUALITY_PRESETS } from './settings';
 
 export type PlannedContent =
   /** Stays vector: the source PDF page, plus the user's quarter turns. */
-  | { kind: 'pdf-page'; sourceId: SourceId; pageIndex: number; rotation: QuarterTurn }
+  | {
+      kind: 'pdf-page';
+      sourceId: SourceId;
+      pageIndex: number;
+      rotation: QuarterTurn;
+      /** Drawn as PDF objects on top; raster pages have them baked in instead. */
+      annotations: Annotation[];
+    }
   /** Rendered through the edit pipeline on the main thread and embedded as JPEG. */
   | { kind: 'raster'; pixels: Size };
 
@@ -75,7 +82,9 @@ export function planPdfExport(pages: readonly Page[], settings: ExportSettings):
     const { placement, clip } = placeOnPaper(content, page, layout);
 
     if (source.kind === 'pdf' && !hasPixelEdits(edits)) {
+      // Annotations are drawn in the page's visual frame, which a copied page with /Rotate lacks.
       const fillsPage =
+        edits.annotations.length === 0 &&
         !clip &&
         Math.abs(placement.width - page.width) < SAME_SIZE_TOLERANCE &&
         Math.abs(placement.height - page.height) < SAME_SIZE_TOLERANCE &&
@@ -87,6 +96,7 @@ export function planPdfExport(pages: readonly Page[], settings: ExportSettings):
           sourceId: source.sourceId,
           pageIndex: source.pageIndex,
           rotation: edits.rotation,
+          annotations: edits.annotations,
         },
         page,
         placement,

@@ -1,5 +1,7 @@
 // @vitest-environment node
+
 import { degrees, PDFDict, PDFDocument, PDFName, StandardFonts } from '@cantoo/pdf-lib';
+import interWoff from '@fontsource/inter/files/inter-latin-400-normal.woff?inline';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_EDITS } from '@/core/document/edits';
 import type { Page } from '@/core/document/types';
@@ -42,6 +44,11 @@ const photoPage: Page = {
   source: { kind: 'image', sourceId: 'photo', width: 300, height: 400 },
   edits: DEFAULT_EDITS,
 };
+
+/** Bytes of a Vite `?inline` data URL. */
+function dataUrlBytes(url: string): Uint8Array {
+  return Uint8Array.from(atob(url.split(',')[1] ?? ''), (char) => char.charCodeAt(0));
+}
 
 function resourceCount(page: ReturnType<PDFDocument['getPage']>, kind: 'Font' | 'XObject'): number {
   const dict = page.node.Resources()?.lookupMaybe(PDFName.of(kind), PDFDict);
@@ -120,6 +127,57 @@ describe('buildPdf', () => {
     });
     const [page] = (await PDFDocument.load(bytes)).getPages();
     expect(page && resourceCount(page, 'XObject')).toBe(1);
+  });
+
+  it('draws annotations as text with an embedded font and vector ink', async () => {
+    const annotated: Page = {
+      ...a4Page,
+      edits: {
+        ...DEFAULT_EDITS,
+        annotations: [
+          {
+            id: 't',
+            kind: 'text',
+            x: 0.1,
+            y: 0.8,
+            width: 0.3,
+            height: 0.03,
+            rotation: 15,
+            text: 'Disetujui, Budi',
+            font: 'sans',
+            size: 0.025,
+            align: 'left',
+            color: '#1d4ed8',
+          },
+          {
+            id: 'i',
+            kind: 'ink',
+            points: [0.1, 0.9, 0.3, 0.92],
+            width: 0.004,
+            color: '#000000',
+            highlighter: false,
+          },
+        ],
+      },
+    };
+    const plan = planPdfExport([annotated], DEFAULT_EXPORT_SETTINGS);
+    expect(plan[0]?.copyAsIs).toBe(false);
+
+    const bytes = await buildPdf({
+      pages: plan,
+      pdfSources: { doc: { bytes: await makeSourcePdf() } },
+      rasters: {},
+      fonts: {
+        sans: dataUrlBytes(interWoff),
+      },
+      title: 'surat',
+    });
+
+    const [page] = (await PDFDocument.load(bytes)).getPages();
+    if (!page) throw new Error('no page');
+    // The original page as a vector form, plus the annotation font on the page itself.
+    expect(resourceCount(page, 'XObject')).toBe(1);
+    expect(resourceCount(page, 'Font')).toBe(1);
   });
 
   it('copies a duplicated page twice', async () => {

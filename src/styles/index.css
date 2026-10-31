@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+/* Annotation faces; browsers only download them once text uses them. */
+@import "@fontsource/lora/400.css";
+@import "@fontsource/caveat/400.css";
 
 /*
  * Design tokens. Components use the semantic names (bg-surface, text-muted-foreground, ...)
