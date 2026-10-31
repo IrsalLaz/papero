@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useDocumentStore } from '@/core/document/store';
+import { editedSize } from '@/core/geometry/quad';
+import { viewOf } from '@/core/pipeline/render-view';
 import { PageToolbar } from '@/features/pages/PageToolbar';
 import { useElementSize } from '@/hooks/use-element-size';
 import { fitPage } from './fit-page';
@@ -19,7 +21,10 @@ export function PageView() {
   const index = pages.findIndex((page) => page.id === selectedPageId);
   const page = pages[index];
   const fitted = page
-    ? fitPage(page.source, { width: area.width - MARGIN_X * 2, height: area.height - MARGIN_Y * 2 })
+    ? fitPage(editedSize(page.source, page.edits), {
+        width: area.width - MARGIN_X * 2,
+        height: area.height - MARGIN_Y * 2,
+      })
     : null;
 
   return (
@@ -31,6 +36,7 @@ export function PageView() {
         <PageCanvas
           key={page.id}
           source={page.source}
+          view={viewOf(page.edits)}
           width={fitted.width}
           height={fitted.height}
           priority="high"

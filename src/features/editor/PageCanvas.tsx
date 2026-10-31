@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react';
 import type { PageSource } from '@/core/document/types';
+import { type PageView, viewKey } from '@/core/pipeline/render-view';
 import { type RenderPriority, renderPage } from '@/core/render/page-renderer';
+import { useStableValue } from '@/hooks/use-stable-value';
 import { cn } from '@/lib/cn';
 
 interface PageCanvasProps {
   source: PageSource;
+  /** The edits to show; pass only quarter turns to show the uncropped page while cropping. */
+  view: PageView;
   /** CSS pixels; the bitmap is rendered at this size times the device pixel ratio. */
   width: number;
   height: number;
@@ -17,6 +21,7 @@ interface PageCanvasProps {
 
 export function PageCanvas({
   source,
+  view,
   width,
   height,
   label,
@@ -25,11 +30,12 @@ export function PageCanvas({
   className,
 }: PageCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stableView = useStableValue(view, viewKey(view));
 
   useEffect(() => {
     if (!enabled || width <= 0) return;
     let cancelled = false;
-    renderPage(source, width * window.devicePixelRatio, priority).then(
+    renderPage(source, stableView, width * window.devicePixelRatio, priority).then(
       (bitmap) => {
         const canvas = canvasRef.current;
         if (cancelled || !canvas) return;
@@ -45,7 +51,7 @@ export function PageCanvas({
     return () => {
       cancelled = true;
     };
-  }, [source, width, priority, enabled]);
+  }, [source, stableView, width, priority, enabled]);
 
   return (
     <canvas

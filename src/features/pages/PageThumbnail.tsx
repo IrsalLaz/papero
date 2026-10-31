@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Page } from '@/core/document/types';
+import { editedSize } from '@/core/geometry/quad';
+import { viewOf } from '@/core/pipeline/render-view';
 import { fitPage } from '@/features/editor/fit-page';
 import { PageCanvas } from '@/features/editor/PageCanvas';
 import { useInView } from '@/hooks/use-in-view';
@@ -18,7 +20,7 @@ interface PageThumbnailProps {
 export function PageThumbnail({ page, number, selected, size, onSelect }: PageThumbnailProps) {
   const { t } = useTranslation();
   const [ref, inView] = useInView<HTMLButtonElement>();
-  const fitted = fitPage(page.source, { width: size, height: size });
+  const fitted = fitPage(editedSize(page.source, page.edits), { width: size, height: size });
 
   useEffect(() => {
     if (selected) ref.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
@@ -37,6 +39,7 @@ export function PageThumbnail({ page, number, selected, size, onSelect }: PageTh
         {fitted && (
           <PageCanvas
             source={page.source}
+            view={viewOf(page.edits)}
             width={fitted.width}
             height={fitted.height}
             enabled={inView}

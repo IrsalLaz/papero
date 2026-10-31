@@ -1,6 +1,7 @@
-import { getSource } from '@/core/document/sources';
 import type { PageSource } from '@/core/document/types';
-import { releaseCanvas, renderPdfPage } from './rasterize';
+import { editedSize } from '@/core/geometry/quad';
+import { type PageView, renderView, viewKey } from '@/core/pipeline/render-view';
+import { releaseCanvas } from './rasterize';
 
 export type RenderPriority = 'high' | 'low';
 
@@ -22,30 +23,31 @@ export function bucketWidth(width: number): number {
   return Math.max(WIDTH_STEP, Math.ceil(width / WIDTH_STEP) * WIDTH_STEP);
 }
 
-function targetWidth(source: PageSource, width: number): number {
+function targetWidth(source: PageSource, view: PageView, width: number): number {
   const bucketed = bucketWidth(width);
   // Never upscale photos past their own pixels; vector PDFs can go up to the canvas limit.
   return source.kind === 'image'
-    ? Math.min(bucketed, source.width)
+    ? Math.min(bucketed, Math.round(editedSize(source, view).width))
     : Math.min(bucketed, MAX_PDF_WIDTH);
 }
 
-function cacheKey(source: PageSource, width: number): string {
+function cacheKey(source: PageSource, view: PageView, width: number): string {
   const base = source.kind === 'pdf' ? `${source.sourceId}#${source.pageIndex}` : source.sourceId;
-  return `${base}@${width}`;
+  return `${base}|${viewKey(view)}@${width}`;
 }
 
 /**
- * Renders a page at roughly `width` device pixels. Callers must draw the bitmap right away and
- * not keep it: evicted bitmaps are closed on the next task.
+ * Renders a page with its edits at roughly `width` device pixels. Callers must draw the bitmap
+ * right away and not keep it: evicted bitmaps are closed on the next task.
  */
 export function renderPage(
   source: PageSource,
+  view: PageView,
   width: number,
   priority: RenderPriority = 'low',
 ): Promise<ImageBitmap> {
-  const target = targetWidth(source, width);
-  const key = cacheKey(source, target);
+  const target = targetWidth(source, view, width);
+  const key = cacheKey(source, view, target);
 
   const cached = cache.get(key);
   if (cached) {
@@ -57,7 +59,12 @@ export function renderPage(
   const pending = inflight.get(key);
   if (pending) return pending;
 
-  const job = withSlot(priority, () => draw(source, target))
+  const job = withSlot(priority, async () => {
+    const canvas = await renderView(source, view, target);
+    const bitmap = await createImageBitmap(canvas);
+    releaseCanvas(canvas);
+    return bitmap;
+  })
     .then((bitmap) => {
       remember(key, bitmap);
       return bitmap;
@@ -99,40 +106,4 @@ function remember(key: string, bitmap: ImageBitmap): void {
     // Callers that already received this bitmap draw it in a microtask, before this runs.
     if (evicted) setTimeout(() => evicted.close(), 0);
   }
-}
-
-async function draw(source: PageSource, width: number): Promise<ImageBitmap> {
-  const loaded = getSource(source.sourceId);
-  if (!loaded) throw new Error(`Unknown source ${source.sourceId}`);
-  const height = Math.max(1, Math.round((width * source.height) / source.width));
-
-  if (loaded.kind === 'image') return drawImage(loaded.blob, width, height);
-  if (source.kind !== 'pdf') throw new Error('PDF source expected');
-
-  const canvas = await renderPdfPage(loaded.pdf, source.pageIndex, width);
-  const bitmap = await createImageBitmap(canvas);
-  releaseCanvas(canvas);
-  return bitmap;
-}
-
-async function drawImage(blob: Blob, width: number, height: number): Promise<ImageBitmap> {
-  const bitmap = await createImageBitmap(blob, {
-    resizeWidth: width,
-    resizeHeight: height,
-    resizeQuality: 'high',
-  });
-  if (bitmap.width === width) return bitmap;
-
-  // Some browsers ignore the resize options; scale through a canvas instead.
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('2D canvas is not available');
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-  const scaled = await createImageBitmap(canvas);
-  releaseCanvas(canvas);
-  return scaled;
 }
