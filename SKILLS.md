@@ -1,0 +1,269 @@
+# SKILLS.md
+
+Kumpulan *skill*: prosedur langkah demi langkah untuk tugas yang berulang di repo ini. Agen AI dan kontributor membaca skill yang relevan sebelum mengerjakan tugas, lalu mengikuti checklist-nya sampai selesai. Aturan wajib tetap mengacu ke [AGENTS.md](AGENTS.md); jika ada yang bertentangan, AGENTS.md yang berlaku.
+
+Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai bila**.
+
+| Skill | Ringkasnya |
+| --- | --- |
+| [`commit`](#commit) | Membuat commit granular dengan Conventional Commits, tanpa push |
+| [`add-dependency`](#add-dependency) | Menambah paket npm dengan aman |
+| [`privacy-check`](#privacy-check) | Memastikan tidak ada data pengguna yang keluar ke jaringan |
+| [`add-editor-tool`](#add-editor-tool) | Menambah alat baru di editor (crop, rotate, dan lain-lain) |
+| [`add-filter`](#add-filter) | Menambah filter warna |
+| [`scan-effect`](#scan-effect) | Mengubah efek scan (noise) |
+| [`document-detection`](#document-detection) | Deteksi tepi dokumen dan koreksi perspektif |
+| [`opencv-worker`](#opencv-worker) | Menjalankan OpenCV.js di Web Worker |
+| [`pdf-export`](#pdf-export) | Mengubah logika export PDF |
+| [`i18n-string`](#i18n-string) | Menambah teks UI |
+| [`update-docs`](#update-docs) | Menjaga dokumentasi tetap sinkron |
+
+---
+
+## `commit`
+
+**Kapan dipakai:** setiap kali menyimpan perubahan ke git.
+
+**Langkah**
+
+1. Jalankan `git status` dan `git diff` untuk meninjau semua perubahan.
+2. Kelompokkan perubahan per unit logis (satu fitur, satu perbaikan, satu perubahan dependency, satu refactor).
+3. Stage satu unit dengan `git add <path> ...`. Jangan `git add -A` tanpa meninjau. Jika satu file berisi dua unit logis, pisahkan dulu perubahannya; agen tidak bisa memakai staging interaktif.
+4. Tulis pesan sesuai [AGENTS.md §2](AGENTS.md#2-conventional-commits): `type(scope): subject` dalam bahasa Inggris, maksimal 72 karakter. Tambahkan body bila alasannya tidak jelas dari subject.
+5. Periksa pesan: tidak ada `Co-Authored-By` untuk AI, "Generated with", atau penanda AI lain.
+6. `git commit -m "<subject>" -m "<body>"`. Jangan `--no-verify`, jangan `--amend`.
+7. Ulangi langkah 3–6 untuk unit berikutnya.
+8. Verifikasi dengan `git log --oneline -n 10`.
+9. **Berhenti di sini. Jangan push.** Laporkan daftar commit ke pemilik repo.
+
+**Selesai bila:** working tree bersih (atau sisa perubahan memang sengaja belum di-commit), setiap commit berisi satu unit logis, dan tidak ada yang di-push.
+
+---
+
+## `add-dependency`
+
+**Kapan dipakai:** sebelum menambah paket npm apa pun.
+
+**Langkah**
+
+1. Pastikan paket memang perlu. Cek apakah API browser atau dependency yang sudah ada bisa melakukannya.
+2. Cek versi stabil terbaru: `pnpm view <pkg> dist-tags`. Tolak versi pre-release (alpha, beta, rc, canary, next).
+3. Cek lisensi: `pnpm view <pkg> license`. Harus MIT, Apache-2.0, BSD, atau ISC.
+4. Cek perawatan: rilis terakhir ≤ 12 bulan, issue kritis ditanggapi. Jika paket asli mati, cari fork yang dipelihara (contoh: `@cantoo/pdf-lib` menggantikan `pdf-lib`).
+5. Pastikan paket tidak memuat aset dari CDN atau mengirim telemetri saat runtime.
+6. Pasang: `pnpm add <pkg>` (atau `pnpm add -D` untuk dev tool). Versi terkunci lewat `pnpm-lock.yaml`.
+7. Ukur dampak bundle dengan `pnpm build`. Jika menambah > 50 KB gzip ke bundle awal, muat lewat `import()` dinamis.
+8. Commit tersendiri: `build(deps): add <pkg> for <alasan>`, terpisah dari commit fitur yang memakainya.
+
+**Selesai bila:** paket stabil, berlisensi permisif, tidak memanggil jaringan, dan bundle awal tetap ≤ 300 KB gzip.
+
+---
+
+## `privacy-check`
+
+**Kapan dipakai:** setiap perubahan yang menyentuh jaringan, upload, export, analytics, service worker, atau dependency baru. Wajib sebelum rilis.
+
+**Langkah**
+
+1. Cari semua titik keluar jaringan di kode dan tinjau satu per satu:
+
+   ```bash
+   rg -n "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts" src
+   ```
+
+2. Cari URL eksternal di hasil build: `rg -n "https?://" dist`. Setiap domain pihak ketiga harus punya alasan yang sah (misalnya tautan dokumentasi), bukan pemuatan aset.
+3. Pastikan Content Security Policy tetap ketat. Baseline:
+
+   ```text
+   default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self';
+   img-src 'self' blob: data:; worker-src 'self' blob:; font-src 'self';
+   object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+   ```
+
+   `connect-src` tidak boleh dilonggarkan. Pengecualian lain harus dicatat di README beserta alasannya.
+4. Jalankan tes E2E privasi (`tests/e2e/privacy.spec.ts`). Tes ini merekam semua request selama alur upload → edit → export memakai file fixture. Tes gagal bila ada request yang:
+   - bukan `GET` ke origin sendiri,
+   - membawa body,
+   - URL-nya memuat nama file fixture atau potongan isinya.
+5. Pastikan pdf.js dibuka dengan eksekusi JavaScript PDF dimatikan (`isEvalSupported: false`, tanpa scripting).
+
+**Selesai bila:** tes privasi lolos, CSP tidak dilonggarkan, dan tidak ada titik keluar jaringan baru yang membawa data pengguna.
+
+---
+
+## `add-editor-tool`
+
+**Kapan dipakai:** menambah alat baru di editor, misalnya crop, rotate, distort, atau whiteout.
+
+**Langkah**
+
+1. **Model.** Tambahkan tipe parameter alat di `src/core/document/` (contoh `RotateParams`) dan daftarkan di tipe edit halaman. Parameter harus serializable (tanpa fungsi, tanpa `ImageBitmap`).
+2. **Pipeline.** Implementasikan tahap render sebagai fungsi murni di `src/core/pipeline/`, di posisi yang benar: geometri → filter → anotasi → efek scan. Tulis unit test.
+3. **Store.** Tambahkan action di store yang mencatat riwayat (patch Immer). Tes undo dan redo.
+4. **Export.** Perbarui `needsRaster(page)`: apakah alat ini memaksa halaman PDF dirasterisasi? Alat geometri dan filter: ya. Anotasi: tidak.
+5. **UI.** Buat folder `src/tools/<nama-alat>/` berisi panel pengaturan, overlay kanvas (handle Konva), ikon + label, dan shortcut keyboard. Pastikan target sentuh ≥ 44 px.
+6. **i18n.** Tambahkan semua teks lewat skill `i18n-string`.
+7. **E2E.** Tes Playwright: terapkan alat, undo, redo, export.
+8. **Commit** granular, misalnya `feat(rotate): add fine rotation slider`, lalu `test(rotate): cover undo and export`.
+
+**Selesai bila:** alat bekerja di desktop dan HP, bisa di-undo, hasil export sesuai pratinjau, dan Definition of Done di AGENTS.md terpenuhi.
+
+---
+
+## `add-filter`
+
+**Kapan dipakai:** menambah atau mengubah filter warna (Kertas, Putih, Hitam-putih, Grayscale, dan seterusnya).
+
+**Langkah**
+
+1. Daftarkan filter di registry `src/core/image/filters.ts` dengan bentuk: `id`, `labelKey`, `defaultParams`, `cpu(imageData, params)`, dan `shader` (fragment GLSL untuk pratinjau WebGL2).
+2. Implementasi CPU adalah acuan kebenaran dan dipakai saat export. Shader hanya untuk pratinjau cepat.
+3. Resep acuan:
+   - **Kertas:** estimasi latar dengan dilate 7×7 lalu median blur 21; bagi citra dengan latar (`src / bg × 255`), regangkan kontras, beri sedikit tint hangat.
+   - **Putih:** sama seperti Kertas, lalu piksel yang mendekati putih dipaksa ke `#FFFFFF`; warna tinta dipertahankan.
+   - **Hitam-putih:** grayscale lalu ambang adaptif Gaussian; ukuran blok sebanding resolusi (sekitar 1/40 sisi pendek, harus ganjil).
+   - **Grayscale:** luminans Rec. 709.
+4. Tes paritas: selisih rata-rata absolut antara hasil shader dan CPU ≤ 2/255 pada gambar fixture.
+5. Ukur performa: pratinjau pada proxy 1600 px ≤ 300 ms.
+6. Tambahkan label dan thumbnail pratinjau filter, lalu teks lewat `i18n-string`.
+
+**Selesai bila:** tes paritas dan performa lolos, dan "Terapkan ke semua halaman" bekerja.
+
+---
+
+## `scan-effect`
+
+**Kapan dipakai:** mengubah efek scan (F13), yaitu noise yang membuat dokumen tampak seperti hasil scanner.
+
+**Aturan yang tidak boleh berubah**
+
+- Deterministik: PRNG ber-seed (misalnya mulberry32), seed disimpan di parameter halaman. Seed yang sama harus menghasilkan piksel yang sama di pratinjau dan export.
+- Diterapkan **paling akhir**, setelah anotasi, sehingga tanda tangan ikut tampak hasil scan.
+- Halaman dengan efek scan selalu dirasterisasi saat export.
+- Satu slider **Intensitas** (0–100) memetakan semua sub-parameter; opsi lanjutan hanya untuk pengguna yang membukanya.
+
+**Urutan sub-efek**
+
+1. **Tone:** desaturasi sebagian, angkat hitam sedikit, beri tint abu fotokopi atau kekuningan.
+2. **Blur ringan:** Gaussian σ 0,3–0,8 px (pada 200 DPI).
+3. **Miring dan geser:** rotasi acak ±0,5–1,5°, offset beberapa piksel, isi tepi dengan warna kertas.
+4. **Pencahayaan tidak rata:** gradien halus dari satu sisi.
+5. **Grain:** noise Gaussian per piksel, σ sebanding intensitas.
+6. **Bintik debu:** titik gelap kecil acak, kepadatan per megapiksel sebanding intensitas.
+
+**Langkah**
+
+1. Ubah fungsi di `src/core/image/scan-effect.ts` dan shader pratinjaunya.
+2. Pastikan semua parameter diturunkan dari skala resolusi (DPI), bukan piksel absolut, agar pratinjau proxy dan export terlihat sama.
+3. Tes: seed sama → hasil identik; intensitas 0 → citra tidak berubah; tes paritas shader vs CPU.
+4. Bandingkan visual pada fixture dokumen teks, foto, dan halaman bertanda tangan.
+
+**Selesai bila:** tes lolos, intensitas 0 tidak mengubah apa pun, dan pratinjau sama dengan export.
+
+---
+
+## `document-detection`
+
+**Kapan dipakai:** mengubah deteksi tepi otomatis atau koreksi perspektif (F05, F07).
+
+**Langkah (berjalan di worker OpenCV)**
+
+1. Perkecil gambar ke sisi terpanjang 800 px untuk deteksi; simpan faktor skalanya.
+2. Grayscale → Gaussian blur 5×5 → Canny dengan ambang otomatis dari median (`0,66 × m` dan `1,33 × m`) → dilate 3×3 untuk menutup celah.
+3. `findContours` (`RETR_EXTERNAL`, `CHAIN_APPROX_SIMPLE`), urutkan menurut luas, periksa 5 terbesar.
+4. Untuk tiap kontur: `approxPolyDP` dengan epsilon `0,02 × keliling`. Terima yang pertama memiliki 4 titik, konveks, dan luasnya ≥ 20% gambar.
+5. Urutkan sudut: kiri-atas = `min(x + y)`, kanan-bawah = `max(x + y)`, kanan-atas = `max(x − y)`, kiri-bawah = `max(y − x)`.
+6. Kembalikan ke skala asli. Jika tidak ada kandidat, pakai bingkai seluruh gambar (jangan error).
+7. Ukuran hasil: lebar = `max(|kiri-atas → kanan-atas|, |kiri-bawah → kanan-bawah|)`, tinggi dihitung serupa. Lalu `getPerspectiveTransform` + `warpPerspective` (`INTER_CUBIC` saat export, `INTER_LINEAR` untuk pratinjau).
+8. Bebaskan setiap `cv.Mat` di blok `finally`.
+9. Ukur akurasi pada set fixture foto: target ≥ 85% sudut dalam ±2% lebar gambar.
+
+**Selesai bila:** target akurasi tercapai, fallback bekerja, dan tidak ada kebocoran memori (jumlah Mat hidup kembali ke nol).
+
+---
+
+## `opencv-worker`
+
+**Kapan dipakai:** menambah fungsi pemrosesan gambar yang memakai OpenCV.js.
+
+**Langkah**
+
+1. Semua pemanggilan OpenCV ada di `src/workers/opencv.worker.ts`, tidak pernah di main thread.
+2. Muat OpenCV secara lazy saat fungsi pertama dipanggil, lalu tunggu runtime siap sebelum dipakai (cara menunggunya tergantung build: `cv.onRuntimeInitialized` atau `await` pada modul).
+3. Ekspos fungsi lewat Comlink (`expose({ detectQuad, warp, ... })`).
+4. Input berupa `ImageBitmap` yang di-*transfer*. Di worker: gambar ke `OffscreenCanvas` → `getImageData` → `cv.matFromImageData`.
+5. Output berupa `ImageData`/`ArrayBuffer` yang dikembalikan dengan `Comlink.transfer` agar tidak disalin.
+6. Bungkus pemrosesan dengan `try/finally` dan panggil `.delete()` untuk setiap Mat.
+7. Jaga memori: tolak atau perkecil input > 48 MP; di Safari iOS, proses per tile bila area kanvas melebihi batas browser.
+8. Tampilkan progress di UI untuk proses > 1 detik.
+
+**Selesai bila:** main thread tidak tersendat saat proses berjalan, dan memori kembali normal setelah proses selesai.
+
+---
+
+## `pdf-export`
+
+**Kapan dipakai:** mengubah export PDF (F15) atau ukuran kertas.
+
+**Aturan**
+
+- Halaman PDF tanpa edit geometri, filter, atau efek scan memakai **jalur vektor**: `copyPages` dari dokumen sumber, lalu anotasi digambar sebagai objek PDF.
+- Halaman lain memakai **jalur raster**: render pipeline pada DPI pilihan → encode → `drawImage` memenuhi halaman.
+
+**Ukuran kertas (point, 1 pt = 1/72 inci)**
+
+| Kertas | mm | pt |
+| --- | --- | --- |
+| A4 | 210 × 297 | 595,28 × 841,89 |
+| F4 / Folio | 215 × 330 | 609,45 × 935,43 |
+| Letter | 215,9 × 279,4 | 612 × 792 |
+
+Ukuran piksel raster = `mm ÷ 25,4 × DPI`. Contoh A4 pada 200 DPI = 1654 × 2339 px.
+
+**Langkah**
+
+1. Tentukan jalur tiap halaman lewat `needsRaster(page)`.
+2. Jalur vektor:
+   - Teks: font di-embed lewat fontkit dengan `subset: true`, jangan font standar PDF (tidak mendukung semua karakter).
+   - Coretan: `drawSvgPath`. Gambar/tanda tangan: `embedPng`/`embedJpg`. Whiteout: `drawRectangle`.
+   - Konversi koordinat: anotasi disimpan dengan origin kiri-atas; PDF memakai origin kiri-bawah (`y_pdf = tinggi − y − h`). Perhitungkan `/Rotate` halaman sumber.
+3. Jalur raster: `OffscreenCanvas.convertToBlob({ type: 'image/jpeg', quality })`; halaman Hitam-putih boleh PNG bila hasilnya lebih kecil.
+4. Simpan dengan `pdfDoc.save({ useObjectStreams: true })`, unduh lewat `<a download>` dan object URL, lalu `revokeObjectURL`.
+5. Jalankan seluruh export di worker dengan progress per halaman.
+6. Tes:
+   - halaman yang hanya diberi anotasi tetap bisa diekstrak teksnya (via `getTextContent` pdf.js);
+   - ukuran halaman sesuai tabel;
+   - 20 halaman selesai ≤ 10 detik di mesin acuan.
+
+**Selesai bila:** semua tes lolos dan estimasi ukuran file di dialog export mendekati hasil sebenarnya (selisih ≤ 20%).
+
+---
+
+## `i18n-string`
+
+**Kapan dipakai:** setiap menambah atau mengubah teks yang terlihat pengguna.
+
+**Langkah**
+
+1. Tambahkan key di `src/i18n/id.json` dan `src/i18n/en.json` dengan pola `fitur.komponen.makna`, misalnya `export.dialog.paperSize`.
+2. Pakai `t('export.dialog.paperSize')`. Jangan menyambung string; gunakan interpolasi (`{{count}}`) dan plural bawaan i18next.
+3. Bahasa Indonesia: kalimat pendek, sapaan netral ("Anda" hanya bila perlu), istilah konsisten (Export, Crop, Filter tetap dalam bahasa Inggris seperti di UI).
+4. Pastikan teks muat di HP (lebar 360 px) tanpa terpotong.
+
+**Selesai bila:** tidak ada string hard-coded baru dan kedua file bahasa memiliki key yang sama.
+
+---
+
+## `update-docs`
+
+**Kapan dipakai:** setiap kali perilaku produk, stack, struktur, atau aturan kerja berubah.
+
+**Langkah**
+
+1. Perubahan kebutuhan atau perilaku fitur → [PRD.md](PRD.md).
+2. Perubahan cara menjalankan, stack, atau pengecualian CSP → [README.md](README.md).
+3. Perubahan aturan, stack, struktur direktori, atau konvensi → [AGENTS.md](AGENTS.md).
+4. Prosedur baru yang akan berulang → tambahkan skill di file ini, dengan format yang sama dan masukkan ke tabel di atas.
+5. Commit terpisah: `docs(<scope>): <subject>`.
+
+**Selesai bila:** keempat dokumen tidak saling bertentangan.
