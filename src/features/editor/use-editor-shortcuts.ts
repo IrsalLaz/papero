@@ -5,9 +5,27 @@ import { deletePageWithUndo, movePageBy, selectPageBy } from '@/features/pages/p
 import { TOOLS } from '@/features/tools/ToolBar';
 import { closeTool, toggleTool, useToolStore } from '@/features/tools/tool-store';
 
-function isTypingTarget(target: EventTarget | null): boolean {
+const NON_TEXT_INPUTS = new Set([
+  'button',
+  'checkbox',
+  'radio',
+  'range',
+  'color',
+  'file',
+  'submit',
+  'reset',
+]);
+
+/** Where the browser's own undo and typing must win: text fields and editable content. */
+function isTextEntry(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+  if (target.isContentEditable || target.tagName === 'TEXTAREA') return true;
+  return target instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(target.type);
+}
+
+/** Any form control: single-key shortcuts stay off here (Delete on a slider must not delete a page). */
+function isFormControl(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
 /** Leaves keys alone while a dialog or menu is open; those handle their own keyboard. */
@@ -22,7 +40,7 @@ function isInsideOverlay(target: EventTarget | null): boolean {
 export function useEditorShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || isTypingTarget(event.target) || isInsideOverlay(event.target)) {
+      if (event.defaultPrevented || isTextEntry(event.target) || isInsideOverlay(event.target)) {
         return;
       }
       const store = useDocumentStore.getState();
@@ -46,7 +64,7 @@ export function useEditorShortcuts(): void {
         openExportDialog();
         return;
       }
-      if (command || event.shiftKey) return;
+      if (command || event.shiftKey || isFormControl(event.target)) return;
 
       const selected = store.selectedPageId;
       if (event.altKey) {

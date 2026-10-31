@@ -75,6 +75,20 @@ describe('editor shortcuts', () => {
     expect(useExportDialog.getState().open).toBe(true);
   });
 
+  it('still undoes from a slider or radio, but keeps Delete away from them', async () => {
+    store().removePages(['b']);
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    document.body.append(slider);
+    slider.focus();
+
+    await userEvent.keyboard('{Control>}z{/Control}');
+    expect(pageIds()).toEqual(['a', 'b', 'c']);
+    await userEvent.keyboard('{Delete}');
+    expect(pageIds()).toEqual(['a', 'b', 'c']);
+    slider.remove();
+  });
+
   it('ignores keys typed into a text field', async () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'nama file' }), 'x{Backspace}');
     expect(pageIds()).toEqual(['a', 'b', 'c']);
