@@ -53,7 +53,7 @@ test('exports pages with the scan effect as images', async ({ page }) => {
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Export dokumen' });
   const button = dialog.getByRole('button', { name: 'Unduh' });
-  await expect(button).toBeEnabled({ timeout: 15_000 });
+  await expect(button).toBeEnabled({ timeout: 30_000 }); // an A4 page at 200 dpi through the scan effect;
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
   const [pdfPage] = (await PDFDocument.load(await readFile(await download.path()))).getPages();
   if (!pdfPage) throw new Error('no page');

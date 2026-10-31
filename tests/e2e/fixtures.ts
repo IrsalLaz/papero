@@ -96,6 +96,21 @@ export function photoOfSheetFile(name: string) {
   return { name, mimeType: 'image/png', buffer: encodePng(width, height, raw) };
 }
 
+/** A photographed signature: a dark wavy stroke on slightly grey paper, 400 × 160 px. */
+export function signatureImageFile(name: string) {
+  const width = 400;
+  const height = 160;
+  const raw = Buffer.alloc((width * 3 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const curve = 80 + Math.sin(x / 25) * 40;
+      const value = x > 30 && x < 370 && Math.abs(y - curve) < 4 ? 25 : 238;
+      raw.fill(value, y * (width * 3 + 1) + 1 + x * 3, y * (width * 3 + 1) + 4 + x * 3);
+    }
+  }
+  return { name, mimeType: 'image/png', buffer: encodePng(width, height, raw) };
+}
+
 export function pdfFile(name: string, pageTexts: string[]) {
   return { name, mimeType: 'application/pdf', buffer: makePdf(pageTexts) };
 }
