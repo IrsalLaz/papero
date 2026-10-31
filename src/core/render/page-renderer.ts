@@ -1,5 +1,6 @@
 import { getSource } from '@/core/document/sources';
 import type { PageSource } from '@/core/document/types';
+import { releaseCanvas, renderPdfPage } from './rasterize';
 
 export type RenderPriority = 'high' | 'low';
 
@@ -108,20 +109,10 @@ async function draw(source: PageSource, width: number): Promise<ImageBitmap> {
   if (loaded.kind === 'image') return drawImage(loaded.blob, width, height);
   if (source.kind !== 'pdf') throw new Error('PDF source expected');
 
-  const page = await loaded.pdf.getPage(source.pageIndex + 1);
-  try {
-    const scale = width / page.getViewport({ scale: 1 }).width;
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(viewport.width);
-    canvas.height = Math.round(viewport.height);
-    await page.render({ canvas, viewport, background: 'white' }).promise;
-    const bitmap = await createImageBitmap(canvas);
-    releaseCanvas(canvas);
-    return bitmap;
-  } finally {
-    page.cleanup();
-  }
+  const canvas = await renderPdfPage(loaded.pdf, source.pageIndex, width);
+  const bitmap = await createImageBitmap(canvas);
+  releaseCanvas(canvas);
+  return bitmap;
 }
 
 async function drawImage(blob: Blob, width: number, height: number): Promise<ImageBitmap> {
@@ -144,10 +135,4 @@ async function drawImage(blob: Blob, width: number, height: number): Promise<Ima
   const scaled = await createImageBitmap(canvas);
   releaseCanvas(canvas);
   return scaled;
-}
-
-/** Shrinking the canvas frees its backing store now instead of at garbage collection. */
-function releaseCanvas(canvas: HTMLCanvasElement): void {
-  canvas.width = 0;
-  canvas.height = 0;
 }
