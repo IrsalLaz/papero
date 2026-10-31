@@ -63,7 +63,7 @@ export function DropdownMenuSeparator({
 
 export function DropdownMenuShortcut({ children }: { children: ReactNode }) {
   return (
-    <kbd className="ml-auto pl-4 font-sans text-muted-foreground text-xs tracking-wide">
+    <kbd className="ml-auto pl-4 font-sans text-muted-foreground text-xs tracking-wide pointer-coarse:hidden">
       {children}
     </kbd>
   );

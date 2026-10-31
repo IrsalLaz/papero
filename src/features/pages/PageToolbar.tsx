@@ -46,7 +46,7 @@ export function PageToolbar() {
       >
         <ChevronLeft aria-hidden />
       </Button>
-      <span className="px-1 text-muted-foreground text-xs tabular-nums">
+      <span className="whitespace-nowrap px-1 text-muted-foreground text-xs tabular-nums">
         {t('editor.pageOf', { number, total: pages.length })}
       </span>
       <Button
