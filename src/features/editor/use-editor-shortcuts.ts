@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useDocumentStore } from '@/core/document/store';
+import { openExportDialog } from '@/features/export/export-dialog-store';
 import { deletePageWithUndo, movePageBy, selectPageBy } from '@/features/pages/page-commands';
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -35,6 +36,12 @@ export function useEditorShortcuts(): void {
       if (command && key === 'y') {
         event.preventDefault();
         store.redo();
+        return;
+      }
+      // "Save" in a browser app means exporting; the browser's own save would store the page HTML.
+      if (command && key === 's') {
+        event.preventDefault();
+        openExportDialog();
         return;
       }
       if (command || event.shiftKey) return;

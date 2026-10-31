@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { useToastStore } from '@/components/ui/toast-store';
 import { useDocumentStore } from '@/core/document/store';
 import type { Page } from '@/core/document/types';
+import { useExportDialog } from '@/features/export/export-dialog-store';
 import { useEditorShortcuts } from './use-editor-shortcuts';
 
 function page(id: string): Page {
@@ -61,6 +62,12 @@ describe('editor shortcuts', () => {
     expect(store().selectedPageId).toBe('c');
     await userEvent.keyboard('{PageUp}');
     expect(store().selectedPageId).toBe('b');
+  });
+
+  it('opens the export dialog with Ctrl+S instead of saving the web page', async () => {
+    useExportDialog.setState({ open: false });
+    await userEvent.keyboard('{Control>}s{/Control}');
+    expect(useExportDialog.getState().open).toBe(true);
   });
 
   it('ignores keys typed into a text field', async () => {

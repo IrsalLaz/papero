@@ -4,6 +4,7 @@ import { LanguageToggle } from '@/components/LanguageToggle';
 import { Button } from '@/components/ui/Button';
 import { getSource } from '@/core/document/sources';
 import { useDocumentStore } from '@/core/document/store';
+import { openExportDialog } from '@/features/export/export-dialog-store';
 import { AddFilesButton } from '@/features/upload/AddFilesButton';
 
 export function TopBar() {
@@ -52,8 +53,7 @@ export function TopBar() {
       </AddFilesButton>
       <LanguageToggle />
 
-      {/* Export lands in stage M2; the button already sits where it will stay. */}
-      <Button variant="primary" disabled title={t('export.comingSoon')}>
+      <Button variant="primary" onClick={openExportDialog} title={`${t('export.button')} (Ctrl+S)`}>
         <Download aria-hidden />
         {t('export.button')}
       </Button>

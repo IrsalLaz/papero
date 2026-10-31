@@ -1,3 +1,4 @@
+import { ExportDialog } from '@/features/export/ExportDialog';
 import { PageRail } from '@/features/pages/PageRail';
 import { PageView } from './PageView';
 import { TopBar } from './TopBar';
@@ -16,6 +17,7 @@ export function Editor() {
           <PageView />
         </main>
       </div>
+      <ExportDialog />
     </div>
   );
 }
