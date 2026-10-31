@@ -366,6 +366,19 @@ MVP ditargetkan siap rilis publik sekitar 10 minggu setelah kickoff (2 minggu di
 
 Setiap fase baru dimulai setelah gate sebelumnya terpenuhi. Estimasi durasi dikoreksi di akhir Discovery, setelah ukuran tim dipastikan.
 
+### Tahapan development MVP
+
+MVP dibangun dalam 6 tahapan. Export dikerjakan di tahapan kedua agar alur upload → export sudah utuh sejak awal, lalu alat-alat lain ditambahkan di atasnya. Setiap tahapan ditutup dengan satu file di [docs/changelog/](docs/changelog/).
+
+| Tahapan | Isi | Fitur |
+| --- | --- | --- |
+| M1 · Fondasi dan upload | Scaffold proyek dan tooling, app shell, i18n, model dokumen dengan undo/redo, upload PDF dan gambar, render halaman, thumbnail dan kelola halaman | F01, F02 (tanpa HEIC), F14, F17 |
+| M2 · Export dasar | Export PDF (jalur vektor dan raster), export gambar dan ZIP, pilihan ukuran kertas dan kualitas | F15, F16 |
+| M3 · Geometri | Worker OpenCV, deteksi tepi otomatis, crop, perspektif, rotate, posisi dan skala | F05, F06, F07, F08 |
+| M4 · Filter dan efek scan | Filter preset, brightness dan kontras, efek scan (noise) | F12, F13 |
+| M5 · Anotasi | Teks, pena, stabilo, whiteout, sisip gambar, tanda tangan | F10, F11 |
+| M6 · Word, HEIC, dan pengerasan | Upload Word, foto HEIC, tes privasi E2E, aksesibilitas, performa | F03, F02 (HEIC) |
+
 ## 11. Risiko dan Pertanyaan Terbuka
 
 Risiko terbesar adalah keterbatasan perangkat pengguna, yaitu memori HP kelas bawah, dan fidelity konversi Word tanpa server.
