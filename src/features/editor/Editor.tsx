@@ -2,19 +2,22 @@ import { ExportDialog } from '@/features/export/ExportDialog';
 import { PageRail } from '@/features/pages/PageRail';
 import { ToolBar } from '@/features/tools/ToolBar';
 import { ToolPanel } from '@/features/tools/ToolPanel';
+import { useToolStore } from '@/features/tools/tool-store';
 import { PageView } from './PageView';
 import { TopBar } from './TopBar';
 import { useEditorShortcuts } from './use-editor-shortcuts';
 
 export function Editor() {
   useEditorShortcuts();
+  const toolOpen = useToolStore((state) => state.active !== null);
 
   return (
     <div className="flex h-dvh flex-col">
       <TopBar />
       {/* On phones the page strip sits under everything else, within thumb reach. */}
       <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
-        <PageRail />
+        {/* With a tool open on a phone, the page needs the room more than the strip does. */}
+        <PageRail className={toolOpen ? 'max-md:hidden' : undefined} />
         {/*
           Phones stack view, tool panel, tool bar. Desktop puts the panel on the right, beside
           the view and the tool bar (PRD wireframe).

@@ -19,7 +19,7 @@ import { PageCanvas } from './PageCanvas';
 const MARGIN_X = 32;
 /** Taller than MARGIN_X so the page toolbar at the bottom never covers the page. */
 const MARGIN_Y = 64;
-/** While cropping the page toolbar is hidden, so corner handles only need room to be grabbed. */
+/** While cropping or annotating the page toolbar is hidden, so the page can use that room. */
 const MARGIN_Y_EDITING = 32;
 
 export function PageView() {
@@ -36,6 +36,8 @@ export function PageView() {
   // While cropping, show the whole turned page so the handles can reach every edge.
   const editingQuad = tool === 'crop' || tool === 'perspective';
   const annotating = tool === 'annotate' || tool === 'signature';
+  // On phones the page toolbar would cover the corner handles or the place people draw on.
+  const hideToolbar = editingQuad || annotating;
 
   let view: PageViewEdits | null = null;
   let size = null;
@@ -52,7 +54,7 @@ export function PageView() {
   }
   const box = {
     width: area.width - MARGIN_X * 2,
-    height: area.height - (editingQuad ? MARGIN_Y_EDITING : MARGIN_Y) * 2,
+    height: area.height - (hideToolbar ? MARGIN_Y_EDITING : MARGIN_Y) * 2,
   };
   const fitted = size ? fitPage(size, box) : null;
 
@@ -133,8 +135,7 @@ export function PageView() {
           )}
         </div>
       )}
-      {/* Hidden while cropping: on phones it would sit over the bottom corner handles. */}
-      {!editingQuad && <PageToolbar />}
+      {!hideToolbar && <PageToolbar />}
     </div>
   );
 }

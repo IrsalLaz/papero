@@ -24,7 +24,7 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/cn';
 import { PageThumbnail } from './PageThumbnail';
 
-export function PageRail() {
+export function PageRail({ className }: { className?: string }) {
   const { t } = useTranslation();
   const pages = useDocumentStore((state) => state.doc.pages);
   const selectedPageId = useDocumentStore((state) => state.selectedPageId);
@@ -63,7 +63,10 @@ export function PageRail() {
   return (
     <nav
       aria-label={t('pages.label')}
-      className="shrink-0 border-border bg-surface max-md:border-t md:w-36 md:border-r"
+      className={cn(
+        'shrink-0 border-border bg-surface max-md:border-t md:w-36 md:border-r',
+        className,
+      )}
     >
       <DndContext
         sensors={sensors}

@@ -37,7 +37,7 @@ export function ToolPanel({ className }: { className?: string }) {
     <aside
       aria-label={t(`tools.${active}`)}
       className={cn(
-        'border-border bg-surface max-md:max-h-[45dvh] max-md:overflow-y-auto max-md:border-t md:w-72 md:overflow-y-auto md:border-l',
+        'border-border bg-surface max-md:max-h-[40dvh] max-md:overflow-y-auto max-md:border-t md:w-72 md:overflow-y-auto md:border-l',
         className,
       )}
     >
