@@ -87,7 +87,7 @@ docs(prd): clarify free edit scope
 
 Aplikasi web editor dokumen yang 100% berjalan di browser. Pengguna mengunggah PDF, gambar, atau Word; merapikan hasil foto/scan (crop, posisi, perspektif, rotate, distort, filter, efek noise ala scanner); menambah teks dan tanda tangan; lalu mengekspor ke PDF atau gambar. Target pengguna: pelajar/mahasiswa, pekerja kantoran, dan masyarakat umum. Detail lengkap ada di [PRD.md](PRD.md).
 
-Status saat ini: **perencanaan**, aplikasi belum di-scaffold.
+Status saat ini: tahapan **M1 (fondasi dan upload) selesai**; berikutnya **M2 (export dasar)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
 
 ## 4. Stack
 
@@ -120,35 +120,39 @@ Baseline per Oktober 2026. Saat scaffold atau upgrade, pakai rilis stabil terbar
 
 Jika ada alat yang belum kompatibel dengan TypeScript 7, kunci di 6.0.x dan catat alasannya di README.
 
-## 5. Struktur direktori (rencana)
+## 5. Struktur direktori
 
 ```text
 src/
-  app/              # shell aplikasi, provider, layout
-  features/
-    upload/         # dropzone, pemilihan file, validasi
-    editor/         # kanvas, toolbar, panel alat
-    pages/          # thumbnail, urutan, hapus, duplikat
-    export/         # dialog export, opsi kertas dan kualitas
-  tools/            # satu folder per alat: crop, perspective, rotate,
-                    # distort, annotate, signature, filter, scan-effect
+  app/              # App: memilih layar awal atau editor
+  components/       # komponen bersama (AppMark, LanguageToggle)
+    ui/             # primitive: Button, DropdownMenu, Toaster
   core/
-    document/       # model dokumen, operasi, riwayat undo/redo
-    pipeline/       # urutan render per halaman (geometri, filter, anotasi, noise)
-    pdf/            # render pdf.js, writer pdf-lib, ukuran kertas
-    image/          # filter dan noise (CPU + shader)
-  workers/          # worker Comlink: opencv, pdf, export
-  lib/              # utilitas umum tanpa dependensi UI
-  i18n/             # id.json, en.json
-  styles/
+    document/       # model halaman, store + undo/redo, registry sumber biner
+    pdf/            # pemuatan pdf.js, membuka PDF, kata sandi
+    image/          # utilitas gambar; filter dan noise menyusul di M4
+    render/         # render halaman ke bitmap dengan cache LRU dan antrean prioritas
+  features/
+    upload/         # layar awal, pemilih file, drop zone, impor, dialog kata sandi
+    editor/         # layout editor, top bar, tampilan halaman, shortcut
+    pages/          # rail thumbnail, toolbar dan menu halaman
+  hooks/            # hook React umum
+  i18n/             # id.json, en.json, setup i18next
+  lib/              # utilitas tanpa React (cn, id)
+  styles/           # Tailwind dan design token
+  test/             # setup Vitest
 tests/
-  e2e/              # Playwright, termasuk tes privasi jaringan
-public/
+  e2e/              # Playwright, dengan penjaga privasi jaringan di fixtures.ts
 docs/
   changelog/        # satu file ringkasan per tahapan development
+public/             # aset statis; public/pdfjs/ disalin otomatis saat build (di-ignore git)
 ```
 
-## 6. Perintah (setelah scaffold)
+Yang akan ditambahkan: `features/export/` (M2), `core/pipeline/` dan `workers/` (M3), serta `tools/` berisi satu folder per alat (M3 sampai M5).
+
+## 6. Perintah
+
+pnpm tidak perlu dipasang global: jalankan `npx -y pnpm@12.16.1 <perintah>`. Untuk perintah yang cepat, binary di `node_modules/.bin/` bisa dipanggil langsung. pnpm 12 memeriksa lockfile terhadap kebijakan supply chain sebelum setiap script, dan itu memakan beberapa detik.
 
 | Perintah | Fungsi |
 | --- | --- |
@@ -160,7 +164,7 @@ docs/
 | `pnpm lint` | `biome check .` |
 | `pnpm format` | `biome format --write .` |
 | `pnpm test` | Vitest |
-| `pnpm test:e2e` | Playwright |
+| `pnpm test:e2e` | Playwright (sekali di awal: `pnpm exec playwright install chromium`) |
 
 ## 7. Prinsip arsitektur
 
