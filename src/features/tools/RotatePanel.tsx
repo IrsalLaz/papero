@@ -71,7 +71,7 @@ export function RotatePanel({ page }: { page: Page }) {
           step={0.5}
           value={straighten}
           onChange={(event) => setStraighten(Number(event.currentTarget.value))}
-          className="w-full accent-accent"
+          className="w-full accent-accent pointer-coarse:h-11"
         />
         <p className="mt-1 text-muted-foreground text-xs">{t('rotate.straightenHint')}</p>
         <Button

@@ -61,7 +61,7 @@ export function ScanPanel({ page }: { page: Page }) {
         <summary className="cursor-pointer font-medium text-sm">{t('scan.advanced')}</summary>
         <div className="mt-3 space-y-2">
           {OPTIONS.map((option) => (
-            <label key={option} className="flex items-center gap-2 text-sm">
+            <label key={option} className="flex items-center gap-2 text-sm pointer-coarse:min-h-11">
               <input
                 type="checkbox"
                 checked={scan[option]}

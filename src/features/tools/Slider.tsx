@@ -45,7 +45,7 @@ export function Slider({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
-        className="w-full accent-accent"
+        className="w-full accent-accent pointer-coarse:h-11"
       />
       {hint && <p className="mt-1 text-muted-foreground text-xs">{hint}</p>}
     </div>

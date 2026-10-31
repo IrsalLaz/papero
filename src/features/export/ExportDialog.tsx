@@ -186,7 +186,7 @@ export function ExportDialog() {
               <label htmlFor="export-name" className="mb-1.5 block font-medium text-sm">
                 {t('export.fileName')}
               </label>
-              <div className="flex h-10 items-center rounded-lg border border-border bg-background focus-within:outline-2 focus-within:outline-accent pointer-coarse:h-11">
+              <div className="flex h-10 items-center rounded-lg border border-border bg-background focus-within:outline-2 focus-within:outline-accent pointer-coarse:h-12">
                 <input
                   id="export-name"
                   value={fileName}

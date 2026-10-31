@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({
           <label
             key={option.value}
             className={cn(
-              'flex cursor-pointer flex-col items-center justify-center whitespace-nowrap rounded-md px-1.5 py-1.5 text-center text-sm transition-colors pointer-coarse:py-2.5',
+              'flex cursor-pointer flex-col items-center justify-center whitespace-nowrap rounded-md px-1.5 py-1.5 text-center text-sm transition-colors pointer-coarse:min-h-11',
               'text-muted-foreground hover:text-foreground',
               'has-checked:bg-surface has-checked:text-foreground has-checked:shadow-sm',
               'has-focus-visible:outline-2 has-focus-visible:outline-accent',
@@ -47,7 +47,7 @@ export function SegmentedControl<T extends string>({
               className="sr-only"
             />
             <span className="font-medium">{option.label}</span>
-            {option.hint && <span className="text-xs opacity-80">{option.hint}</span>}
+            {option.hint && <span className="text-xs">{option.hint}</span>}
           </label>
         ))}
       </div>
