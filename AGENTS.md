@@ -87,7 +87,7 @@ docs(prd): clarify free edit scope
 
 Aplikasi web editor dokumen yang 100% berjalan di browser. Pengguna mengunggah PDF, gambar, atau Word; merapikan hasil foto/scan (crop, posisi, perspektif, rotate, distort, filter, efek noise ala scanner); menambah teks dan tanda tangan; lalu mengekspor ke PDF atau gambar. Target pengguna: pelajar/mahasiswa, pekerja kantoran, dan masyarakat umum. Detail lengkap ada di [PRD.md](PRD.md).
 
-Status saat ini: tahapan **M5 (anotasi dan tanda tangan) selesai**; berikutnya **M6 (Word, HEIC, privasi, aksesibilitas, performa)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
+Status saat ini: tahapan **M6 (Word, HEIC, dan pengerasan) selesai**; keenam tahapan MVP sudah dibangun. Berikutnya: hal yang tertunda di changelog M6 (autosave, PWA, uji Safari/Firefox). Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
 
 ## 4. Stack
 
@@ -107,8 +107,8 @@ Baseline per Oktober 2026. Saat scaffold atau upgrade, pakai rilis stabil terbar
 | Pemrosesan gambar | TypeScript murni di Web Worker (`src/core/geometry`, `src/workers/image.worker.ts`); tanpa OpenCV.js |
 | Filter dan efek scan | TypeScript di image worker (`src/core/image`), tanpa WebGL |
 | Anotasi | Overlay DOM + SVG sendiri (`src/features/annotate`); gambar ke canvas dan PDF di `src/core/annotate`; tanpa Konva |
-| Word | docx-preview + html-to-image (main thread, lazy) |
-| HEIC | libheif-js |
+| Word | docx-preview (main thread, lazy), digambar lewat SVG foreignObject di `src/core/docx` |
+| HEIC | Decoder bawaan browser (`src/core/image/decode-heic.ts`); libheif-js (LGPL-3.0) menunggu persetujuan |
 | ZIP | fflate |
 | Penyimpanan lokal | IndexedDB langsung untuk tanda tangan (`src/lib/signature-store.ts`); Dexie 4 + OPFS saat autosave |
 | Worker RPC | Comlink |
@@ -135,6 +135,7 @@ src/
     export/         # layout kertas, rencana per halaman, penyusun PDF, export gambar/ZIP
     geometry/       # quad, homografi, warp perspektif, deteksi tepi (murni, tanpa DOM)
     annotate/       # font, geometri anotasi, gambar anotasi ke canvas dan ke PDF
+    docx/           # Word ke gambar halaman (docx-preview + SVG), pembagian halaman
     pipeline/       # renderView: render halaman dengan edit; klien image worker
   features/
     upload/         # layar awal, pemilih file, drop zone, impor, dialog kata sandi
@@ -147,7 +148,7 @@ src/
   workers/          # Web Worker (Comlink): image.worker.ts, pdf-export.worker.ts
   hooks/            # hook React umum
   i18n/             # id.json, en.json, setup i18next
-  lib/              # utilitas tanpa React (cn, id, unduhan, penyimpanan tanda tangan)
+  lib/              # utilitas tanpa React (cn, id, unduhan, konkurensi, penyimpanan tanda tangan)
   styles/           # Tailwind dan design token
   test/             # setup Vitest
 tests/
@@ -184,7 +185,7 @@ pnpm tidak perlu dipasang global: jalankan `npx -y pnpm@12.16.1 <perintah>`. Unt
 3. **Proxy untuk pratinjau.** Pratinjau memakai salinan dengan sisi terpanjang ≤ 1600 px; resolusi penuh hanya saat export.
 4. **Deterministik.** Noise dan efek acak memakai PRNG ber-seed per halaman, sehingga pratinjau sama dengan hasil export.
 5. **Pertahankan vektor.** Halaman PDF tanpa edit geometri, filter, atau efek scan disalin apa adanya; anotasi ditulis sebagai objek PDF.
-6. **Lazy-load modul berat.** pdf.js, docx-preview, dan libheif-js dimuat saat pertama dibutuhkan, bukan di bundle awal (JS awal ≤ 300 KB gzip).
+6. **Lazy-load modul berat.** pdf.js dan docx-preview dimuat saat pertama dibutuhkan, bukan di bundle awal (JS awal ≤ 300 KB gzip).
 7. **Kelola memori.** Panggil `mat.delete()` untuk setiap `cv.Mat`, `bitmap.close()` untuk `ImageBitmap`, dan `URL.revokeObjectURL()` setelah dipakai.
 
 ## 8. Gaya kode
