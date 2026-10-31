@@ -117,7 +117,8 @@
     "done": "Selesai",
     "filter": "Filter",
     "scan": "Efek scan",
-    "annotate": "Anotasi"
+    "annotate": "Anotasi",
+    "signature": "Tanda tangan"
   },
   "rotate": {
     "left": "Putar kiri",
@@ -254,5 +255,27 @@
       "whiteout": "Whiteout",
       "image": "Gambar"
     }
+  },
+  "signature": {
+    "draw": "Gambar tanda tangan",
+    "upload": "Unggah gambar (PNG/JPG)",
+    "hint": "Latar putih foto tanda tangan dihapus otomatis. Setelah disisipkan, geser dan ubah ukurannya langsung di halaman.",
+    "threshold": "Hapus latar",
+    "thresholdHint": "Geser ke kiri bila latar masih terlihat, ke kanan bila goresan tipis ikut hilang.",
+    "save": "Simpan untuk dipakai lagi",
+    "saved": "Tersimpan di perangkat ini ({{count}}/{{max}})",
+    "noneSaved": "Belum ada. Tanda tangan yang disimpan hanya ada di browser ini.",
+    "insertSaved": "Sisipkan tanda tangan tersimpan {{number}}",
+    "deleteSaved": "Hapus tanda tangan tersimpan {{number}}",
+    "full": "Sudah ada {{count}} tanda tangan tersimpan. Hapus salah satu dulu.",
+    "saveFailed": "Tanda tangan tidak bisa disimpan di browser ini.",
+    "nothingFound": "Tidak ada goresan yang cukup gelap di gambar itu.",
+    "legal": "Ini tanda tangan visual (gambar), bukan tanda tangan elektronik tersertifikasi.",
+    "padTitle": "Gambar tanda tangan",
+    "padHint": "Gunakan jari, stylus, atau mouse di area putih.",
+    "padCanvas": "Area menggambar tanda tangan",
+    "clear": "Ulangi",
+    "keep": "Simpan di perangkat ini",
+    "use": "Gunakan"
   }
 }

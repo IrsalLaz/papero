@@ -86,7 +86,8 @@ export function useEditorShortcuts(): void {
         case 'Backspace': {
           // In the annotate tool, Delete removes the selected annotation, not the page.
           const annotation = useAnnotateStore.getState().selectedId;
-          if (annotation && selected && useToolStore.getState().active === 'annotate') {
+          const tool = useToolStore.getState().active;
+          if (annotation && selected && (tool === 'annotate' || tool === 'signature')) {
             event.preventDefault();
             removeAnnotation(selected, annotation);
             break;

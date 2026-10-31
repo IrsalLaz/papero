@@ -35,7 +35,7 @@ export function PageView() {
   const page = pages[index];
   // While cropping, show the whole turned page so the handles can reach every edge.
   const editingQuad = tool === 'crop' || tool === 'perspective';
-  const annotating = tool === 'annotate';
+  const annotating = tool === 'annotate' || tool === 'signature';
 
   let view: PageViewEdits | null = null;
   let size = null;

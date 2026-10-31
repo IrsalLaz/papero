@@ -117,7 +117,8 @@
     "done": "Done",
     "filter": "Filter",
     "scan": "Scan effect",
-    "annotate": "Annotate"
+    "annotate": "Annotate",
+    "signature": "Signature"
   },
   "rotate": {
     "left": "Rotate left",
@@ -254,5 +255,27 @@
       "whiteout": "Whiteout",
       "image": "Image"
     }
+  },
+  "signature": {
+    "draw": "Draw a signature",
+    "upload": "Upload an image (PNG/JPG)",
+    "hint": "The white background of a photographed signature is removed automatically. Once placed, move and resize it right on the page.",
+    "threshold": "Remove background",
+    "thresholdHint": "Slide left if the background still shows, right if thin strokes disappear.",
+    "save": "Save for later",
+    "saved": "Saved on this device ({{count}}/{{max}})",
+    "noneSaved": "None yet. Saved signatures stay in this browser only.",
+    "insertSaved": "Insert saved signature {{number}}",
+    "deleteSaved": "Delete saved signature {{number}}",
+    "full": "{{count}} signatures are already saved. Delete one first.",
+    "saveFailed": "The signature could not be saved in this browser.",
+    "nothingFound": "No strokes dark enough were found in that image.",
+    "legal": "This is a visual signature (an image), not a certified electronic signature.",
+    "padTitle": "Draw a signature",
+    "padHint": "Use your finger, a stylus or the mouse in the white area.",
+    "padCanvas": "Signature drawing area",
+    "clear": "Start over",
+    "keep": "Save on this device",
+    "use": "Use"
   }
 }

@@ -6,15 +6,21 @@ export interface ImageAsset {
   png: Blob;
   width: number;
   height: number;
+  /** The uploaded photo before its background was removed, so the cut-out can be redone. */
+  original?: Blob;
+  threshold?: number;
 }
 
 const assets = new Map<string, ImageAsset>();
 const decoded = new Map<string, Promise<ImageBitmap>>();
 
 /** Like page sources, assets stay out of the undoable store so history entries stay small. */
-export async function registerAsset(png: Blob): Promise<ImageAsset> {
+export async function registerAsset(
+  png: Blob,
+  origin: Pick<ImageAsset, 'original' | 'threshold'> = {},
+): Promise<ImageAsset> {
   const bitmap = await createImageBitmap(png);
-  const asset = { id: createId(), png, width: bitmap.width, height: bitmap.height };
+  const asset = { id: createId(), png, width: bitmap.width, height: bitmap.height, ...origin };
   assets.set(asset.id, asset);
   decoded.set(asset.id, Promise.resolve(bitmap));
   return asset;

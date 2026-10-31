@@ -1,6 +1,14 @@
 import { create } from 'zustand';
 
-export type ToolId = 'crop' | 'perspective' | 'rotate' | 'layout' | 'filter' | 'scan' | 'annotate';
+export type ToolId =
+  | 'crop'
+  | 'perspective'
+  | 'rotate'
+  | 'layout'
+  | 'filter'
+  | 'scan'
+  | 'annotate'
+  | 'signature';
 export type CropAspect = 'free' | 'a4' | 'f4' | 'square';
 
 /** Portrait width ÷ height of each preset; turned for landscape pages. */

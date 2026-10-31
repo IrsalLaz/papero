@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import type { Page } from '@/core/document/types';
 import { AnnotatePanel } from '@/features/annotate/AnnotatePanel';
+import { SignaturePanel } from '@/features/signature/SignaturePanel';
 import { cn } from '@/lib/cn';
 import { CropPanel } from './CropPanel';
 import { FilterPanel } from './FilterPanel';
@@ -21,6 +22,7 @@ const PANELS: Partial<Record<ToolId, ComponentType<{ page: Page }>>> = {
   filter: FilterPanel,
   scan: ScanPanel,
   annotate: AnnotatePanel,
+  signature: SignaturePanel,
 };
 
 /** Settings for the active tool: a side panel on desktop, a sheet above the tools on phones. */

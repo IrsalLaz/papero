@@ -6,6 +6,7 @@ import {
   RotateCw,
   Scan,
   ScanLine,
+  Signature,
   SlidersHorizontal,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +29,7 @@ export const TOOLS: readonly ToolButton[] = [
   { id: 'filter', icon: SlidersHorizontal, shortcut: 'F' },
   { id: 'scan', icon: ScanLine, shortcut: 'S' },
   { id: 'annotate', icon: PenLine, shortcut: 'T' },
+  { id: 'signature', icon: Signature, shortcut: 'G' },
   { id: 'layout', icon: Move, shortcut: 'L', hidden: true },
 ];
 
