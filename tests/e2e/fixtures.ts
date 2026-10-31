@@ -36,6 +36,14 @@ export function makePdf(pageTexts: string[]): Buffer {
 
 /** Builds a solid-color RGB PNG. */
 export function makePng(width: number, height: number, rgb: [number, number, number]): Buffer {
+  // Each scanline starts with filter type 0 (none).
+  const row = Buffer.alloc(1 + width * 3);
+  for (let x = 0; x < width; x++) row.set(rgb, 1 + x * 3);
+  return encodePng(width, height, Buffer.concat(Array.from({ length: height }, () => row)));
+}
+
+/** Wraps raw RGB scanlines (each prefixed with filter byte 0) in a PNG file. */
+function encodePng(width: number, height: number, scanlines: Buffer): Buffer {
   const chunk = (type: string, data: Buffer) => {
     const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
     const length = Buffer.alloc(4);
@@ -51,17 +59,41 @@ export function makePng(width: number, height: number, rgb: [number, number, num
   header[8] = 8; // bit depth
   header[9] = 2; // color type: RGB
 
-  // Each scanline starts with filter type 0 (none).
-  const row = Buffer.alloc(1 + width * 3);
-  for (let x = 0; x < width; x++) row.set(rgb, 1 + x * 3);
-  const pixels = Buffer.concat(Array.from({ length: height }, () => row));
-
   return Buffer.concat([
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk('IHDR', header),
-    chunk('IDAT', deflateSync(pixels)),
+    chunk('IDAT', deflateSync(scanlines)),
     chunk('IEND', Buffer.alloc(0)),
   ]);
+}
+
+/**
+ * A photo-like PNG: a light sheet of paper, photographed at an angle, on a dark table.
+ * Corners are clockwise from top-left, in pixels of a 600 × 800 image.
+ */
+export const SHEET_CORNERS: [number, number][] = [
+  [120, 100],
+  [480, 130],
+  [460, 700],
+  [100, 670],
+];
+
+export function photoOfSheetFile(name: string) {
+  const width = 600;
+  const height = 800;
+  const inside = (x: number, y: number) =>
+    SHEET_CORNERS.every((a, i) => {
+      const b = SHEET_CORNERS[(i + 1) % 4] as [number, number];
+      return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= 0;
+    });
+  const raw = Buffer.alloc((width * 3 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const value = inside(x + 0.5, y + 0.5) ? (y % 30 < 4 && x % 60 < 45 ? 50 : 235) : 60;
+      raw.fill(value, y * (width * 3 + 1) + 1 + x * 3, y * (width * 3 + 1) + 4 + x * 3);
+    }
+  }
+  return { name, mimeType: 'image/png', buffer: encodePng(width, height, raw) };
 }
 
 export function pdfFile(name: string, pageTexts: string[]) {
