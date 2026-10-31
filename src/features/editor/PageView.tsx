@@ -38,7 +38,9 @@ export function PageView() {
   let view: PageViewEdits | null = null;
   let size = null;
   if (page) {
-    view = editingQuad ? { rotation: page.edits.rotation, straighten: 0 } : viewOf(page.edits);
+    view = editingQuad
+      ? { ...viewOf(page.edits), quad: undefined, straighten: 0 }
+      : viewOf(page.edits);
     size = editingQuad
       ? rotatedSize(page.source, page.edits.rotation)
       : editedSize(page.source, page.edits);

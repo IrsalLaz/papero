@@ -1,3 +1,4 @@
+import { hasColorEdits } from '@/core/document/edits';
 import { getSource } from '@/core/document/sources';
 import type { PageEdits, PageSource } from '@/core/document/types';
 import { editedSize, isAxisAligned, rotatedSize } from '@/core/geometry/quad';
@@ -6,15 +7,21 @@ import { releaseCanvas, renderPdfPage } from '@/core/render/rasterize';
 import { imageWorker, transferRaster } from './image-worker';
 
 /** The edits that change a page's pixels (layout only matters on paper). */
-export type PageView = Pick<PageEdits, 'rotation' | 'quad' | 'straighten'>;
+export type PageView = Pick<PageEdits, 'rotation' | 'quad' | 'straighten' | 'filter' | 'scan'>;
 
 export function viewOf(edits: PageEdits): PageView {
-  return { rotation: edits.rotation, quad: edits.quad, straighten: edits.straighten };
+  return {
+    rotation: edits.rotation,
+    quad: edits.quad,
+    straighten: edits.straighten,
+    filter: edits.filter,
+    scan: edits.scan,
+  };
 }
 
 /** A stable key for caches and effect dependencies. */
 export function viewKey(view: PageView): string {
-  return JSON.stringify([view.rotation, view.quad, view.straighten]);
+  return JSON.stringify([view.rotation, view.quad, view.straighten, view.filter, view.scan]);
 }
 
 /** Mobile Safari refuses canvases much larger than this. */
@@ -81,7 +88,24 @@ export async function renderView(
   }
   if (result !== turned) releaseCanvas(turned);
 
-  return view.straighten === 0 ? result : straightened(result, view.straighten);
+  const upright = view.straighten === 0 ? result : straightened(result, view.straighten);
+  return hasColorEdits(view) ? colorized(upright, view) : upright;
+}
+
+/** Filter, then scan effect, in the image worker. */
+async function colorized(input: HTMLCanvasElement, view: PageView): Promise<HTMLCanvasElement> {
+  const pixels = context(input).getImageData(0, 0, input.width, input.height);
+  const result = await imageWorker().colorize(
+    transferRaster({ width: pixels.width, height: pixels.height, data: pixels.data }),
+    view.filter,
+    view.scan,
+  );
+  context(input).putImageData(
+    new ImageData(result.data as Uint8ClampedArray<ArrayBuffer>, result.width, result.height),
+    0,
+    0,
+  );
+  return input;
 }
 
 async function renderTurned(

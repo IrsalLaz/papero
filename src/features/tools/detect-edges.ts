@@ -1,3 +1,4 @@
+import { DEFAULT_EDITS } from '@/core/document/edits';
 import type { Page, Quad } from '@/core/document/types';
 import { imageWorker, transferRaster } from '@/core/pipeline/image-worker';
 import { renderView } from '@/core/pipeline/render-view';
@@ -10,7 +11,13 @@ const DETECT_WIDTH = 640;
 export async function detectPageEdges(page: Page): Promise<Quad | null> {
   const canvas = await renderView(
     page.source,
-    { rotation: page.edits.rotation, straighten: 0 },
+    // Detection needs the photo as taken: no crop, filter or scan effect.
+    {
+      rotation: page.edits.rotation,
+      straighten: 0,
+      filter: DEFAULT_EDITS.filter,
+      scan: DEFAULT_EDITS.scan,
+    },
     DETECT_WIDTH,
   );
   try {
