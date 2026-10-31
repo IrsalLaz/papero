@@ -2,7 +2,7 @@
 
 Editor dokumen berbasis web untuk merapikan hasil foto/scan, menandatangani, lalu mengekspor ke PDF atau gambar. **Semua proses berjalan di browser**, dan file Anda tidak pernah diunggah ke server.
 
-> **Status:** tahap M5 (anotasi dan tanda tangan) selesai. Sudah bisa: upload PDF dan gambar, foto dirapikan otomatis (tepi dan filter Kertas), potong, perspektif, putar, luruskan, posisi di kertas, filter Kertas/Putih/Hitam-putih/Abu-abu, efek scan, teks, pena, stabilo, whiteout, tanda tangan (gambar atau unggah, tersimpan di perangkat), kelola halaman, undo/redo, serta export ke PDF atau JPG/PNG. Berikutnya M6: Word, HEIC, serta uji privasi, aksesibilitas, dan performa. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
+> **Status:** tahap M6 (Word, HEIC, dan pengerasan) selesai; keenam tahapan MVP sudah dibangun. Sudah bisa: upload PDF, Word (.docx), gambar, dan HEIC (di browser yang bisa membacanya), foto dirapikan otomatis (tepi dan filter Kertas), potong, perspektif, putar, luruskan, posisi di kertas, filter Kertas/Putih/Hitam-putih/Abu-abu, efek scan, teks, pena, stabilo, whiteout, tanda tangan (gambar atau unggah, tersimpan di perangkat), kelola halaman, undo/redo, serta export ke PDF atau JPG/PNG. Ada tes E2E untuk privasi jaringan, aksesibilitas (nama kontrol, kontras, target sentuh, keyboard), dan performa (export 20 halaman ≤ 10 detik). Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
 >
 > `pdf-scan-like` adalah nama kerja; nama produk belum ditetapkan.
 
@@ -45,7 +45,7 @@ Baseline per Oktober 2026. Saat scaffold, pakai rilis stabil terbaru dalam versi
 | PDF | pdfjs-dist 6.x (render), @cantoo/pdf-lib + @cantoo/fontkit (tulis) |
 | Gambar | TypeScript murni di Web Worker: deteksi tepi, warp perspektif, filter, efek scan |
 | Anotasi | Overlay DOM + SVG sendiri, digambar ke canvas dan PDF |
-| Word dan HEIC | docx-preview + html-to-image, libheif-js |
+| Word dan HEIC | docx-preview (digambar lewat SVG), decoder HEIC bawaan browser |
 | Penyimpanan dan offline | IndexedDB (tanda tangan), Dexie 4 + OPFS dan vite-plugin-pwa (rencana) |
 | Lain-lain | Comlink, fflate, i18next, Inter/Lora/Caveat (self-host) |
 | Kualitas | Biome 2, Vitest 5, Testing Library, Playwright |
