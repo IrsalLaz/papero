@@ -3,9 +3,11 @@ import { loadPdfFonts } from '@/core/annotate/pdf-fonts';
 import { getAsset } from '@/core/document/assets';
 import { getSource } from '@/core/document/sources';
 import type { Page, SourceId } from '@/core/document/types';
+import { IMAGE_WORKER_COUNT } from '@/core/pipeline/image-worker';
 import { renderView, viewOf } from '@/core/pipeline/render-view';
 import { releaseCanvas } from '@/core/render/rasterize';
 import { abortable } from '@/lib/abort';
+import { forEachConcurrent } from '@/lib/concurrency';
 import type { PdfExportWorkerApi } from '@/workers/pdf-export.worker';
 import type { PdfSourceData } from './build-pdf';
 import { encodeImage } from './encode-image';
@@ -35,9 +37,10 @@ export async function exportPdf(
 
   const rasters: Record<number, Uint8Array> = {};
   let rendered = 0;
-  for (const [index, planned] of plan.entries()) {
+  // Several pages at once: pdf.js renders one while the image workers filter the others.
+  await forEachConcurrent(plan, IMAGE_WORKER_COUNT, async (planned, index) => {
     const page = pages[index];
-    if (planned.content.kind !== 'raster' || !page) continue;
+    if (planned.content.kind !== 'raster' || !page) return;
     signal?.throwIfAborted();
     const { pixels } = planned.content;
     const canvas = await renderView(page.source, viewOf(page.edits), pixels.width);
@@ -47,7 +50,7 @@ export async function exportPdf(
       releaseCanvas(canvas);
     }
     onProgress?.(++rendered, total);
-  }
+  });
 
   const pdfSources: Record<SourceId, PdfSourceData> = {};
   for (const planned of plan) {

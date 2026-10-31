@@ -2,17 +2,29 @@ import { type Remote, transfer, wrap } from 'comlink';
 import type { Raster } from '@/core/geometry/raster';
 import type { ImageWorkerApi } from '@/workers/image.worker';
 
-let worker: Remote<ImageWorkerApi> | null = null;
+/**
+ * Pixel work is spread over a few long-lived workers, so an export can filter several pages at
+ * once. One core stays free for the page and pdf.js.
+ */
+export const IMAGE_WORKER_COUNT = Math.max(
+  1,
+  Math.min(3, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1),
+);
 
-/** One long-lived worker for pixel work, created on first use. */
+const workers: Remote<ImageWorkerApi>[] = [];
+let next = 0;
+
+/** A worker for the next job, in turn; workers are created on first use. */
 export function imageWorker(): Remote<ImageWorkerApi> {
-  worker ??= wrap<ImageWorkerApi>(
+  const index = next;
+  next = (next + 1) % IMAGE_WORKER_COUNT;
+  workers[index] ??= wrap<ImageWorkerApi>(
     new Worker(new URL('../../workers/image.worker.ts', import.meta.url), {
       type: 'module',
-      name: 'image',
+      name: `image-${index + 1}`,
     }),
   );
-  return worker;
+  return workers[index];
 }
 
 /** Hands the pixels over to the worker instead of copying them. The raster is unusable after. */
