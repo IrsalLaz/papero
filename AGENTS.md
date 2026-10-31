@@ -87,7 +87,7 @@ docs(prd): clarify free edit scope
 
 Aplikasi web editor dokumen yang 100% berjalan di browser. Pengguna mengunggah PDF, gambar, atau Word; merapikan hasil foto/scan (crop, posisi, perspektif, rotate, distort, filter, efek noise ala scanner); menambah teks dan tanda tangan; lalu mengekspor ke PDF atau gambar. Target pengguna: pelajar/mahasiswa, pekerja kantoran, dan masyarakat umum. Detail lengkap ada di [PRD.md](PRD.md).
 
-Status saat ini: tahapan **M2 (export dasar) selesai**; berikutnya **M3 (geometri)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
+Status saat ini: tahapan **M3 (geometri) selesai**; berikutnya **M4 (filter dan efek scan)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
 
 ## 4. Stack
 
@@ -104,7 +104,7 @@ Baseline per Oktober 2026. Saat scaffold atau upgrade, pakai rilis stabil terbar
 | State | Zustand 5 + Immer |
 | Render PDF | pdfjs-dist 6.x |
 | Tulis PDF | @cantoo/pdf-lib + @pdf-lib/fontkit |
-| Pemrosesan gambar | OpenCV.js 4.x (@techstark/opencv-js), di Web Worker |
+| Pemrosesan gambar | TypeScript murni di Web Worker (`src/core/geometry`, `src/workers/image.worker.ts`); tanpa OpenCV.js |
 | Pratinjau filter/noise | WebGL2, fallback Canvas 2D |
 | Anotasi | Konva + react-konva |
 | Word | docx-preview + html-to-image (main thread, lazy) |
@@ -133,12 +133,15 @@ src/
     image/          # utilitas gambar; filter dan noise menyusul di M4
     render/         # render halaman ke bitmap (cache LRU) dan rasterisasi halaman PDF
     export/         # layout kertas, rencana per halaman, penyusun PDF, export gambar/ZIP
+    geometry/       # quad, homografi, warp perspektif, deteksi tepi (murni, tanpa DOM)
+    pipeline/       # renderView: render halaman dengan edit; klien image worker
   features/
     upload/         # layar awal, pemilih file, drop zone, impor, dialog kata sandi
     editor/         # layout editor, top bar, tampilan halaman, shortcut
     pages/          # rail thumbnail, toolbar dan menu halaman
     export/         # dialog export dan build di latar belakang
-  workers/          # Web Worker (Comlink): pdf-export.worker.ts
+    tools/          # toolbar, panel, crop/perspektif (QuadEditor), putar, posisi
+  workers/          # Web Worker (Comlink): image.worker.ts, pdf-export.worker.ts
   hooks/            # hook React umum
   i18n/             # id.json, en.json, setup i18next
   lib/              # utilitas tanpa React (cn, id)
@@ -151,7 +154,7 @@ docs/
 public/             # aset statis; public/pdfjs/ disalin otomatis saat build (di-ignore git)
 ```
 
-Yang akan ditambahkan: `core/pipeline/` dan worker OpenCV (M3), serta `tools/` berisi satu folder per alat (M3 sampai M5).
+Fitur alat ada di `features/tools/`: toolbar, panel kontekstual, dan satu panel per alat.
 
 Kode yang berjalan di worker (misalnya `core/export/build-pdf.ts`) tidak boleh memakai `document` atau `window`. Bila perlu API DOM, injeksikan sebagai fungsi, seperti `EncodeImage`.
 
@@ -174,11 +177,11 @@ pnpm tidak perlu dipasang global: jalankan `npx -y pnpm@12.16.1 <perintah>`. Unt
 ## 7. Prinsip arsitektur
 
 1. **Non-destruktif.** Sumber asli tidak pernah diubah. Setiap edit disimpan sebagai parameter pada halaman dan dirender ulang dari sumber.
-2. **Thread UI tetap ringan.** Pemrosesan berat (OpenCV, encode, export) berjalan di Web Worker. Gunakan transferable (`ArrayBuffer`, `ImageBitmap`) dan jangan menyalin buffer besar.
+2. **Thread UI tetap ringan.** Pemrosesan berat (warp, deteksi, filter, penyusunan PDF) berjalan di Web Worker. Gunakan transferable (`ArrayBuffer`, `ImageBitmap`) dan jangan menyalin buffer besar.
 3. **Proxy untuk pratinjau.** Pratinjau memakai salinan dengan sisi terpanjang ≤ 1600 px; resolusi penuh hanya saat export.
 4. **Deterministik.** Noise dan efek acak memakai PRNG ber-seed per halaman, sehingga pratinjau sama dengan hasil export.
 5. **Pertahankan vektor.** Halaman PDF tanpa edit geometri, filter, atau efek scan disalin apa adanya; anotasi ditulis sebagai objek PDF.
-6. **Lazy-load modul berat.** OpenCV.js, docx-preview, dan libheif-js dimuat saat pertama dibutuhkan, bukan di bundle awal (JS awal ≤ 300 KB gzip).
+6. **Lazy-load modul berat.** pdf.js, docx-preview, dan libheif-js dimuat saat pertama dibutuhkan, bukan di bundle awal (JS awal ≤ 300 KB gzip).
 7. **Kelola memori.** Panggil `mat.delete()` untuk setiap `cv.Mat`, `bitmap.close()` untuk `ImageBitmap`, dan `URL.revokeObjectURL()` setelah dipakai.
 
 ## 8. Gaya kode
