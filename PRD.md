@@ -280,7 +280,7 @@ flowchart LR
     DX["docx-preview (main thread, lazy)<br/>Word ke halaman"]
     subgraph W["Web Worker"]
       P["pdf.js<br/>render halaman PDF"]
-      CV["OpenCV.js (WASM)<br/>geometri, filter, efek scan"]
+      CV["Image worker (TypeScript)<br/>deteksi tepi, warp, filter, efek scan"]
       EX["Export<br/>@cantoo/pdf-lib, fflate"]
     end
   end
@@ -308,7 +308,7 @@ Satu-satunya lalu lintas jaringan adalah unduhan aset aplikasi dari server stati
 | State dan riwayat | Zustand 5 + Immer | Ringan; patch Immer dipakai untuk undo/redo. |
 | Render PDF | pdfjs-dist 6.x | Standar de facto, parsing di worker bawaan. |
 | Tulis PDF | @cantoo/pdf-lib + @pdf-lib/fontkit | Fork pdf-lib yang masih dipelihara (pdf-lib asli tidak dirilis ulang sejak 2021). |
-| Pemrosesan gambar | OpenCV.js 4.x (@techstark/opencv-js) di Web Worker | Deteksi tepi, perspektif, remap untuk distort, ambang adaptif. |
+| Pemrosesan gambar | TypeScript murni di Web Worker (deteksi tepi, warp perspektif, filter) | OpenCV.js (11 MB) ditinggalkan di M3: Embind-nya memakai `new Function` sehingga butuh `unsafe-eval` di CSP. Implementasi sendiri kecil, lolos CSP, dan bisa dites. |
 | Pratinjau filter dan noise | WebGL2 shader, fallback Canvas 2D | Real-time di HP. |
 | Kanvas anotasi | Konva + react-konva | Handle transform, layer, dan hit-test siap pakai. |
 | Word (.docx) | docx-preview + html-to-image | Tanpa server; butuh DOM sehingga jalan di main thread dan di-lazy-load; fidelity layout terbatas. |
@@ -376,7 +376,7 @@ MVP dibangun dalam 6 tahapan. Export dikerjakan di tahapan kedua agar alur uploa
 | --- | --- | --- |
 | M1 · Fondasi dan upload | Scaffold proyek dan tooling, app shell, i18n, model dokumen dengan undo/redo, upload PDF dan gambar, render halaman, thumbnail dan kelola halaman | F01, F02 (tanpa HEIC), F14, F17 |
 | M2 · Export dasar | Export PDF (jalur vektor dan raster), export gambar dan ZIP, pilihan ukuran kertas dan kualitas | F15, F16 |
-| M3 · Geometri | Worker OpenCV, deteksi tepi otomatis, crop, perspektif, rotate, posisi dan skala | F05, F06, F07, F08 |
+| M3 · Geometri | Image worker, deteksi tepi otomatis, crop, perspektif, rotate, posisi dan skala | F05, F06, F07, F08 |
 | M4 · Filter dan efek scan | Filter preset, brightness dan kontras, efek scan (noise) | F12, F13 |
 | M5 · Anotasi | Teks, pena, stabilo, whiteout, sisip gambar, tanda tangan | F10, F11 |
 | M6 · Word, HEIC, dan pengerasan | Upload Word, foto HEIC, tes privasi E2E, aksesibilitas, performa | F03, F02 (HEIC) |
@@ -388,7 +388,7 @@ Risiko terbesar adalah keterbatasan perangkat pengguna, yaitu memori HP kelas ba
 | Risiko | Dampak | Mitigasi |
 | --- | --- | --- |
 | Konversi Word tidak sama dengan tampilan di MS Word (font, tabel, header) | Pengguna kecewa, hasil export berbeda | Label "Pratinjau konversi"; sarankan simpan sebagai PDF dari Word; evaluasi LibreOffice versi WASM di v2. |
-| OpenCV.js berukuran besar (beberapa MB) | Muat lambat di jaringan seluler | Dimuat hanya saat alat geometri pertama dipakai; di-cache service worker; titik sudut manual sebagai fallback. |
+| Deteksi tepi buatan sendiri kurang akurat pada foto sulit (latar ramai, kertas sewarna meja) | Pengguna harus menarik sudut manual | Bila deteksi tidak yakin, halaman dibiarkan utuh; sudut bisa ditarik dengan kaca pembesar; tambah fixture foto nyata ke tes deteksi. |
 | Memori HP kelas bawah dan batas kanvas Safari iOS | Tab crash pada PDF besar atau foto beresolusi tinggi | Pratinjau dari salinan kecil, proses per halaman, rendering bertahap (tiling), peringatan ukuran. |
 | Font standar PDF tidak mendukung semua karakter | Teks anotasi rusak di PDF | Tanam subset font (misalnya Inter, Noto Sans) lewat fontkit. |
 | Penyalahgunaan: tanda tangan atau efek scan dipakai untuk memalsukan dokumen | Risiko hukum dan reputasi | Syarat penggunaan yang jelas; produk tidak mengklaim tanda tangan sah secara hukum; tidak menyediakan stempel atau kop instansi. |
