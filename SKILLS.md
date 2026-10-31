@@ -107,7 +107,7 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
 2. **Pipeline.** Implementasikan tahap render sebagai fungsi murni di `src/core/pipeline/`, di posisi yang benar: geometri → filter → anotasi → efek scan. Tulis unit test.
 3. **Store.** Tambahkan action di store yang mencatat riwayat (patch Immer). Tes undo dan redo.
 4. **Export.** Perbarui `needsRaster(page)`: apakah alat ini memaksa halaman PDF dirasterisasi? Alat geometri dan filter: ya. Anotasi: tidak.
-5. **UI.** Buat folder `src/tools/<nama-alat>/` berisi panel pengaturan, overlay kanvas (handle Konva), ikon + label, dan shortcut keyboard. Pastikan target sentuh ≥ 44 px.
+5. **UI.** Tambahkan panel di `src/features/tools/` (atau folder fitur sendiri seperti `src/features/annotate/`), daftarkan di `TOOLS` (`ToolBar.tsx`) dan `PANELS` (`ToolPanel.tsx`), lalu overlay di `PageView` bila perlu. Handle berupa `<button>` agar bisa difokus; beri ikon + label dan shortcut keyboard. Pastikan target sentuh ≥ 44 px.
 6. **i18n.** Tambahkan semua teks lewat skill `i18n-string`.
 7. **E2E.** Tes Playwright: terapkan alat, undo, redo, export.
 8. **Commit** granular, misalnya `feat(rotate): add fine rotation slider`, lalu `test(rotate): cover undo and export`.
@@ -233,7 +233,7 @@ Ukuran piksel raster = `mm ÷ 25,4 × DPI`. Contoh A4 pada 200 DPI = 1654 × 233
 
 1. Tentukan jalur tiap halaman lewat `needsRaster(page)`.
 2. Jalur vektor:
-   - Teks: font di-embed lewat fontkit dengan `subset: true`, jangan font standar PDF (tidak mendukung semua karakter).
+   - Teks: font di-embed lewat `@cantoo/fontkit` dengan `subset: true`, jangan font standar PDF (tidak mendukung semua karakter). Pakai file **WOFF** (`src/core/annotate/pdf-fonts.ts`); subset WOFF2 gagal dengan "Offset is outside the bounds of the DataView".
    - Coretan: `drawSvgPath`. Gambar/tanda tangan: `embedPng`/`embedJpg`. Whiteout: `drawRectangle`.
    - Konversi koordinat: anotasi disimpan dengan origin kiri-atas; PDF memakai origin kiri-bawah (`y_pdf = tinggi − y − h`). Perhitungkan `/Rotate` halaman sumber.
 3. Jalur raster: `OffscreenCanvas.convertToBlob({ type: 'image/jpeg', quality })`; halaman Hitam-putih boleh PNG bila hasilnya lebih kecil.
