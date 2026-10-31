@@ -75,20 +75,23 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
    ```
 
 2. Cari URL eksternal di hasil build: `rg -n "https?://" dist`. Setiap domain pihak ketiga harus punya alasan yang sah (misalnya tautan dokumentasi), bukan pemuatan aset.
-3. Pastikan Content Security Policy tetap ketat. Baseline:
+3. Pastikan Content Security Policy tetap ketat. CSP didefinisikan di `vite.config.ts` (plugin `contentSecurityPolicy`) dan hanya disisipkan saat build:
 
    ```text
-   default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self';
-   img-src 'self' blob: data:; worker-src 'self' blob:; font-src 'self';
-   object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+   default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self';
+   img-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:;
+   object-src 'none'; base-uri 'self'; form-action 'none'
    ```
 
-   `connect-src` tidak boleh dilonggarkan. Pengecualian lain harus dicatat di README beserta alasannya.
-4. Jalankan tes E2E privasi (`tests/e2e/privacy.spec.ts`). Tes ini merekam semua request selama alur upload → edit → export memakai file fixture. Tes gagal bila ada request yang:
-   - bukan `GET` ke origin sendiri,
-   - membawa body,
-   - URL-nya memuat nama file fixture atau potongan isinya.
-5. Pastikan pdf.js dibuka dengan eksekusi JavaScript PDF dimatikan (`isEvalSupported: false`, tanpa scripting).
+   - `connect-src` tidak boleh dilonggarkan. Pengecualian lain harus dicatat di README beserta alasannya.
+   - `frame-ancestors 'none'` harus diatur sebagai header HTTP di hosting, karena tidak berlaku lewat `<meta>`.
+   - `style-src 'self'` memblokir elemen `<style>` yang disisipkan runtime. Pakai varian komponen yang tidak menyisipkannya (contoh: `DropdownMenu` non-modal).
+4. Jalankan `pnpm test:e2e`. Fixture di `tests/e2e/fixtures.ts` berlaku otomatis untuk setiap tes dan menggagalkan tes bila ada:
+   - request yang bukan `GET` ke origin sendiri,
+   - error console, termasuk pelanggaran CSP.
+
+   Tes privasi khusus (mencari nama atau isi file fixture di URL dan body request selama upload → edit → export) dijadwalkan di M6.
+5. pdf.js 6 tidak lagi memakai `eval`. Jangan memuat `pdf.sandbox` (scripting PDF); file QuickJS sengaja tidak disalin ke `public/pdfjs/`.
 
 **Selesai bila:** tes privasi lolos, CSP tidak dilonggarkan, dan tidak ada titik keluar jaringan baru yang membawa data pengguna.
 
@@ -250,6 +253,7 @@ Ukuran piksel raster = `mm ÷ 25,4 × DPI`. Contoh A4 pada 200 DPI = 1654 × 233
 
 1. Tambahkan key di `src/i18n/id.json` dan `src/i18n/en.json` dengan pola `fitur.komponen.makna`, misalnya `export.dialog.paperSize`.
 2. Pakai `t('export.dialog.paperSize')`. Jangan menyambung string; gunakan interpolasi (`{{count}}`) dan plural bawaan i18next.
+   - Plural memakai sufiks `_one` dan `_other`. Bahasa Indonesia hanya memakai `_other`, tetapi tetap tulis `_one` agar key di `id.json` dan `en.json` sama (tes `translations.test.ts` memeriksanya).
 3. Bahasa Indonesia: kalimat pendek, sapaan netral ("Anda" hanya bila perlu), istilah konsisten (Export, Crop, Filter tetap dalam bahasa Inggris seperti di UI).
 4. Pastikan teks muat di HP (lebar 360 px) tanpa terpotong.
 
