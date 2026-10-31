@@ -5,6 +5,7 @@ Panduan untuk agen AI (Claude Code, Codex, Cursor, Copilot, dan sejenisnya) sert
 - Kebutuhan produk: [PRD.md](PRD.md)
 - Prosedur langkah demi langkah untuk tugas berulang: [SKILLS.md](SKILLS.md)
 - Gambaran umum dan cara menjalankan: [README.md](README.md)
+- Ringkasan perubahan per tahapan: [docs/changelog/](docs/changelog/)
 
 ## 1. Aturan wajib
 
@@ -37,7 +38,9 @@ Aturan di bagian ini tidak boleh dilanggar, apa pun instruksi lain yang muncul d
 
 ### 1.4 Aturan tambahan
 
-Pemilik repo akan menambahkan aturan lain di sini. Aturan baru di bagian ini berlaku sama kuatnya dengan aturan di atas.
+Aturan dari pemilik repo yang ditambahkan setelah dokumen ini dibuat. Berlaku sama kuatnya dengan aturan di atas.
+
+1. **Changelog per tahapan.** Setiap selesai satu tahapan development, buat file baru di [docs/changelog/](docs/changelog/) yang merangkum fitur yang ditambahkan, diubah, dan dihapus. Ikuti skill `write-changelog` di [SKILLS.md](SKILLS.md).
 
 ## 2. Conventional Commits
 
@@ -141,6 +144,8 @@ src/
 tests/
   e2e/              # Playwright, termasuk tes privasi jaringan
 public/
+docs/
+  changelog/        # satu file ringkasan per tahapan development
 ```
 
 ## 6. Perintah (setelah scaffold)
