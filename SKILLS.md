@@ -17,6 +17,7 @@ Setiap skill berisi tiga bagian: **Kapan dipakai**, **Langkah**, dan **Selesai b
 | [`pdf-export`](#pdf-export) | Mengubah logika export PDF |
 | [`i18n-string`](#i18n-string) | Menambah teks UI |
 | [`update-docs`](#update-docs) | Menjaga dokumentasi tetap sinkron |
+| [`write-changelog`](#write-changelog) | Menulis ringkasan perubahan di akhir tahapan |
 
 ---
 
@@ -264,6 +265,37 @@ Ukuran piksel raster = `mm ÷ 25,4 × DPI`. Contoh A4 pada 200 DPI = 1654 × 233
 2. Perubahan cara menjalankan, stack, atau pengecualian CSP → [README.md](README.md).
 3. Perubahan aturan, stack, struktur direktori, atau konvensi → [AGENTS.md](AGENTS.md).
 4. Prosedur baru yang akan berulang → tambahkan skill di file ini, dengan format yang sama dan masukkan ke tabel di atas.
-5. Commit terpisah: `docs(<scope>): <subject>`.
+5. Ringkasan di akhir tahapan → [docs/changelog/](docs/changelog/) lewat skill `write-changelog`.
+6. Commit terpisah: `docs(<scope>): <subject>`.
 
-**Selesai bila:** keempat dokumen tidak saling bertentangan.
+**Selesai bila:** semua dokumen tidak saling bertentangan.
+
+---
+
+## `write-changelog`
+
+**Kapan dipakai:** setiap selesai satu tahapan development. Tahapan didefinisikan di [PRD.md §10](PRD.md#10-rencana-rilis), misalnya M1 sampai M6 untuk MVP. Buat changelog saat pemilik repo menyatakan tahapan selesai. Bila semua item tahapan sudah ter-commit, agen mengusulkan pembuatannya.
+
+**Langkah**
+
+1. Tentukan rentang commit tahapan. Ambil hash terakhir dari baris "Commit" di file changelog sebelumnya, lalu jalankan `git log --oneline --reverse <hash-itu>..HEAD`. Untuk tahapan pertama: `git log --oneline --reverse`.
+2. Kelompokkan commit ke bagian changelog:
+
+   | Commit | Bagian |
+   | --- | --- |
+   | `feat` yang menambah kemampuan baru | Ditambahkan |
+   | `feat`, `perf`, atau `refactor` yang mengubah perilaku yang sudah ada | Diubah |
+   | Commit yang menghapus fitur (biasanya bertanda `!` atau `BREAKING CHANGE`) | Dihapus |
+   | `fix` | Diperbaiki |
+   | `build`, `test`, `ci`, serta `perf`/`refactor` internal | Teknis (ringkas dan digabung) |
+   | `docs`, `style`, `chore` | Tidak dicantumkan, kecuali penting |
+
+3. Gabungkan beberapa commit untuk satu fitur menjadi satu butir. Rujuk ID fitur PRD dan hash commit utamanya.
+4. Tulis dari sudut pandang pengguna: apa yang sekarang bisa atau tidak bisa dilakukan. Butir "Diubah" memuat perilaku lama → baru beserta alasannya. Butir "Dihapus" memuat alasan dan alternatif bagi pengguna.
+5. Bandingkan dengan rencana tahapan di PRD. Item yang belum selesai masuk ke "Ditunda ke tahapan berikutnya".
+6. Salin [docs/changelog/TEMPLATE.md](docs/changelog/TEMPLATE.md) ke `docs/changelog/YYYY-MM-DD-<slug>.md`, lalu isi semua bagian. Bagian kosong diisi "Tidak ada.".
+7. Tambahkan satu baris di tabel [docs/changelog/README.md](docs/changelog/README.md), dengan entri terbaru di atas.
+8. Bila ada fitur yang dihapus atau berubah signifikan, perbarui PRD lewat skill `update-docs` di commit terpisah.
+9. Commit: `docs(changelog): add <slug> stage summary`. Jangan push.
+
+**Selesai bila:** setiap commit di rentang tahapan tercakup (dicantumkan, atau sengaja dilewati karena `docs`/`style`/`chore`), dan index sudah diperbarui.
