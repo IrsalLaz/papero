@@ -66,6 +66,11 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    // The large chunks are pdf.js and the pdf-lib export worker, both loaded only when needed.
+    // The initial bundle budget (300 KB gzip, PRD §7) is checked separately.
+    chunkSizeWarningLimit: 700,
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
