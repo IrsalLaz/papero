@@ -2,13 +2,18 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useToastStore } from '@/components/ui/toast-store';
+import { DEFAULT_EDITS } from '@/core/document/edits';
 import { useDocumentStore } from '@/core/document/store';
 import type { Page } from '@/core/document/types';
 import { useExportDialog } from '@/features/export/export-dialog-store';
 import { useEditorShortcuts } from './use-editor-shortcuts';
 
 function page(id: string): Page {
-  return { id, source: { kind: 'image', sourceId: `src-${id}`, width: 100, height: 140 } };
+  return {
+    id,
+    source: { kind: 'image', sourceId: `src-${id}`, width: 100, height: 140 },
+    edits: DEFAULT_EDITS,
+  };
 }
 
 function Harness() {

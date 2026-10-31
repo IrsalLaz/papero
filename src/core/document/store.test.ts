@@ -1,9 +1,14 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_EDITS } from './edits';
 import { HISTORY_LIMIT, useDocumentStore } from './store';
 import type { Page } from './types';
 
 function page(name: string): Page {
-  return { id: name, source: { kind: 'image', sourceId: `src-${name}`, width: 100, height: 140 } };
+  return {
+    id: name,
+    source: { kind: 'image', sourceId: `src-${name}`, width: 100, height: 140 },
+    edits: DEFAULT_EDITS,
+  };
 }
 
 const store = () => useDocumentStore.getState();
@@ -125,5 +130,65 @@ describe('document store', () => {
   it(`keeps at most ${HISTORY_LIMIT} undo steps`, () => {
     for (let i = 0; i < HISTORY_LIMIT + 5; i++) store().addPages([page(`p${i}`)]);
     expect(store().past).toHaveLength(HISTORY_LIMIT);
+  });
+
+  describe('updateEdits', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('changes the edits of the given pages in one undo step', () => {
+      store().addPages([page('a'), page('b'), page('c')]);
+      store().updateEdits(['a', 'c'], (edits) => {
+        edits.rotation = 90;
+      });
+
+      expect(store().doc.pages.map((p) => p.edits.rotation)).toEqual([90, 0, 90]);
+      store().undo();
+      expect(store().doc.pages.map((p) => p.edits.rotation)).toEqual([0, 0, 0]);
+    });
+
+    it('merges quick edits with the same coalesce key into one undo step', () => {
+      vi.useFakeTimers();
+      store().addPages([page('a')]);
+      for (const value of [1, 2, 3]) {
+        store().updateEdits(
+          ['a'],
+          (edits) => {
+            edits.straighten = value;
+          },
+          { coalesce: 'straighten' },
+        );
+        vi.advanceTimersByTime(200);
+      }
+      expect(store().past).toHaveLength(2);
+
+      store().undo();
+      expect(store().doc.pages[0]?.edits.straighten).toBe(0);
+      store().redo();
+      expect(store().doc.pages[0]?.edits.straighten).toBe(3);
+    });
+
+    it('starts a new undo step after a pause or a different key', () => {
+      vi.useFakeTimers();
+      store().addPages([page('a')]);
+      const straighten = (value: number) =>
+        store().updateEdits(
+          ['a'],
+          (edits) => {
+            edits.straighten = value;
+          },
+          { coalesce: 'straighten' },
+        );
+
+      straighten(1);
+      vi.advanceTimersByTime(2000);
+      straighten(2);
+      store().updateEdits(['a'], (edits) => {
+        edits.rotation = 90;
+      });
+      straighten(3);
+      expect(store().past).toHaveLength(5);
+    });
   });
 });

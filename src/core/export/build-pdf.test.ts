@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { degrees, PDFDict, PDFDocument, PDFName, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
+import { DEFAULT_EDITS } from '@/core/document/edits';
 import type { Page } from '@/core/document/types';
 import { buildPdf, type EncodeImage } from './build-pdf';
 import { planPdfExport } from './plan';
@@ -32,9 +33,18 @@ const pages: Page[] = [
   {
     id: 'a',
     source: { kind: 'pdf', sourceId: 'doc', pageIndex: 0, width: 595.28, height: 841.89 },
+    edits: DEFAULT_EDITS,
   },
-  { id: 'b', source: { kind: 'pdf', sourceId: 'doc', pageIndex: 1, width: 792, height: 612 } },
-  { id: 'c', source: { kind: 'image', sourceId: 'photo', width: 300, height: 400 } },
+  {
+    id: 'b',
+    source: { kind: 'pdf', sourceId: 'doc', pageIndex: 1, width: 792, height: 612 },
+    edits: DEFAULT_EDITS,
+  },
+  {
+    id: 'c',
+    source: { kind: 'image', sourceId: 'photo', width: 300, height: 400 },
+    edits: DEFAULT_EDITS,
+  },
 ];
 
 /** pdf-lib always writes Font and XObject dictionaries, so count their entries instead. */

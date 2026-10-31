@@ -1,7 +1,7 @@
 import { applyPatches, type Draft, enablePatches, type Patch, produceWithPatches } from 'immer';
 import { create } from 'zustand';
 import { createId } from '@/lib/id';
-import type { DocumentState, Page, PageId } from './types';
+import type { DocumentState, Page, PageEdits, PageId } from './types';
 
 enablePatches();
 
@@ -18,6 +18,18 @@ interface CommitOptions {
   select?: PageId;
   /** Where to move the selection if the selected page no longer exists. */
   fallbackIndex?: number;
+  /**
+   * Edits with the same key made in quick succession (a slider drag, typing) become one undo
+   * step instead of dozens.
+   */
+  coalesce?: string;
+}
+
+/** Edits further apart than this start a new undo step even with the same coalesce key. */
+const COALESCE_WINDOW_MS = 1000;
+
+export interface EditOptions {
+  coalesce?: string;
 }
 
 export interface DocumentStore {
@@ -32,6 +44,12 @@ export interface DocumentStore {
   movePage: (id: PageId, toIndex: number) => void;
   duplicatePage: (id: PageId) => void;
   selectPage: (id: PageId) => void;
+  /** Changes the edits of the given pages in one undo step. */
+  updateEdits: (
+    ids: readonly PageId[],
+    recipe: (edits: Draft<PageEdits>, page: Page) => void,
+    options?: EditOptions,
+  ) => void;
   undo: () => void;
   redo: () => void;
   reset: () => void;
@@ -57,13 +75,31 @@ function reappearedPage(before: DocumentState, after: DocumentState): PageId | n
 }
 
 export const useDocumentStore = create<DocumentStore>()((set, get) => {
+  let lastCoalesce: { key: string; at: number } | null = null;
+
   function commit(recipe: (draft: Draft<DocumentState>) => void, options: CommitOptions = {}) {
     const { doc, past, selectedPageId } = get();
     const [next, patches, inversePatches] = produceWithPatches(doc, recipe);
     if (patches.length === 0) return;
+
+    const now = Date.now();
+    const previous = past.at(-1);
+    const merge =
+      options.coalesce !== undefined &&
+      previous !== undefined &&
+      lastCoalesce?.key === options.coalesce &&
+      now - lastCoalesce.at < COALESCE_WINDOW_MS;
+    lastCoalesce = options.coalesce === undefined ? null : { key: options.coalesce, at: now };
+
+    const entry = merge
+      ? {
+          patches: [...previous.patches, ...patches],
+          inversePatches: [...inversePatches, ...previous.inversePatches],
+        }
+      : { patches, inversePatches };
     set({
       doc: next,
-      past: [...past, { patches, inversePatches }].slice(-HISTORY_LIMIT),
+      past: [...(merge ? past.slice(0, -1) : past), entry].slice(-HISTORY_LIMIT),
       future: [],
       selectedPageId: validSelection(next, options.select ?? selectedPageId, options.fallbackIndex),
     });
@@ -122,11 +158,24 @@ export const useDocumentStore = create<DocumentStore>()((set, get) => {
       );
     },
 
+    updateEdits(ids, recipe, options) {
+      const targets = new Set(ids);
+      commit(
+        (draft) => {
+          for (const page of draft.pages) {
+            if (targets.has(page.id)) recipe(page.edits, page as Page);
+          }
+        },
+        { coalesce: options?.coalesce },
+      );
+    },
+
     selectPage(id) {
       if (get().doc.pages.some((page) => page.id === id)) set({ selectedPageId: id });
     },
 
     undo() {
+      lastCoalesce = null;
       const { doc, past, future, selectedPageId } = get();
       const entry = past.at(-1);
       if (!entry) return;
@@ -140,6 +189,7 @@ export const useDocumentStore = create<DocumentStore>()((set, get) => {
     },
 
     redo() {
+      lastCoalesce = null;
       const { doc, past, future, selectedPageId } = get();
       const entry = future.at(-1);
       if (!entry) return;

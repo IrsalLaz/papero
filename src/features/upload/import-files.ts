@@ -1,3 +1,4 @@
+import { createPage } from '@/core/document/edits';
 import { type LoadedSource, registerSource } from '@/core/document/sources';
 import type { Page } from '@/core/document/types';
 import { readImageSize } from '@/core/image/read-image-size';
@@ -99,18 +100,14 @@ async function importPdf(file: File, options: ImportOptions, deps: ImportDeps): 
   const sizes = await deps.readPageSizes(pdf);
   const sourceId = createId();
   deps.registerSource({ kind: 'pdf', id: sourceId, name: file.name, bytes, pdf, password });
-  return sizes.map((size, pageIndex) => ({
-    id: createId(),
-    source: { kind: 'pdf', sourceId, pageIndex, width: size.width, height: size.height },
-  }));
+  return sizes.map((size, pageIndex) =>
+    createPage({ kind: 'pdf', sourceId, pageIndex, width: size.width, height: size.height }),
+  );
 }
 
 async function importImage(file: File, deps: ImportDeps): Promise<Page> {
   const size = await deps.readImageSize(file);
   const sourceId = createId();
   deps.registerSource({ kind: 'image', id: sourceId, name: file.name, blob: file });
-  return {
-    id: createId(),
-    source: { kind: 'image', sourceId, width: size.width, height: size.height },
-  };
+  return createPage({ kind: 'image', sourceId, width: size.width, height: size.height });
 }
