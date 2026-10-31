@@ -29,9 +29,30 @@ export interface PageLayout {
   marginMm: number;
 }
 
+export type FilterPreset = 'original' | 'paper' | 'white' | 'bw' | 'gray';
+
+/** Colour treatment (PRD F12). Brightness and contrast run from -100 to 100. */
+export interface FilterSettings {
+  preset: FilterPreset;
+  brightness: number;
+  contrast: number;
+}
+
+/** Makes a page look like it went through a scanner (PRD F13). Intensity 0 turns it off. */
+export interface ScanSettings {
+  intensity: number;
+  tone: 'gray' | 'warm';
+  grain: boolean;
+  dust: boolean;
+  skew: boolean;
+  blur: boolean;
+  /** Fixes the random pattern, so preview and export look the same. */
+  seed: number;
+}
+
 /**
- * Non-destructive edits, applied in this order: quarter turns, crop/perspective quad, then
- * straightening. The source itself is never modified.
+ * Non-destructive edits, applied in this order: quarter turns, crop/perspective quad,
+ * straightening, filter, then the scan effect. The source itself is never modified.
  */
 export interface PageEdits {
   rotation: QuarterTurn;
@@ -40,6 +61,8 @@ export interface PageEdits {
   /** Fine rotation in degrees (-45..45, clockwise). Corners are filled with paper white. */
   straighten: number;
   layout: PageLayout;
+  filter: FilterSettings;
+  scan: ScanSettings;
 }
 
 export interface Page {
