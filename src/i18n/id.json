@@ -44,6 +44,14 @@
   "pages": {
     "label": "Daftar halaman",
     "select": "Halaman {{number}}",
+    "previous": "Halaman sebelumnya",
+    "next": "Halaman berikutnya",
+    "menu": "Menu halaman {{number}}",
+    "moveEarlier": "Pindahkan ke sebelumnya",
+    "moveLater": "Pindahkan ke berikutnya",
+    "duplicate": "Gandakan halaman",
+    "delete": "Hapus halaman",
+    "deleted": "Halaman {{number}} dihapus",
     "drag": {
       "start": "Halaman {{number}} diambil.",
       "over": "Halaman {{number}} berada di posisi {{position}}.",

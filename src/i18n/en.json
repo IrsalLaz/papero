@@ -44,6 +44,14 @@
   "pages": {
     "label": "Pages",
     "select": "Page {{number}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "menu": "Page {{number}} menu",
+    "moveEarlier": "Move earlier",
+    "moveLater": "Move later",
+    "duplicate": "Duplicate page",
+    "delete": "Delete page",
+    "deleted": "Page {{number}} deleted",
     "drag": {
       "start": "Picked up page {{number}}.",
       "over": "Page {{number}} is over position {{position}}.",

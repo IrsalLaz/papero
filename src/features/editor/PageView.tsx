@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { useDocumentStore } from '@/core/document/store';
+import { PageToolbar } from '@/features/pages/PageToolbar';
 import { useElementSize } from '@/hooks/use-element-size';
 import { fitPage } from './fit-page';
 import { PageCanvas } from './PageCanvas';
 
 /** Space kept around the page so it never touches the edges of the canvas area. */
 const MARGIN_X = 32;
-/** Taller than MARGIN_X so the page indicator at the bottom never covers the page. */
-const MARGIN_Y = 56;
+/** Taller than MARGIN_X so the page toolbar at the bottom never covers the page. */
+const MARGIN_Y = 64;
 
 export function PageView() {
   const { t } = useTranslation();
@@ -37,11 +38,7 @@ export function PageView() {
           className="rounded-sm shadow-lg ring-1 ring-black/5"
         />
       )}
-      {page && (
-        <p className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-surface/90 px-3 py-1 text-muted-foreground text-xs shadow-sm">
-          {t('editor.pageOf', { number: index + 1, total: pages.length })}
-        </p>
-      )}
+      <PageToolbar />
     </div>
   );
 }
