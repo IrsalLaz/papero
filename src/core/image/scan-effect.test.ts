@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_EDITS } from '@/core/document/edits';
 import type { ScanSettings } from '@/core/document/types';
 import { createRaster, type Raster } from '@/core/geometry/raster';
+import { samePixels } from '@/test/same-pixels';
 import { applyScanEffect, mulberry32 } from './scan-effect';
 
 const ON: ScanSettings = { ...DEFAULT_EDITS.scan, intensity: 70, seed: 42 };
@@ -31,13 +32,13 @@ describe('applyScanEffect', () => {
   it('gives identical pixels for the same seed, so preview equals export', () => {
     const first = applyScanEffect(page(), ON);
     const second = applyScanEffect(page(), ON);
-    expect(first.data).toEqual(second.data);
+    expect(samePixels(first.data, second.data)).toBe(true);
   });
 
   it('gives a different pattern for another seed', () => {
     const first = applyScanEffect(page(), ON);
     const other = applyScanEffect(page(), { ...ON, seed: 43 });
-    expect(first.data).not.toEqual(other.data);
+    expect(samePixels(first.data, other.data)).toBe(false);
   });
 
   it('keeps the page size and leaves the input untouched', () => {
@@ -45,7 +46,7 @@ describe('applyScanEffect', () => {
     const before = input.data.slice();
     const out = applyScanEffect(input, ON);
     expect([out.width, out.height]).toEqual([200, 280]);
-    expect(input.data).toEqual(before);
+    expect(samePixels(input.data, before)).toBe(true);
   });
 
   it('tilts the page, filling the uncovered corners with white', () => {

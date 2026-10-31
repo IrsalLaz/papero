@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FilterSettings } from '@/core/document/types';
 import { createRaster, type Raster } from '@/core/geometry/raster';
+import { samePixels } from '@/test/same-pixels';
 import { applyFilter } from './filters';
 
 const NONE: FilterSettings = { preset: 'original', brightness: 0, contrast: 0 };
@@ -29,7 +30,7 @@ describe('applyFilter', () => {
     const raster = unevenPage();
     const before = raster.data.slice();
     applyFilter(raster, NONE);
-    expect(raster.data).toEqual(before);
+    expect(samePixels(raster.data, before)).toBe(true);
   });
 
   it('converts to Rec. 709 grey', () => {
