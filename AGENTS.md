@@ -87,7 +87,7 @@ docs(prd): clarify free edit scope
 
 Aplikasi web editor dokumen yang 100% berjalan di browser. Pengguna mengunggah PDF, gambar, atau Word; merapikan hasil foto/scan (crop, posisi, perspektif, rotate, distort, filter, efek noise ala scanner); menambah teks dan tanda tangan; lalu mengekspor ke PDF atau gambar. Target pengguna: pelajar/mahasiswa, pekerja kantoran, dan masyarakat umum. Detail lengkap ada di [PRD.md](PRD.md).
 
-Status saat ini: tahapan **M4 (filter dan efek scan) selesai**; berikutnya **M5 (anotasi)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
+Status saat ini: tahapan **M5 (anotasi dan tanda tangan) selesai**; berikutnya **M6 (Word, HEIC, privasi, aksesibilitas, performa)**. Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
 
 ## 4. Stack
 
@@ -103,18 +103,18 @@ Baseline per Oktober 2026. Saat scaffold atau upgrade, pakai rilis stabil terbar
 | Komponen | shadcn/ui (Radix UI), lucide-react |
 | State | Zustand 5 + Immer |
 | Render PDF | pdfjs-dist 6.x |
-| Tulis PDF | @cantoo/pdf-lib + @pdf-lib/fontkit |
+| Tulis PDF | @cantoo/pdf-lib + @cantoo/fontkit (font anotasi dari WOFF, bukan WOFF2) |
 | Pemrosesan gambar | TypeScript murni di Web Worker (`src/core/geometry`, `src/workers/image.worker.ts`); tanpa OpenCV.js |
 | Filter dan efek scan | TypeScript di image worker (`src/core/image`), tanpa WebGL |
-| Anotasi | Konva + react-konva |
+| Anotasi | Overlay DOM + SVG sendiri (`src/features/annotate`); gambar ke canvas dan PDF di `src/core/annotate`; tanpa Konva |
 | Word | docx-preview + html-to-image (main thread, lazy) |
 | HEIC | libheif-js |
 | ZIP | fflate |
-| Penyimpanan lokal | Dexie 4 (IndexedDB) + OPFS |
+| Penyimpanan lokal | IndexedDB langsung untuk tanda tangan (`src/lib/signature-store.ts`); Dexie 4 + OPFS saat autosave |
 | Worker RPC | Comlink |
 | PWA | vite-plugin-pwa |
 | i18n | i18next + react-i18next |
-| Font | @fontsource-variable/inter (self-host) |
+| Font | @fontsource-variable/inter (UI), @fontsource/inter, lora, caveat (teks anotasi), self-host |
 | Lint/format | Biome 2 |
 | Tes | Vitest 5, Testing Library, Playwright |
 
@@ -134,6 +134,7 @@ src/
     render/         # render halaman ke bitmap (cache LRU) dan rasterisasi halaman PDF
     export/         # layout kertas, rencana per halaman, penyusun PDF, export gambar/ZIP
     geometry/       # quad, homografi, warp perspektif, deteksi tepi (murni, tanpa DOM)
+    annotate/       # font, geometri anotasi, gambar anotasi ke canvas dan ke PDF
     pipeline/       # renderView: render halaman dengan edit; klien image worker
   features/
     upload/         # layar awal, pemilih file, drop zone, impor, dialog kata sandi
@@ -141,10 +142,12 @@ src/
     pages/          # rail thumbnail, toolbar dan menu halaman
     export/         # dialog export dan build di latar belakang
     tools/          # toolbar, panel, crop/perspektif (QuadEditor), putar, posisi, filter, efek scan
+    annotate/       # overlay anotasi, panel teks/pena/stabilo/whiteout, perintah anotasi
+    signature/      # pad tanda tangan, unggah + hapus latar, sisip gambar
   workers/          # Web Worker (Comlink): image.worker.ts, pdf-export.worker.ts
   hooks/            # hook React umum
   i18n/             # id.json, en.json, setup i18next
-  lib/              # utilitas tanpa React (cn, id)
+  lib/              # utilitas tanpa React (cn, id, unduhan, penyimpanan tanda tangan)
   styles/           # Tailwind dan design token
   test/             # setup Vitest
 tests/
