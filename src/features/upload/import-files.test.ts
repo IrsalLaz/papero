@@ -14,6 +14,11 @@ function makeDeps(overrides: Partial<ImportDeps> = {}): ImportDeps {
       { width: 842, height: 595 },
     ]),
     readImageSize: vi.fn(async () => ({ width: 1200, height: 1600 })),
+    renderDocx: vi.fn(async () => [
+      { png: new Blob(['1']), width: 1632, height: 2112, widthPt: 612 },
+      { png: new Blob(['2']), width: 1632, height: 2112, widthPt: 612 },
+    ]),
+    decodeHeic: vi.fn(async () => new Blob(['jpeg'], { type: 'image/jpeg' })),
     registerSource: vi.fn(),
     ...overrides,
   };
@@ -46,19 +51,60 @@ describe('importFiles', () => {
     expect(new Set(pages.map((page) => page.id)).size).toBe(3);
   });
 
-  it('reports formats that are not supported yet without importing them', async () => {
-    const { pages, issues } = await importFiles(
-      [file('surat.docx'), file('foto.heic'), file('data.xlsx')],
-      options,
-      makeDeps(),
-    );
+  it('reports unsupported formats without importing them', async () => {
+    const { pages, issues } = await importFiles([file('data.xlsx')], options, makeDeps());
 
     expect(pages).toEqual([]);
-    expect(issues).toEqual([
-      { kind: 'docx-later', fileName: 'surat.docx' },
-      { kind: 'heic-later', fileName: 'foto.heic' },
-      { kind: 'unsupported', fileName: 'data.xlsx' },
+    expect(issues).toEqual([{ kind: 'unsupported', fileName: 'data.xlsx' }]);
+  });
+
+  it('turns each Word page into an image page that keeps its print size', async () => {
+    const onConvertProgress = vi.fn();
+    const deps = makeDeps({
+      renderDocx: vi.fn(async (_file, onPage) => {
+        onPage?.(1);
+        return [{ png: new Blob(['1']), width: 1632, height: 2112, widthPt: 612 }];
+      }),
+    });
+
+    const { pages, issues } = await importFiles(
+      [file('surat.docx')],
+      { ...options, onConvertProgress },
+      deps,
+    );
+
+    expect(pages.map((page) => page.source)).toEqual([
+      expect.objectContaining({ kind: 'image', width: 1632, height: 2112, dpi: 192 }),
     ]);
+    expect(issues).toEqual([{ kind: 'docx-converted', fileName: 'surat.docx' }]);
+    expect(onConvertProgress).toHaveBeenCalledWith('surat.docx', 1);
+  });
+
+  it('reports a Word file that cannot be converted as unreadable', async () => {
+    const deps = makeDeps({
+      renderDocx: vi.fn(async () => {
+        throw new Error('not a zip');
+      }),
+    });
+
+    const { issues } = await importFiles([file('rusak.docx')], options, deps);
+
+    expect(issues).toEqual([{ kind: 'unreadable', fileName: 'rusak.docx' }]);
+  });
+
+  it('imports HEIC photos where the browser decodes them, and explains otherwise', async () => {
+    const decoded = await importFiles([file('foto.heic')], options, makeDeps());
+    expect(decoded.pages).toHaveLength(1);
+    expect(decoded.issues).toEqual([]);
+
+    const deps = makeDeps({
+      decodeHeic: vi.fn(async () => {
+        throw new Error('unsupported');
+      }),
+    });
+    const refused = await importFiles([file('IMG_0001.HEIC')], options, deps);
+    expect(refused.pages).toEqual([]);
+    expect(refused.issues).toEqual([{ kind: 'heic-unsupported', fileName: 'IMG_0001.HEIC' }]);
   });
 
   it('reports a cancelled password prompt separately from unreadable files', async () => {

@@ -3,6 +3,7 @@ import { PageRail } from '@/features/pages/PageRail';
 import { ToolBar } from '@/features/tools/ToolBar';
 import { ToolPanel } from '@/features/tools/ToolPanel';
 import { useToolStore } from '@/features/tools/tool-store';
+import { ImportProgress } from '@/features/upload/ImportProgress';
 import { PageView } from './PageView';
 import { TopBar } from './TopBar';
 import { useEditorShortcuts } from './use-editor-shortcuts';
@@ -32,6 +33,7 @@ export function Editor() {
           </div>
         </div>
       </div>
+      <ImportProgress />
       <ExportDialog />
     </div>
   );

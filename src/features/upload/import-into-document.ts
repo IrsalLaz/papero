@@ -9,9 +9,11 @@ import { usePasswordPrompt } from './password-prompt';
 interface ImportStatus {
   /** Number of batches queued or running; the UI shows a busy state while it is above zero. */
   pending: number;
+  /** The Word file being converted and its last finished page. */
+  converting: { fileName: string; page: number } | null;
 }
 
-export const useImportStatus = create<ImportStatus>()(() => ({ pending: 0 }));
+export const useImportStatus = create<ImportStatus>()(() => ({ pending: 0, converting: null }));
 
 let queue: Promise<void> = Promise.resolve();
 
@@ -33,7 +35,9 @@ async function runImport(files: readonly File[]): Promise<void> {
   const { pages, issues } = await importFiles(files, {
     existingPageCount: useDocumentStore.getState().doc.pages.length,
     requestPassword: (fileName, reason) => usePasswordPrompt.getState().ask(fileName, reason),
-  });
+    onConvertProgress: (fileName, page) =>
+      useImportStatus.setState({ converting: { fileName, page } }),
+  }).finally(() => useImportStatus.setState({ converting: null }));
   useDocumentStore.getState().addPages(pages);
   for (const issue of issues) showToast(toneOf(issue), describeIssue(issue));
   await autoStraightenPhotos(pages);
@@ -46,6 +50,7 @@ function toneOf(issue: ImportIssue): ToastTone {
       return 'error';
     case 'large-file':
     case 'large-document':
+    case 'heic-unsupported':
       return 'warning';
     default:
       return 'info';
@@ -56,10 +61,10 @@ function describeIssue(issue: ImportIssue): string {
   switch (issue.kind) {
     case 'unsupported':
       return i18n.t('import.unsupported', { fileName: issue.fileName });
-    case 'docx-later':
-      return i18n.t('import.docxLater', { fileName: issue.fileName });
-    case 'heic-later':
-      return i18n.t('import.heicLater', { fileName: issue.fileName });
+    case 'docx-converted':
+      return i18n.t('import.docxConverted', { fileName: issue.fileName });
+    case 'heic-unsupported':
+      return i18n.t('import.heicUnsupported', { fileName: issue.fileName });
     case 'large-file':
       return i18n.t('import.largeFile', { fileName: issue.fileName });
     case 'unreadable':

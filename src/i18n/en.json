@@ -17,7 +17,7 @@
     "choose": "Choose files",
     "importing": "Opening files…",
     "dropHint": "or drag files here",
-    "formats": "PDF, JPG, PNG, WEBP · Word and HEIC coming soon",
+    "formats": "PDF, Word (.docx), JPG, PNG, WEBP, HEIC",
     "addMore": "Add files",
     "dropToAdd": "Drop to add files"
   },
@@ -97,16 +97,17 @@
     "downloaded": "{{fileName}} was saved to your downloads."
   },
   "import": {
-    "unsupported": "{{fileName}} is not supported. Use PDF, JPG, PNG or WEBP.",
-    "docxLater": "Word support is coming soon. For now, save {{fileName}} as a PDF from Word.",
-    "heicLater": "HEIC photos are coming soon. For now, convert {{fileName}} to JPG first.",
+    "unsupported": "{{fileName}} is not supported. Use PDF, Word (.docx), JPG, PNG, WEBP or HEIC.",
     "largeFile": "{{fileName}} is large, so processing may be slower.",
     "unreadable": "{{fileName}} could not be opened. The file may be damaged.",
     "passwordCancelled": "{{fileName}} was not opened because no password was entered.",
     "largeDocument": "The document now has {{count}} pages. Processing may be slower, especially on phones.",
     "failed": "Something went wrong while opening the files. Please try again.",
     "autoCropped_one": "Photo tidied automatically: cropped to the paper with the Paper filter on {{count}} photo.",
-    "autoCropped_other": "Photos tidied automatically: cropped to the paper with the Paper filter on {{count}} photos."
+    "autoCropped_other": "Photos tidied automatically: cropped to the paper with the Paper filter on {{count}} photos.",
+    "docxConverted": "{{fileName}} was opened as a converted preview: layout and fonts may differ a little from Word. For an exact result, save it as a PDF from Word.",
+    "heicUnsupported": "This browser cannot open HEIC photos such as {{fileName}} yet. Open it in Safari, or convert it to JPG first (on iPhone: Settings › Camera › Formats › Most Compatible).",
+    "converting": "Converting {{fileName}}… page {{page}}"
   },
   "tools": {
     "label": "Tools",

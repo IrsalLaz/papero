@@ -9,6 +9,7 @@ import { PrivacyNote } from './PrivacyNote';
 export function EmptyState() {
   const { t } = useTranslation();
   const importing = useImportStatus((state) => state.pending > 0);
+  const converting = useImportStatus((state) => state.converting);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -30,7 +31,11 @@ export function EmptyState() {
             </span>
             <AddFilesButton variant="primary" size="lg" className="mt-5" disabled={importing}>
               {importing && <LoaderCircle aria-hidden className="animate-spin" />}
-              {importing ? t('upload.importing') : t('upload.choose')}
+              {converting
+                ? t('import.converting', converting)
+                : importing
+                  ? t('upload.importing')
+                  : t('upload.choose')}
             </AddFilesButton>
             <p className="mt-3 text-muted-foreground text-sm">{t('upload.dropHint')}</p>
             <p className="mt-6 text-muted-foreground text-xs">{t('upload.formats')}</p>

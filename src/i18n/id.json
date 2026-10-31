@@ -17,7 +17,7 @@
     "choose": "Pilih file",
     "importing": "Membuka file…",
     "dropHint": "atau tarik file ke sini",
-    "formats": "PDF, JPG, PNG, WEBP · Word dan HEIC segera hadir",
+    "formats": "PDF, Word (.docx), JPG, PNG, WEBP, HEIC",
     "addMore": "Tambah file",
     "dropToAdd": "Lepaskan untuk menambahkan file"
   },
@@ -97,16 +97,17 @@
     "downloaded": "{{fileName}} tersimpan di folder unduhan."
   },
   "import": {
-    "unsupported": "{{fileName}} tidak didukung. Gunakan PDF, JPG, PNG, atau WEBP.",
-    "docxLater": "Dukungan Word segera hadir. Untuk sementara, simpan {{fileName}} sebagai PDF dari Word.",
-    "heicLater": "Foto HEIC segera didukung. Untuk sementara, ubah {{fileName}} ke JPG terlebih dulu.",
+    "unsupported": "{{fileName}} tidak didukung. Gunakan PDF, Word (.docx), JPG, PNG, WEBP, atau HEIC.",
     "largeFile": "{{fileName}} berukuran besar, jadi pemrosesan bisa lebih lambat.",
     "unreadable": "{{fileName}} tidak bisa dibuka. File mungkin rusak.",
     "passwordCancelled": "{{fileName}} tidak dibuka karena kata sandi tidak dimasukkan.",
     "largeDocument": "Dokumen kini berisi {{count}} halaman. Pemrosesan bisa lebih lambat, terutama di HP.",
     "failed": "Terjadi kesalahan saat membuka file. Coba lagi.",
     "autoCropped_one": "Foto dirapikan otomatis: tepi kertas dipotong dan filter Kertas dipasang pada {{count}} foto.",
-    "autoCropped_other": "Foto dirapikan otomatis: tepi kertas dipotong dan filter Kertas dipasang pada {{count}} foto."
+    "autoCropped_other": "Foto dirapikan otomatis: tepi kertas dipotong dan filter Kertas dipasang pada {{count}} foto.",
+    "docxConverted": "{{fileName}} dibuka sebagai pratinjau konversi: tata letak dan font bisa sedikit berbeda dari Word. Untuk hasil persis, simpan sebagai PDF dari Word.",
+    "heicUnsupported": "Browser ini belum bisa membuka foto HEIC seperti {{fileName}}. Buka di Safari, atau ubah ke JPG dulu (di iPhone: Pengaturan › Kamera › Format › Paling Kompatibel).",
+    "converting": "Mengonversi {{fileName}}… halaman {{page}}"
   },
   "tools": {
     "label": "Alat",

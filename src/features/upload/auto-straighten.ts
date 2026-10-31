@@ -12,7 +12,8 @@ import { i18n } from '@/i18n';
 export async function autoStraightenPhotos(pages: readonly Page[]): Promise<void> {
   const found = new Map<PageId, Quad>();
   for (const page of pages) {
-    if (page.source.kind !== 'image') continue;
+    // Images with a print resolution (converted Word pages) are documents, not photos.
+    if (page.source.kind !== 'image' || page.source.dpi) continue;
     try {
       const quad = await detectPageEdges(page);
       if (quad) found.set(page.id, quad);
