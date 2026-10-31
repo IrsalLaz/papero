@@ -5,7 +5,9 @@ import { fitPage } from './fit-page';
 import { PageCanvas } from './PageCanvas';
 
 /** Space kept around the page so it never touches the edges of the canvas area. */
-const MARGIN = 32;
+const MARGIN_X = 32;
+/** Taller than MARGIN_X so the page indicator at the bottom never covers the page. */
+const MARGIN_Y = 56;
 
 export function PageView() {
   const { t } = useTranslation();
@@ -16,7 +18,7 @@ export function PageView() {
   const index = pages.findIndex((page) => page.id === selectedPageId);
   const page = pages[index];
   const fitted = page
-    ? fitPage(page.source, { width: area.width - MARGIN * 2, height: area.height - MARGIN * 2 })
+    ? fitPage(page.source, { width: area.width - MARGIN_X * 2, height: area.height - MARGIN_Y * 2 })
     : null;
 
   return (
