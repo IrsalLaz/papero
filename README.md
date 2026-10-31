@@ -2,7 +2,7 @@
 
 Editor dokumen berbasis web untuk merapikan hasil foto/scan, menandatangani, lalu mengekspor ke PDF atau gambar. **Semua proses berjalan di browser**, dan file Anda tidak pernah diunggah ke server.
 
-> **Status:** tahap M4 (filter dan efek scan) selesai. Sudah bisa: upload PDF dan gambar, foto dirapikan otomatis (tepi dan filter Kertas), potong, perspektif, putar, luruskan, posisi di kertas, filter Kertas/Putih/Hitam-putih/Abu-abu, efek scan, kelola halaman, undo/redo, serta export ke PDF atau JPG/PNG. Berikutnya M5: teks, coretan, whiteout, dan tanda tangan. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
+> **Status:** tahap M5 (anotasi dan tanda tangan) selesai. Sudah bisa: upload PDF dan gambar, foto dirapikan otomatis (tepi dan filter Kertas), potong, perspektif, putar, luruskan, posisi di kertas, filter Kertas/Putih/Hitam-putih/Abu-abu, efek scan, teks, pena, stabilo, whiteout, tanda tangan (gambar atau unggah, tersimpan di perangkat), kelola halaman, undo/redo, serta export ke PDF atau JPG/PNG. Berikutnya M6: Word, HEIC, serta uji privasi, aksesibilitas, dan performa. Riwayat per tahapan ada di [docs/changelog/](docs/changelog/).
 >
 > `pdf-scan-like` adalah nama kerja; nama produk belum ditetapkan.
 
@@ -42,12 +42,12 @@ Baseline per Oktober 2026. Saat scaffold, pakai rilis stabil terbaru dalam versi
 | Bahasa dan build | TypeScript 7.x, Vite 8.x |
 | UI | React 19.x, Tailwind CSS 4.x, shadcn/ui (Radix UI), lucide-react |
 | State | Zustand 5 + Immer |
-| PDF | pdfjs-dist 6.x (render), @cantoo/pdf-lib + fontkit (tulis) |
+| PDF | pdfjs-dist 6.x (render), @cantoo/pdf-lib + @cantoo/fontkit (tulis) |
 | Gambar | TypeScript murni di Web Worker: deteksi tepi, warp perspektif, filter, efek scan |
-| Anotasi | Konva + react-konva |
+| Anotasi | Overlay DOM + SVG sendiri, digambar ke canvas dan PDF |
 | Word dan HEIC | docx-preview + html-to-image, libheif-js |
-| Penyimpanan dan offline | Dexie 4 (IndexedDB), OPFS, vite-plugin-pwa |
-| Lain-lain | Comlink, fflate, i18next, Inter (self-host) |
+| Penyimpanan dan offline | IndexedDB (tanda tangan), Dexie 4 + OPFS dan vite-plugin-pwa (rencana) |
+| Lain-lain | Comlink, fflate, i18next, Inter/Lora/Caveat (self-host) |
 | Kualitas | Biome 2, Vitest 5, Testing Library, Playwright |
 
 Alasan setiap pilihan ada di [PRD.md §8](PRD.md#8-pendekatan-teknis).
