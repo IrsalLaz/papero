@@ -16,6 +16,7 @@ Terbaru di atas.
 
 | Tanggal selesai | Tahapan | Fase PRD | Ringkasan |
 | --- | --- | --- | --- |
+| 2026-10-31 | [M4 · Filter dan efek scan](2026-10-31-m4-filter-dan-efek-scan.md) | MVP | Filter Kertas/Putih/Hitam-putih/Abu-abu, kecerahan/kontras, efek scan deterministik |
 | 2026-10-31 | [M3 · Geometri](2026-10-31-m3-geometri.md) | MVP | Auto-crop foto, potong, perspektif, putar, luruskan, posisi di kertas; tanpa OpenCV |
 | 2026-10-31 | [M2 · Export dasar](2026-10-31-m2-export-dasar.md) | MVP | Export PDF vektor (A4/F4/Letter/asli) dan JPG/PNG/ZIP, ukuran file sebelum unduh |
 | 2026-10-31 | [M1 · Fondasi dan upload](2026-10-31-m1-fondasi-dan-upload.md) | MVP | Upload PDF/gambar, kelola halaman, undo/redo, i18n, CSP |
