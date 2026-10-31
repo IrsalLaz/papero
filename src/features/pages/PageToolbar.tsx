@@ -14,6 +14,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/DropdownMenu';
 import { useDocumentStore } from '@/core/document/store';
@@ -41,7 +42,7 @@ export function PageToolbar() {
         onClick={() => selectPageBy(-1)}
         disabled={isFirst}
         aria-label={t('pages.previous')}
-        title={t('pages.previous')}
+        title={`${t('pages.previous')} (PageUp)`}
       >
         <ChevronLeft aria-hidden />
       </Button>
@@ -55,7 +56,7 @@ export function PageToolbar() {
         onClick={() => selectPageBy(1)}
         disabled={isLast}
         aria-label={t('pages.next')}
-        title={t('pages.next')}
+        title={`${t('pages.next')} (PageDown)`}
       >
         <ChevronRight aria-hidden />
       </Button>
@@ -78,10 +79,12 @@ export function PageToolbar() {
           <DropdownMenuItem disabled={isFirst} onSelect={() => movePageBy(selectedPageId, -1)}>
             <ArrowUp aria-hidden />
             {t('pages.moveEarlier')}
+            <DropdownMenuShortcut>Alt+↑</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem disabled={isLast} onSelect={() => movePageBy(selectedPageId, 1)}>
             <ArrowDown aria-hidden />
             {t('pages.moveLater')}
+            <DropdownMenuShortcut>Alt+↓</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => duplicatePage(selectedPageId)}>
             <Copy aria-hidden />
@@ -91,6 +94,7 @@ export function PageToolbar() {
           <DropdownMenuItem variant="danger" onSelect={() => deletePageWithUndo(selectedPageId)}>
             <Trash2 aria-hidden />
             {t('pages.delete')}
+            <DropdownMenuShortcut>Del</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

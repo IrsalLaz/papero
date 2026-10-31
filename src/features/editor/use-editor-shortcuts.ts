@@ -1,0 +1,77 @@
+import { useEffect } from 'react';
+import { useDocumentStore } from '@/core/document/store';
+import { deletePageWithUndo, movePageBy, selectPageBy } from '@/features/pages/page-commands';
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+}
+
+/** Leaves keys alone while a dialog or menu is open; those handle their own keyboard. */
+function isInsideOverlay(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('dialog, [role="menu"]') !== null;
+}
+
+/**
+ * Editor-wide shortcuts. Alt+Left/Right are avoided on purpose: browsers use them for history
+ * navigation.
+ */
+export function useEditorShortcuts(): void {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || isTypingTarget(event.target) || isInsideOverlay(event.target)) {
+        return;
+      }
+      const store = useDocumentStore.getState();
+      const command = event.ctrlKey || event.metaKey;
+      const key = event.key.toLowerCase();
+
+      if (command && key === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) store.redo();
+        else store.undo();
+        return;
+      }
+      if (command && key === 'y') {
+        event.preventDefault();
+        store.redo();
+        return;
+      }
+      if (command || event.shiftKey) return;
+
+      const selected = store.selectedPageId;
+      if (event.altKey) {
+        if (!selected) return;
+        if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          movePageBy(selected, -1);
+        } else if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          movePageBy(selected, 1);
+        }
+        return;
+      }
+
+      switch (event.key) {
+        case 'Delete':
+        case 'Backspace':
+          if (selected) {
+            event.preventDefault();
+            deletePageWithUndo(selected);
+          }
+          break;
+        case 'PageUp':
+          event.preventDefault();
+          selectPageBy(-1);
+          break;
+        case 'PageDown':
+          event.preventDefault();
+          selectPageBy(1);
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+}

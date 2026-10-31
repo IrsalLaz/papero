@@ -1,8 +1,11 @@
 import { PageRail } from '@/features/pages/PageRail';
 import { PageView } from './PageView';
 import { TopBar } from './TopBar';
+import { useEditorShortcuts } from './use-editor-shortcuts';
 
 export function Editor() {
+  useEditorShortcuts();
+
   return (
     <div className="flex h-dvh flex-col">
       <TopBar />
