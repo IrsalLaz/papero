@@ -16,5 +16,6 @@ Terbaru di atas.
 
 | Tanggal selesai | Tahapan | Fase PRD | Ringkasan |
 | --- | --- | --- | --- |
+| 2026-10-31 | [M2 · Export dasar](2026-10-31-m2-export-dasar.md) | MVP | Export PDF vektor (A4/F4/Letter/asli) dan JPG/PNG/ZIP, ukuran file sebelum unduh |
 | 2026-10-31 | [M1 · Fondasi dan upload](2026-10-31-m1-fondasi-dan-upload.md) | MVP | Upload PDF/gambar, kelola halaman, undo/redo, i18n, CSP |
 | 2026-10-31 | [Perencanaan dan dokumentasi awal](2026-10-31-perencanaan.md) | Discovery | PRD, aturan kerja, playbook, rencana M1–M6; belum ada kode |
