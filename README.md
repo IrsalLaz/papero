@@ -1,4 +1,4 @@
-<img src="public/favicon.svg" alt="" width="72">
+<img src="public/favicon.svg" alt="White folded-paper logo with a green folded corner on a dark blue square" width="72">
 
 # Papero
 
@@ -6,8 +6,8 @@
 
 Everything you need to make your documents look better, all in one place. Clean, edit, sign, and export your documents directly in your browser. **Your files never leave your device.**
 
-| Before | After |
-| --- | --- |
+| Before                                                                             | After                                                                           |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | ![A photo of a letter lying at an angle on a wooden table](docs/images/before.png) | ![The same letter, cropped, straightened and evenly lit](docs/images/after.png) |
 
 _The photo on the left becomes the page on the right as soon as you add it. The letter is made up._
@@ -50,16 +50,16 @@ Use **Add files** in the top bar to append more files to the document that is op
 
 Pick a page in the page strip, then choose a tool from the toolbar:
 
-| Tool | Shortcut | Use it to |
-| --- | --- | --- |
-| Crop | `C` | Drag the corners to cut away the edges, with a free or fixed aspect ratio |
-| Perspective | `P` | Drag four corners to the paper's edges, or use **Detect edges**, to straighten a photo taken at an angle |
-| Rotate | `R` | Rotate in 90° steps, or straighten a slightly tilted photo |
-| Filter | `F` | Choose a colour filter and adjust brightness and contrast |
-| Scan effect | `S` | Make the page look like it came out of a scanner |
-| Annotate | `T` | Add text, write with the pen, highlight, or cover something with whiteout |
-| Signature | `G` | Draw or upload a signature, then place it on the page |
-| Position | `L` | Set the margin and how the page fits on the paper (also in the page menu) |
+| Tool        | Shortcut | Use it to                                                                                                |
+| ----------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| Crop        | `C`      | Drag the corners to cut away the edges, with a free or fixed aspect ratio                                |
+| Perspective | `P`      | Drag four corners to the paper's edges, or use **Detect edges**, to straighten a photo taken at an angle |
+| Rotate      | `R`      | Rotate in 90° steps, or straighten a slightly tilted photo                                               |
+| Filter      | `F`      | Choose a colour filter and adjust brightness and contrast                                                |
+| Scan effect | `S`      | Make the page look like it came out of a scanner                                                         |
+| Annotate    | `T`      | Add text, write with the pen, highlight, or cover something with whiteout                                |
+| Signature   | `G`      | Draw or upload a signature, then place it on the page                                                    |
+| Position    | `L`      | Set the margin and how the page fits on the paper (also in the page menu)                                |
 
 Filter, Scan effect, Rotate, and Position can be applied to all pages at once. Click **Done** or press `Esc` to close a tool.
 
@@ -110,17 +110,17 @@ The same tools sit at the bottom of the screen, within reach of your thumb.
 
 ### Keyboard shortcuts
 
-| Keys | Action |
-| --- | --- |
-| `Ctrl+Z` / `Ctrl+Shift+Z` or `Ctrl+Y` | Undo / redo |
-| `Ctrl+S` | Open the export dialog |
-| `Page Up` / `Page Down` | Previous / next page |
-| `Alt+↑` / `Alt+↓` | Move the selected page earlier / later |
-| `B` | Switch between before and after |
-| `+` / `-` / `0` | Zoom in / zoom out / fit to screen |
-| `Ctrl` + scroll | Zoom in or out at the cursor |
-| `Delete` | Delete the selected page, or the selected annotation while annotating |
-| `Esc` | Deselect an annotation, or close the active tool |
+| Keys                                  | Action                                                                |
+| ------------------------------------- | --------------------------------------------------------------------- |
+| `Ctrl+Z` / `Ctrl+Shift+Z` or `Ctrl+Y` | Undo / redo                                                           |
+| `Ctrl+S`                              | Open the export dialog                                                |
+| `Page Up` / `Page Down`               | Previous / next page                                                  |
+| `Alt+↑` / `Alt+↓`                     | Move the selected page earlier / later                                |
+| `B`                                   | Switch between before and after                                       |
+| `+` / `-` / `0`                       | Zoom in / zoom out / fit to screen                                    |
+| `Ctrl` + scroll                       | Zoom in or out at the cursor                                          |
+| `Delete`                              | Delete the selected page, or the selected annotation while annotating |
+| `Esc`                                 | Deselect an annotation, or close the active tool                      |
 
 On a Mac, use `Cmd` instead of `Ctrl`.
 
