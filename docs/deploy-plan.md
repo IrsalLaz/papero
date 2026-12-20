@@ -6,7 +6,7 @@ Status: **kode siap (langkah 1 selesai), belum di-deploy.** Info harga dan batas
 
 Pakai **Cloudflare Workers Static Assets**, paket gratis, dengan alamat `*.workers.dev` dulu.
 
-Aplikasi ini hanya file statis (`dist/`: 238 file, 7,4 MB), tanpa server, database, atau kunci rahasia. Yang dibutuhkan dari hosting hanya HTTPS dan header HTTP kustom, karena `frame-ancestors` tidak berlaku lewat `<meta>`.
+Aplikasi ini hanya file statis (`dist/`: 239 file, 7,4 MB), tanpa server, database, atau kunci rahasia. Yang dibutuhkan dari hosting hanya HTTPS dan header HTTP kustom, karena `frame-ancestors` tidak berlaku lewat `<meta>`.
 
 | Opsi gratis | Batas utama | Header kustom | Penilaian |
 | --- | --- | --- | --- |
