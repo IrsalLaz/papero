@@ -100,8 +100,8 @@ export function QuadEditor({ page, mode, aspect, width, height, canvasRef }: Qua
       LOUPE_SIZE,
       LOUPE_SIZE,
     );
-    // Crosshair at the corner being placed.
-    context.strokeStyle = 'rgba(37, 99, 235, 0.9)';
+    // Crosshair at the corner being placed, in --accent-on-page.
+    context.strokeStyle = '#12855a';
     context.beginPath();
     context.moveTo(LOUPE_SIZE / 2, 0);
     context.lineTo(LOUPE_SIZE / 2, LOUPE_SIZE);
@@ -163,7 +163,7 @@ export function QuadEditor({ page, mode, aspect, width, height, canvasRef }: Qua
           fillRule="evenodd"
           className="fill-black/45"
         />
-        <polygon points={points.join(' ')} className="fill-none stroke-2 stroke-accent" />
+        <polygon points={points.join(' ')} className="fill-none stroke-2 stroke-accent-on-page" />
       </svg>
 
       {shown.map((point, corner) => (
@@ -181,7 +181,7 @@ export function QuadEditor({ page, mode, aspect, width, height, canvasRef }: Qua
           // A 44 px invisible touch target around a 22 px visible handle.
           className="absolute grid size-11 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none place-items-center rounded-full outline-none active:cursor-grabbing [&:focus-visible>span]:ring-4 [&:focus-visible>span]:ring-accent/40"
         >
-          <span className="size-[22px] rounded-full border-[3px] border-accent bg-white shadow" />
+          <span className="size-[22px] rounded-full border-[3px] border-accent-on-page bg-white shadow" />
         </button>
       ))}
 
@@ -191,7 +191,7 @@ export function QuadEditor({ page, mode, aspect, width, height, canvasRef }: Qua
         width={LOUPE_SIZE}
         height={LOUPE_SIZE}
         aria-hidden
-        className="pointer-events-none absolute rounded-full border-2 border-accent shadow-lg"
+        className="pointer-events-none absolute rounded-full border-2 border-accent-on-page shadow-lg"
         style={{
           width: LOUPE_SIZE,
           height: LOUPE_SIZE,

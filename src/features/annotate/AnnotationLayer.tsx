@@ -344,7 +344,7 @@ export function AnnotationLayer({ page, width, height, canvasRef }: AnnotationLa
       {gesture?.kind === 'box' && (
         <div
           aria-hidden
-          className="pointer-events-none absolute border-2 border-accent border-dashed bg-white/70"
+          className="pointer-events-none absolute border-2 border-accent-on-page border-dashed bg-white/70"
           style={{
             left: Math.min(gesture.from.x, gesture.to.x) * width,
             top: Math.min(gesture.from.y, gesture.to.y) * height,
@@ -466,7 +466,7 @@ function AnnotationView({
         : undefined,
   };
   const interactive = cn(
-    'absolute outline-none focus-visible:ring-2 focus-visible:ring-accent',
+    'absolute outline-none focus-visible:ring-2 focus-visible:ring-accent-on-page',
     selectable ? 'pointer-events-auto cursor-move' : 'pointer-events-none',
   );
 
@@ -517,7 +517,7 @@ function AnnotationView({
           if (event.key === 'Escape') event.currentTarget.blur();
         }}
         onPointerDown={(event) => event.stopPropagation()}
-        className="absolute resize-none overflow-hidden whitespace-pre bg-white/40 p-0 outline-2 outline-accent outline-dashed"
+        className="absolute resize-none overflow-hidden whitespace-pre bg-white/40 p-0 outline-2 outline-accent-on-page outline-dashed"
         style={{ ...textStyle, minWidth: annotation.size * width * 2 }}
       />
     );
@@ -560,7 +560,7 @@ function SelectionFrame({
 
   return (
     <div
-      className="pointer-events-none absolute border-2 border-accent border-dashed"
+      className="pointer-events-none absolute border-2 border-accent-on-page border-dashed"
       style={{
         left: box.x * width - 4,
         top: box.y * height - 4,
@@ -573,14 +573,14 @@ function SelectionFrame({
         aria-hidden
         title={scaleLabel}
         onPointerDown={onScale}
-        className="pointer-events-auto absolute -right-3 -bottom-3 size-6 cursor-nwse-resize rounded-full border-2 border-accent bg-white shadow"
+        className="pointer-events-auto absolute -right-3 -bottom-3 size-6 cursor-nwse-resize rounded-full border-2 border-accent-on-page bg-white shadow"
       />
       {rotatable && (
         <span
           aria-hidden
           title={rotateLabel}
           onPointerDown={onRotate}
-          className="pointer-events-auto absolute -top-9 left-1/2 size-6 -translate-x-1/2 cursor-grab rounded-full border-2 border-accent bg-white shadow"
+          className="pointer-events-auto absolute -top-9 left-1/2 size-6 -translate-x-1/2 cursor-grab rounded-full border-2 border-accent-on-page bg-white shadow"
         />
       )}
     </div>

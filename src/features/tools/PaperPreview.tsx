@@ -49,7 +49,7 @@ export function PaperPreview({ paper, placement, clip, scale, children }: PaperP
       {clip && (
         <div
           aria-hidden
-          className="pointer-events-none absolute border border-accent/50 border-dashed"
+          className="pointer-events-none absolute border border-accent-on-page/50 border-dashed"
           style={{
             left: clip.x * scale,
             top: toTop(clip),

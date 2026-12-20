@@ -5,49 +5,72 @@
 @import "@fontsource/caveat/400.css";
 
 /*
+ * Inter's display cut (optical size 32) for headings and the wordmark. It is a separate family so
+ * that "Inter Variable", which also draws sans annotations, keeps matching the font in the PDF.
+ */
+@font-face {
+  font-family: "Inter Display";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2") format("woff2");
+}
+
+/*
  * Design tokens. Components use the semantic names (bg-surface, text-muted-foreground, ...)
- * so light and dark themes only differ here.
+ * so light and dark themes only differ here. The palette is documented in docs/branding.md.
+ *
+ * Primary (navy) is for the one main action; accent (green) is for selection, focus and progress.
  */
 :root {
-  --background: oklch(0.985 0.002 250);
-  --surface: oklch(1 0 0);
-  --surface-muted: oklch(0.965 0.003 250);
-  --canvas: oklch(0.94 0.004 250);
-  --foreground: oklch(0.22 0.01 260);
-  --muted-foreground: oklch(0.5 0.01 260);
-  --border: oklch(0.9 0.005 260);
-  --accent: oklch(0.52 0.19 262);
-  --accent-hover: oklch(0.47 0.19 262);
-  --accent-foreground: oklch(0.99 0 0);
-  --accent-soft: oklch(0.95 0.03 262);
-  --danger: oklch(0.56 0.21 27);
-  --danger-soft: oklch(0.96 0.03 27);
-  --warning: oklch(0.55 0.13 70);
-  --warning-soft: oklch(0.96 0.05 85);
+  --background: #fbfaf7;
+  --surface: #ffffff;
+  --surface-muted: #f4f2ed;
+  --canvas: #eae7e0;
+  --foreground: #172033;
+  --muted-foreground: #5c6470;
+  --border: #e0dcd3;
+  --primary: #14233f;
+  --primary-hover: #24385f;
+  --primary-foreground: #ffffff;
+  --accent: #0e7550;
+  --accent-foreground: #ffffff;
+  --accent-soft: #e3f3ea;
+  /* Handles and outlines on a document page, which is light paper in both themes. */
+  --accent-on-page: #12855a;
+  --danger: #c42b2b;
+  --danger-soft: #fdecea;
+  --warning: #8f5a00;
+  --warning-soft: #fdf1d8;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.17 0.008 260);
-    --surface: oklch(0.21 0.008 260);
-    --surface-muted: oklch(0.25 0.008 260);
-    --canvas: oklch(0.14 0.006 260);
-    --foreground: oklch(0.95 0.005 260);
-    --muted-foreground: oklch(0.72 0.01 260);
-    --border: oklch(0.31 0.01 260);
-    --accent: oklch(0.7 0.15 262);
-    --accent-hover: oklch(0.76 0.14 262);
-    --accent-foreground: oklch(0.16 0.02 262);
-    --accent-soft: oklch(0.3 0.06 262);
-    --danger: oklch(0.72 0.18 25);
-    --danger-soft: oklch(0.3 0.08 25);
-    --warning: oklch(0.82 0.13 85);
-    --warning-soft: oklch(0.32 0.06 80);
+    --background: #10151f;
+    --surface: #171e2b;
+    --surface-muted: #212a3a;
+    --canvas: #0b0f17;
+    --foreground: #f3f1ec;
+    --muted-foreground: #a6aebb;
+    --border: #2e394c;
+    /* Navy would vanish on a dark background, so the main button turns paper white. */
+    --primary: #f3f1ec;
+    --primary-hover: #ffffff;
+    --primary-foreground: #14233f;
+    --accent: #4cd198;
+    --accent-foreground: #0b1f17;
+    --accent-soft: #173a2d;
+    --danger: #ff8a80;
+    --danger-soft: #47201f;
+    --warning: #f2c056;
+    --warning-soft: #42331a;
   }
 }
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Display", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display--font-variation-settings: "opsz" 32;
 
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -56,10 +79,13 @@
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-on-page: var(--accent-on-page);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
@@ -73,6 +99,11 @@
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  h1,
+  h2 {
+    @apply font-display;
   }
 
   :focus-visible {
