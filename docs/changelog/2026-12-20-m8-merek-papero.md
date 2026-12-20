@@ -4,7 +4,7 @@
 | --- | --- |
 | Tanggal selesai | 2026-12-20 |
 | Fase PRD | v1 |
-| Commit | `beed6fe` s.d. commit changelog ini |
+| Commit | `beed6fe` s.d. commit changelog ini (15 commit) |
 
 ## Ringkasan
 
@@ -35,6 +35,7 @@ Tidak ada.
 - **Nama penyimpanan lokal sengaja tidak diganti**, agar tanda tangan dan pengaturan yang sudah tersimpan tidak hilang. (`dc53ce1`)
 - **Konfigurasi Cloudflare** tanpa kode server ([rencana deploy](../deploy-plan.md)). (`4960a99`)
 - **Tanpa dependency baru.** Inter Display sudah ada di paket Inter; layar awal mengunduh satu font tambahan sebesar 73 KB. JS awal tetap sekitar 193 KB gzip.
+- **Tes:** 177 tes unit/komponen dan 42 skenario E2E × 2 perangkat (2 di antaranya khusus satu perangkat), ditambah 2 tes performa. Tes cubit dua jari kini juga memastikan tidak ada langkah undo tersisa, dan tes zoom anotasi dibuat lebih stabil. (`6fc45aa`, `f34a93e`)
 
 ## Ditunda ke tahapan berikutnya
 
