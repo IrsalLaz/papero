@@ -9,10 +9,13 @@ import { releaseCanvas } from '@/core/render/rasterize';
 import { abortable } from '@/lib/abort';
 import { forEachConcurrent } from '@/lib/concurrency';
 import type { PdfExportWorkerApi } from '@/workers/pdf-export.worker';
+import PDF_EXPORT_WORKER_URL from '@/workers/pdf-export.worker?worker&url';
 import type { PdfSourceData } from './build-pdf';
 import { encodeImage } from './encode-image';
 import { planPdfExport } from './plan';
 import { type ExportSettings, QUALITY_PRESETS } from './settings';
+
+export { PDF_EXPORT_WORKER_URL };
 
 export interface ExportOptions {
   signal?: AbortSignal;
@@ -75,7 +78,7 @@ export async function exportPdf(
   }
 
   signal?.throwIfAborted();
-  const worker = new Worker(new URL('../../workers/pdf-export.worker.ts', import.meta.url), {
+  const worker = new Worker(PDF_EXPORT_WORKER_URL, {
     type: 'module',
     name: 'pdf-export',
   });

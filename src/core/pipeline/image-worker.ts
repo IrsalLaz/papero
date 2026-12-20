@@ -1,6 +1,9 @@
 import { type Remote, transfer, wrap } from 'comlink';
 import type { Raster } from '@/core/geometry/raster';
 import type { ImageWorkerApi } from '@/workers/image.worker';
+import IMAGE_WORKER_URL from '@/workers/image.worker?worker&url';
+
+export { IMAGE_WORKER_URL };
 
 /**
  * Pixel work is spread over a few long-lived workers, so an export can filter several pages at
@@ -19,7 +22,7 @@ export function imageWorker(): Remote<ImageWorkerApi> {
   const index = next;
   next = (next + 1) % IMAGE_WORKER_COUNT;
   workers[index] ??= wrap<ImageWorkerApi>(
-    new Worker(new URL('../../workers/image.worker.ts', import.meta.url), {
+    new Worker(IMAGE_WORKER_URL, {
       type: 'module',
       name: `image-${index + 1}`,
     }),

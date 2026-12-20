@@ -1,0 +1,12 @@
+# Response headers on Cloudflare (docs/deploy-plan.md). The main Content-Security-Policy is a <meta>
+# tag added at build time; frame-ancestors only works as a header.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Names contain a content hash. Keeping them also lets an open tab go on working after a new
+# version is deployed (src/app/preload-modules.ts).
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

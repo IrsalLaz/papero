@@ -8,7 +8,11 @@ import type { AnnotationFont } from '@/core/document/types';
  * fontkit fails to subset WOFF2 ("Offset is outside the bounds of the DataView"). The Latin set
  * covers Indonesian and English text, punctuation and common symbols such as € and quotes.
  */
-const PDF_FONT_URLS: Record<AnnotationFont, string> = { sans: inter, serif: lora, hand: caveat };
+export const PDF_FONT_URLS: Record<AnnotationFont, string> = {
+  sans: inter,
+  serif: lora,
+  hand: caveat,
+};
 
 /** Fetches the font files the given annotations need, from our own origin. */
 export async function loadPdfFonts(

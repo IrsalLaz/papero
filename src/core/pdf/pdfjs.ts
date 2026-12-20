@@ -14,6 +14,11 @@ export function loadPdfJs(): Promise<typeof PdfJs> {
   return pdfjsPromise;
 }
 
+/** The script pdf.js starts a worker from for every PDF it opens. */
+export async function pdfWorkerUrl(): Promise<string> {
+  return (await loadPdfJs()).GlobalWorkerOptions.workerSrc;
+}
+
 const assetBase = `${import.meta.env.BASE_URL}pdfjs/`;
 
 /** Served from our own origin; see the pdfjsAssets plugin in vite.config.ts. */
