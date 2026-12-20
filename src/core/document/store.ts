@@ -32,30 +32,39 @@ export interface EditOptions {
   coalesce?: string;
 }
 
-export interface DocumentStore {
+/** Everything that belongs to one document: its pages, its undo history and its selected page. */
+export interface DocumentSession {
   doc: DocumentState;
   past: HistoryEntry[];
   future: HistoryEntry[];
   /** Kept outside history: selecting a page is not an edit. */
   selectedPageId: PageId | null;
+}
 
+export type EditRecipe = (edits: Draft<PageEdits>, page: Page) => void;
+
+/** The document open in the editor. Documents that are not open wait in the library store. */
+export interface DocumentStore extends DocumentSession {
   addPages: (pages: Page[], index?: number) => void;
   removePages: (ids: PageId[]) => void;
   movePage: (id: PageId, toIndex: number) => void;
   duplicatePage: (id: PageId) => void;
   selectPage: (id: PageId) => void;
   /** Changes the edits of the given pages in one undo step. */
-  updateEdits: (
-    ids: readonly PageId[],
-    recipe: (edits: Draft<PageEdits>, page: Page) => void,
-    options?: EditOptions,
-  ) => void;
+  updateEdits: (ids: readonly PageId[], recipe: EditRecipe, options?: EditOptions) => void;
   undo: () => void;
   redo: () => void;
+  /** Puts another document in the editor, history included. */
+  open: (session: DocumentSession) => void;
   reset: () => void;
 }
 
-const emptyDocument: DocumentState = { pages: [] };
+export const EMPTY_SESSION: DocumentSession = {
+  doc: { pages: [] },
+  past: [],
+  future: [],
+  selectedPageId: null,
+};
 
 function validSelection(
   doc: DocumentState,
@@ -74,42 +83,75 @@ function reappearedPage(before: DocumentState, after: DocumentState): PageId | n
   return after.pages.find((page) => !known.has(page.id))?.id ?? null;
 }
 
+/** Applies an edit as one undo step; the same session comes back when nothing changed. */
+function commitTo(
+  session: DocumentSession,
+  recipe: (draft: Draft<DocumentState>) => void,
+  options: CommitOptions = {},
+  mergeWithPrevious = false,
+): DocumentSession {
+  const { doc, past, selectedPageId } = session;
+  const [next, patches, inversePatches] = produceWithPatches(doc, recipe);
+  if (patches.length === 0) return session;
+
+  const previous = mergeWithPrevious ? past.at(-1) : undefined;
+  const entry = previous
+    ? {
+        patches: [...previous.patches, ...patches],
+        inversePatches: [...inversePatches, ...previous.inversePatches],
+      }
+    : { patches, inversePatches };
+  return {
+    doc: next,
+    past: [...(previous ? past.slice(0, -1) : past), entry].slice(-HISTORY_LIMIT),
+    future: [],
+    selectedPageId: validSelection(next, options.select ?? selectedPageId, options.fallbackIndex),
+  };
+}
+
+/** Adds pages to a document that is not open in the editor. */
+export function sessionWithPages(session: DocumentSession, pages: Page[]): DocumentSession {
+  if (pages.length === 0) return session;
+  return commitTo(session, (draft) => void draft.pages.push(...pages), { select: pages[0]?.id });
+}
+
+/** Edits pages of a document that is not open in the editor. */
+export function sessionWithEdits(
+  session: DocumentSession,
+  ids: readonly PageId[],
+  recipe: EditRecipe,
+): DocumentSession {
+  return commitTo(session, editPages(ids, recipe));
+}
+
+function editPages(ids: readonly PageId[], recipe: EditRecipe) {
+  const targets = new Set(ids);
+  return (draft: Draft<DocumentState>) => {
+    for (const page of draft.pages) {
+      if (targets.has(page.id)) recipe(page.edits, page as Page);
+    }
+  };
+}
+
 export const useDocumentStore = create<DocumentStore>()((set, get) => {
   let lastCoalesce: { key: string; at: number } | null = null;
 
   function commit(recipe: (draft: Draft<DocumentState>) => void, options: CommitOptions = {}) {
-    const { doc, past, selectedPageId } = get();
-    const [next, patches, inversePatches] = produceWithPatches(doc, recipe);
-    if (patches.length === 0) return;
-
     const now = Date.now();
-    const previous = past.at(-1);
     const merge =
       options.coalesce !== undefined &&
-      previous !== undefined &&
       lastCoalesce?.key === options.coalesce &&
       now - lastCoalesce.at < COALESCE_WINDOW_MS;
+    const { doc, past, future, selectedPageId } = get();
+    const before: DocumentSession = { doc, past, future, selectedPageId };
+    const after = commitTo(before, recipe, options, merge);
+    if (after === before) return;
     lastCoalesce = options.coalesce === undefined ? null : { key: options.coalesce, at: now };
-
-    const entry = merge
-      ? {
-          patches: [...previous.patches, ...patches],
-          inversePatches: [...inversePatches, ...previous.inversePatches],
-        }
-      : { patches, inversePatches };
-    set({
-      doc: next,
-      past: [...(merge ? past.slice(0, -1) : past), entry].slice(-HISTORY_LIMIT),
-      future: [],
-      selectedPageId: validSelection(next, options.select ?? selectedPageId, options.fallbackIndex),
-    });
+    set(after);
   }
 
   return {
-    doc: emptyDocument,
-    past: [],
-    future: [],
-    selectedPageId: null,
+    ...EMPTY_SESSION,
 
     addPages(pages, index) {
       if (pages.length === 0) return;
@@ -159,15 +201,7 @@ export const useDocumentStore = create<DocumentStore>()((set, get) => {
     },
 
     updateEdits(ids, recipe, options) {
-      const targets = new Set(ids);
-      commit(
-        (draft) => {
-          for (const page of draft.pages) {
-            if (targets.has(page.id)) recipe(page.edits, page as Page);
-          }
-        },
-        { coalesce: options?.coalesce },
-      );
+      commit(editPages(ids, recipe), { coalesce: options?.coalesce });
     },
 
     selectPage(id) {
@@ -202,8 +236,14 @@ export const useDocumentStore = create<DocumentStore>()((set, get) => {
       });
     },
 
+    open(session) {
+      // A slider drag in one document must not merge into the history of the next.
+      lastCoalesce = null;
+      set(session);
+    },
+
     reset() {
-      set({ doc: emptyDocument, past: [], future: [], selectedPageId: null });
+      get().open(EMPTY_SESSION);
     },
   };
 });

@@ -1,4 +1,4 @@
-import type { PageSource } from '@/core/document/types';
+import type { PageSource, SourceId } from '@/core/document/types';
 import { editedSize } from '@/core/geometry/quad';
 import { type PageView, renderView, viewKey } from '@/core/pipeline/render-view';
 import { releaseCanvas } from './rasterize';
@@ -96,10 +96,14 @@ export function renderSharpPage(
   });
 }
 
-/** Drops every cached bitmap, e.g. when the document is cleared. */
-export function clearRenderCache(): void {
-  for (const bitmap of cache.values()) bitmap.close();
-  cache.clear();
+/** Drops the cached bitmaps of sources that are gone, e.g. with a deleted document. */
+export function forgetRenders(sourceIds: Iterable<SourceId>): void {
+  const gone = new Set(sourceIds);
+  for (const [key, bitmap] of cache) {
+    if (!gone.has(key.slice(0, key.search(/[#|]/)))) continue;
+    cache.delete(key);
+    bitmap.close();
+  }
 }
 
 async function withSlot<T>(priority: RenderPriority, task: () => Promise<T>): Promise<T> {

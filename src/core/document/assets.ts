@@ -55,3 +55,18 @@ export function assetUrl(id: string): string | undefined {
   }
   return url;
 }
+
+/** Frees images for good; no annotation or undo step may still reference them. */
+export function releaseAssets(ids: Iterable<string>): void {
+  for (const id of ids) {
+    const url = urls.get(id);
+    if (url) URL.revokeObjectURL(url);
+    urls.delete(id);
+    decoded.get(id)?.then(
+      (bitmap) => bitmap.close(),
+      () => {},
+    );
+    decoded.delete(id);
+    assets.delete(id);
+  }
+}

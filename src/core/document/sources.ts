@@ -27,9 +27,18 @@ export function getSource(id: SourceId): LoadedSource | undefined {
   return sources.get(id);
 }
 
-/** Frees every source; pages that still reference them must be cleared first. */
-export async function clearSources(): Promise<void> {
-  const pdfs = [...sources.values()].flatMap((source) => (source.kind === 'pdf' ? [source] : []));
-  sources.clear();
-  await Promise.all(pdfs.map((source) => source.pdf.loadingTask.destroy()));
+/** Size of the file behind a source, in bytes. */
+export function sourceBytes(source: LoadedSource): number {
+  return source.kind === 'pdf' ? source.bytes.byteLength : source.blob.size;
+}
+
+/** Frees sources for good; no page or undo step may still reference them. */
+export async function releaseSources(ids: Iterable<SourceId>): Promise<void> {
+  const released = [...ids].flatMap((id) => sources.get(id) ?? []);
+  for (const source of released) sources.delete(source.id);
+  await Promise.all(
+    released.map((source) =>
+      source.kind === 'pdf' ? source.pdf.loadingTask.destroy() : undefined,
+    ),
+  );
 }
