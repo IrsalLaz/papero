@@ -1,8 +1,8 @@
-# PRD — Editor PDF Client-Side
+# PRD — Papero
 
 | | |
 | --- | --- |
-| Nama kerja | pdf-scan-like |
+| Nama produk | Papero (sebelumnya nama kerja `pdf-scan-like`) |
 | Versi dokumen | 1.0 · 31 Oktober 2026 |
 | Status | Draf, menunggu konfirmasi pertanyaan terbuka |
 | Versi kolaboratif | [Claude Doc](https://claude.ai/artifact/3pByrhj8jwLB6jg2ngWqBh) |
@@ -13,7 +13,7 @@
 
 Aplikasi web untuk merapikan, menandatangani, dan mengekspor dokumen, dengan seluruh proses berjalan di browser. Tidak ada file pengguna yang diunggah ke server. Pengguna mengunggah PDF, gambar, atau Word, lalu memperbaiki hasil foto/scan (crop, perspektif, rotate, distort, filter, efek noise agar tampak seperti hasil scanner). Setelah itu pengguna bisa menambah teks atau tanda tangan dan mengekspor ke PDF atau gambar.
 
-Nama produk belum ditetapkan; dokumen ini memakai nama kerja **pdf-scan-like**.
+Nama produk: **Papero**, dengan tagline "Scan. Clean. Sign. Done." Logo, warna, dan gaya bahasa ada di [docs/branding.md](docs/branding.md).
 
 **Masalah yang diselesaikan**
 
@@ -210,12 +210,12 @@ Satu layar editor, satu tombol utama (Export), dan alat yang hanya muncul saat d
 4. **Non-destruktif dan bisa dibandingkan.** Semua bisa di-undo; toggle Sebelum/Sesudah di kanan atas kanvas menampilkan versi asli.
 5. **Feedback instan.** Pratinjau real-time; proses lebih dari 1 detik menampilkan progress berketerangan, bukan spinner kosong.
 6. **Ramah sentuhan.** Target sentuh ≥ 44 px, pinch-zoom dan pan, kaca pembesar saat menarik titik.
-7. **Privasi terlihat.** Layar upload menampilkan "File diproses di perangkat Anda, tidak diunggah" beserta tautan penjelasan singkat.
+7. **Privasi terlihat.** Layar upload menampilkan "File Anda tetap di perangkat ini" beserta tautan penjelasan singkat.
 8. **Label, bukan hanya ikon.** Ikon selalu disertai teks pendek; bahasa Indonesia default, Inggris tersedia.
 9. **Aksesibel.** WCAG 2.2 AA, navigasi keyboard penuh, shortcut (C potong, P perspektif, R putar, F filter, S efek scan, T anotasi, G tanda tangan, L posisi di kertas, B bandingkan, +/-/0 zoom), mode gelap.
 10. **Tanpa tutorial panjang.** Petunjuk kontekstual muncul sekali pada pemakaian pertama tiap alat dan bisa ditutup.
 
-**Gaya visual:** latar netral putih atau abu sangat muda, satu warna aksen, font sans (Inter, di-host sendiri), ikon garis (Lucide), grid spasi 8 px, tanpa iklan di sekitar kanvas.
+**Gaya visual:** mengikuti [docs/branding.md](docs/branding.md): latar putih hangat, navy untuk tombol utama, hijau untuk pilihan aktif, font Inter (judul: Inter Display, di-host sendiri), ikon garis (Lucide), grid spasi 8 px, tanpa iklan di sekitar kanvas.
 
 **Wireframe desktop**
 
@@ -396,6 +396,7 @@ MVP dibangun dalam 6 tahapan. Export dikerjakan di tahapan kedua agar alur uploa
 | Tahapan | Isi | Fitur |
 | --- | --- | --- |
 | M7 · Multi-dokumen dan tampilan | Beberapa dokumen per sesi, hapus halaman dari thumbnail, toggle sebelum/sesudah, zoom | F21, F22, F23, F14 |
+| M8 · Merek Papero dan persiapan deploy | Nama, logo, warna, gaya bahasa, konfigurasi hosting gratis | — |
 
 ## 11. Risiko dan Pertanyaan Terbuka
 
@@ -412,7 +413,8 @@ Risiko terbesar adalah keterbatasan perangkat pengguna, yaitu memori HP kelas ba
 
 **Pertanyaan terbuka**
 
-- [ ] Nama produk dan domain.
+- [x] Nama produk: Papero.
+- [ ] Domain, serta ketersediaan nama Papero sebagai merek dagang.
 - [ ] Model bisnis: gratis penuh, donasi, atau premium? Ini menentukan apakah "tanpa watermark dan tanpa akun" berlaku untuk semua fitur.
 - [ ] Ukuran kertas default: A4 atau F4/Folio (umum untuk berkas administrasi di Indonesia)?
 - [ ] Apakah file .doc lama dan .pptx perlu didukung?

@@ -1,8 +1,10 @@
-# pdf-scan-like
+<img src="public/favicon.svg" alt="" width="72">
 
-A web app for tidying up photographed or scanned documents, signing them, and exporting them as PDF or images. **Everything runs in your browser**: your files are never uploaded to a server.
+# Papero
 
-> `pdf-scan-like` is a working name; the product name is not final yet.
+**Scan. Clean. Sign. Done.**
+
+Everything you need to make your documents look better, all in one place. Clean, edit, sign, and export your documents directly in your browser. **Your files never leave your device.**
 
 | Before | After |
 | --- | --- |

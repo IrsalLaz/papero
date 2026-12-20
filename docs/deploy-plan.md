@@ -6,7 +6,7 @@ Status: **kode siap (langkah 1 selesai), belum di-deploy.** Info harga dan batas
 
 Pakai **Cloudflare Workers Static Assets**, paket gratis, dengan alamat `*.workers.dev` dulu.
 
-Aplikasi ini hanya file statis (`dist/`: 239 file, 7,4 MB), tanpa server, database, atau kunci rahasia. Yang dibutuhkan dari hosting hanya HTTPS dan header HTTP kustom, karena `frame-ancestors` tidak berlaku lewat `<meta>`.
+Aplikasi ini hanya file statis (`dist/`: 242 file, 7,4 MB), tanpa server, database, atau kunci rahasia. Yang dibutuhkan dari hosting hanya HTTPS dan header HTTP kustom, karena `frame-ancestors` tidak berlaku lewat `<meta>`.
 
 | Opsi gratis | Batas utama | Header kustom | Penilaian |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ npx -y wrangler@4.176.0 login
 npx -y wrangler@4.176.0 deploy
 ```
 
-Hasilnya alamat `https://pdf-scan-like.<subdomain-akun>.workers.dev`. Cara ini tidak butuh GitHub, jadi cocok untuk mencoba dulu. Wrangler butuh Node.js 22.19 atau lebih baru.
+Hasilnya alamat `https://papero.<subdomain-akun>.workers.dev`. Cara ini tidak butuh GitHub, jadi cocok untuk mencoba dulu. Wrangler butuh Node.js 22.19 atau lebih baru.
 
 Untuk mencoba di laptop dengan header yang sama seperti di Cloudflare, tanpa akun: `npx -y wrangler@4.176.0 dev`.
 
@@ -53,14 +53,16 @@ Untuk mencoba di laptop dengan header yang sama seperti di Cloudflare, tanpa aku
 ### 4. Deploy otomatis (opsional)
 
 1. Pemilik repo membuat repo GitHub (boleh privat), menambah remote, lalu push. Agen AI tidak melakukan ini (AGENTS §1.1).
-2. Di dashboard Cloudflare: Workers & Pages › `pdf-scan-like` › Settings › Builds › hubungkan repo.
+2. Di dashboard Cloudflare: Workers & Pages › `papero` › Settings › Builds › hubungkan repo.
 3. Branch produksi: `master`. Perintah build: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`. Perintah deploy: `npx -y wrangler@4.176.0 deploy`.
 
 Versi pnpm dibaca dari `packageManager` di `package.json`, dan Node.js 24 sudah menjadi bawaan. E2E tetap dijalankan di laptop sebelum push, atau nanti di GitHub Actions.
 
 ### 5. Domain sendiri (opsional)
 
-Tunggu nama produk. Setelah domain masuk ke Cloudflare, tambahkan lewat Settings › Domains & Routes; HTTPS otomatis. Jangan nyalakan fitur Cloudflare yang menyisipkan skrip (Web Analytics otomatis, Rocket Loader), karena melanggar aturan privasi di AGENTS §1.2.
+Setelah domain masuk ke Cloudflare, tambahkan lewat Settings › Domains & Routes; HTTPS otomatis. Jangan nyalakan fitur Cloudflare yang menyisipkan skrip (Web Analytics otomatis, Rocket Loader), karena melanggar aturan privasi di AGENTS §1.2.
+
+Begitu alamat akhirnya pasti, pasang gambar pratinjau tautan: salin `docs/brand/social/link-preview-1200x630.png` ke `public/`, lalu tambahkan `og:url` dan `og:image` di `index.html`. Keduanya butuh alamat lengkap, jadi belum bisa dipasang sekarang.
 
 ## Bila ada masalah
 
@@ -68,7 +70,7 @@ Tunggu nama produk. Setelah domain masuk ke Cloudflare, tambahkan lewat Settings
 
 ## Yang perlu diputuskan sebelum rilis publik
 
-- Nama produk dan domain. Nama Worker muncul di alamat.
+- Domain, dan apakah nama Papero bebas dipakai (merek dagang, akun media sosial). Nama Worker muncul di alamat.
 - Lisensi kode, bila repo dibuat publik.
 - Syarat penggunaan singkat tentang tanda tangan dan efek scan (PRD §11).
 

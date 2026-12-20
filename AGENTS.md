@@ -5,6 +5,7 @@ Panduan untuk agen AI (Claude Code, Codex, Cursor, Copilot, dan sejenisnya) sert
 - Kebutuhan produk: [PRD.md](PRD.md)
 - Prosedur langkah demi langkah untuk tugas berulang: [SKILLS.md](SKILLS.md)
 - Gambaran umum dan cara menjalankan: [README.md](README.md)
+- Logo, warna, dan gaya bahasa: [docs/branding.md](docs/branding.md)
 - Ringkasan perubahan per tahapan: [docs/changelog/](docs/changelog/)
 
 ## 1. Aturan wajib
@@ -85,9 +86,9 @@ docs(prd): clarify free edit scope
 
 ## 3. Konteks proyek
 
-Aplikasi web editor dokumen yang 100% berjalan di browser. Pengguna mengunggah PDF, gambar, atau Word; merapikan hasil foto/scan (crop, posisi, perspektif, rotate, distort, filter, efek noise ala scanner); menambah teks dan tanda tangan; lalu mengekspor ke PDF atau gambar. Target pengguna: pelajar/mahasiswa, pekerja kantoran, dan masyarakat umum. Detail lengkap ada di [PRD.md](PRD.md).
+**Papero** adalah aplikasi web editor dokumen yang 100% berjalan di browser. Pengguna mengunggah PDF, gambar, atau Word; merapikan hasil foto/scan (crop, posisi, perspektif, rotate, distort, filter, efek noise ala scanner); menambah teks dan tanda tangan; lalu mengekspor ke PDF atau gambar. Target pengguna: pelajar/mahasiswa, pekerja kantoran, dan masyarakat umum. Detail lengkap ada di [PRD.md](PRD.md).
 
-Status saat ini: tahapan **M7 (multi-dokumen dan tampilan) selesai**, di atas keenam tahapan MVP. Berikutnya: hal yang tertunda di changelog M7 (autosave, PWA, uji Safari/Firefox). Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
+Status saat ini: tahapan **M8 (merek Papero dan persiapan deploy) selesai**, di atas keenam tahapan MVP. Berikutnya: deploy pertama dan hal yang tertunda di changelog M7 (autosave, PWA, uji Safari/Firefox). Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
 
 ## 4. Stack
 
@@ -114,7 +115,7 @@ Baseline per Oktober 2026. Saat scaffold atau upgrade, pakai rilis stabil terbar
 | Worker RPC | Comlink |
 | PWA | vite-plugin-pwa |
 | i18n | i18next + react-i18next |
-| Font | @fontsource-variable/inter (UI), @fontsource/inter, lora, caveat (teks anotasi), self-host |
+| Font | @fontsource-variable/inter (UI; judul memakai potongan Inter Display), @fontsource/inter, lora, caveat (teks anotasi), self-host |
 | Lint/format | Biome 2 |
 | Tes | Vitest 5, Testing Library, Playwright |
 
@@ -155,6 +156,7 @@ src/
 tests/
   e2e/              # Playwright, dengan penjaga privasi jaringan di fixtures.ts
 docs/
+  brand/            # logo, ikon, dan aset media sosial; PNG dibuat oleh render.mjs
   changelog/        # satu file ringkasan per tahapan development
 public/             # aset statis; public/pdfjs/ disalin otomatis saat build (di-ignore git)
 ```
@@ -203,6 +205,8 @@ pnpm tidak perlu dipasang global: jalankan `npx -y pnpm@12.16.1 <perintah>`. Unt
 ## 9. UI/UX
 
 - Minimalis: satu tombol utama (Export), maksimal 7 alat utama terlihat, pengaturan detail hanya muncul untuk alat aktif.
+- Warna lewat token di `src/styles/index.css`: `primary` (navy) untuk satu tombol utama, `accent` (hijau) untuk pilihan aktif, fokus, dan progres. Palet dan gaya bahasa ada di [docs/branding.md](docs/branding.md).
+- Nama penyimpanan lokal tetap `pdf-scan-like`; menggantinya menghapus tanda tangan yang sudah disimpan pengguna.
 - Semua teks UI lewat i18n, tanpa string hard-coded.
 - Target sentuh ≥ 44 px; WCAG 2.2 AA; semua alat bisa dipakai dengan keyboard.
 - Ikon selalu disertai label teks.
