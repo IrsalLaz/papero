@@ -6,6 +6,7 @@ import { openExportDialog } from '@/features/export/export-dialog-store';
 import { deletePageWithUndo, movePageBy, selectPageBy } from '@/features/pages/page-commands';
 import { TOOLS } from '@/features/tools/ToolBar';
 import { closeTool, toggleTool, useToolStore } from '@/features/tools/tool-store';
+import { canCompareWith, hasVisibleEdits, setOriginal, useCompareStore } from './compare-store';
 
 const NON_TEXT_INPUTS = new Set([
   'button',
@@ -33,6 +34,15 @@ function isFormControl(target: EventTarget | null): boolean {
 /** Leaves keys alone while a dialog or menu is open; those handle their own keyboard. */
 function isInsideOverlay(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('dialog, [role="menu"]') !== null;
+}
+
+/** Same rules as the compare toggle: nothing to compare on an unedited page or in some tools. */
+function toggleOriginal(): void {
+  const { doc, selectedPageId } = useDocumentStore.getState();
+  const page = doc.pages.find((entry) => entry.id === selectedPageId);
+  if (!page || !hasVisibleEdits(page.edits)) return;
+  if (!canCompareWith(useToolStore.getState().active)) return;
+  setOriginal(!useCompareStore.getState().original);
 }
 
 /**
@@ -113,6 +123,13 @@ export function useEditorShortcuts(): void {
           } else if (useToolStore.getState().active) {
             event.preventDefault();
             closeTool();
+          }
+          break;
+        case 'b':
+        case 'B':
+          if (selected) {
+            event.preventDefault();
+            toggleOriginal();
           }
           break;
         default: {

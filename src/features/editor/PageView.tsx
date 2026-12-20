@@ -12,15 +12,19 @@ import { PaperPreview } from '@/features/tools/PaperPreview';
 import { QuadEditor } from '@/features/tools/QuadEditor';
 import { cropAspectFor, useToolStore } from '@/features/tools/tool-store';
 import { useElementSize } from '@/hooks/use-element-size';
+import { CompareToggle } from './CompareToggle';
+import { canCompareWith, ORIGINAL_EDITS, useCompareStore } from './compare-store';
 import { fitPage } from './fit-page';
 import { PageCanvas } from './PageCanvas';
 
 /** Space kept around the page so it never touches the edges of the canvas area. */
 const MARGIN_X = 32;
-/** Taller than MARGIN_X so the page toolbar at the bottom never covers the page. */
-const MARGIN_Y = 64;
+/** Room for the view controls at the top, so they never cover the page. */
+const MARGIN_TOP = 64;
+/** Room for the page toolbar at the bottom. */
+const MARGIN_BOTTOM = 64;
 /** While cropping or annotating the page toolbar is hidden, so the page can use that room. */
-const MARGIN_Y_EDITING = 32;
+const MARGIN_BOTTOM_EDITING = 32;
 
 export function PageView() {
   const { t } = useTranslation();
@@ -28,6 +32,7 @@ export function PageView() {
   const selectedPageId = useDocumentStore((state) => state.selectedPageId);
   const tool = useToolStore((state) => state.active);
   const cropAspect = useToolStore((state) => state.cropAspect);
+  const original = useCompareStore((state) => state.original) && canCompareWith(tool);
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -41,7 +46,10 @@ export function PageView() {
 
   let view: PageViewEdits | null = null;
   let size = null;
-  if (page) {
+  if (page && original) {
+    view = viewOf(ORIGINAL_EDITS);
+    size = editedSize(page.source, ORIGINAL_EDITS);
+  } else if (page) {
     // The crop tools show the whole page; the annotate tool draws annotations itself, live.
     view = editingQuad
       ? { ...viewOf(page.edits), quad: undefined, straighten: 0, annotations: [] }
@@ -52,9 +60,10 @@ export function PageView() {
       ? rotatedSize(page.source, page.edits.rotation)
       : editedSize(page.source, page.edits);
   }
+  const marginBottom = hideToolbar ? MARGIN_BOTTOM_EDITING : MARGIN_BOTTOM;
   const box = {
     width: area.width - MARGIN_X * 2,
-    height: area.height - (hideToolbar ? MARGIN_Y_EDITING : MARGIN_Y) * 2,
+    height: area.height - MARGIN_TOP - marginBottom,
   };
   const fitted = size ? fitPage(size, box) : null;
 
@@ -79,62 +88,65 @@ export function PageView() {
   }
 
   return (
-    <div
-      ref={areaRef}
-      className="relative grid h-full place-items-center overflow-hidden bg-canvas"
-    >
-      {page && view && onPaper && (
-        <PaperPreview
-          paper={onPaper.paper}
-          placement={onPaper.placement}
-          clip={onPaper.clip}
-          scale={onPaper.scale}
-        >
-          <PageCanvas
-            key={page.id}
-            source={page.source}
-            view={view}
-            width={Math.round(onPaper.placement.width * onPaper.scale)}
-            height={Math.round(onPaper.placement.height * onPaper.scale)}
-            priority="high"
-            label={t('editor.pageImage', { number: index + 1 })}
-          />
-        </PaperPreview>
-      )}
-      {page && view && fitted && !onPaper && (
-        <div className="relative" style={{ width: fitted.width, height: fitted.height }}>
-          <PageCanvas
-            key={page.id}
-            canvasRef={canvasRef}
-            source={page.source}
-            view={view}
-            width={fitted.width}
-            height={fitted.height}
-            priority="high"
-            label={t('editor.pageImage', { number: index + 1 })}
-            className="rounded-sm shadow-lg ring-1 ring-black/5"
-          />
-          {annotating && (
-            <AnnotationLayer
-              page={page}
+    <div ref={areaRef} className="relative h-full overflow-hidden bg-canvas">
+      <div
+        className="absolute inset-0 grid place-items-center"
+        style={{ paddingTop: MARGIN_TOP, paddingBottom: marginBottom }}
+      >
+        {page && view && onPaper && (
+          <PaperPreview
+            paper={onPaper.paper}
+            placement={onPaper.placement}
+            clip={onPaper.clip}
+            scale={onPaper.scale}
+          >
+            <PageCanvas
+              key={page.id}
+              source={page.source}
+              view={view}
+              width={Math.round(onPaper.placement.width * onPaper.scale)}
+              height={Math.round(onPaper.placement.height * onPaper.scale)}
+              priority="high"
+              label={t('editor.pageImage', { number: index + 1 })}
+            />
+          </PaperPreview>
+        )}
+        {page && view && fitted && !onPaper && (
+          <div className="relative" style={{ width: fitted.width, height: fitted.height }}>
+            <PageCanvas
+              key={page.id}
+              canvasRef={canvasRef}
+              source={page.source}
+              view={view}
               width={fitted.width}
               height={fitted.height}
-              canvasRef={canvasRef}
+              priority="high"
+              label={t('editor.pageImage', { number: index + 1 })}
+              className="rounded-sm shadow-lg ring-1 ring-black/5"
             />
-          )}
-          {editingQuad && (
-            <QuadEditor
-              key={`${page.id}-${tool}`}
-              page={page}
-              mode={tool}
-              aspect={tool === 'crop' ? cropAspectFor(cropAspect, fitted) : null}
-              width={fitted.width}
-              height={fitted.height}
-              canvasRef={canvasRef}
-            />
-          )}
-        </div>
-      )}
+            {annotating && (
+              <AnnotationLayer
+                page={page}
+                width={fitted.width}
+                height={fitted.height}
+                canvasRef={canvasRef}
+              />
+            )}
+            {editingQuad && (
+              <QuadEditor
+                key={`${page.id}-${tool}`}
+                page={page}
+                mode={tool}
+                aspect={tool === 'crop' ? cropAspectFor(cropAspect, fitted) : null}
+                width={fitted.width}
+                height={fitted.height}
+                canvasRef={canvasRef}
+              />
+            )}
+          </div>
+        )}
+      </div>
+      {page && <CompareToggle page={page} className="absolute top-2 right-2" />}
       {!hideToolbar && <PageToolbar />}
     </div>
   );

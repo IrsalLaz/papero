@@ -41,6 +41,13 @@
     "undo": "Undo",
     "redo": "Redo"
   },
+  "compare": {
+    "label": "Compare before and after editing",
+    "before": "Before",
+    "after": "After",
+    "unedited": "This page has no edits yet",
+    "unavailable": "Close this tool to compare"
+  },
   "pages": {
     "label": "Pages",
     "select": "Page {{number}}",

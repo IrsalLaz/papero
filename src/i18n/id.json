@@ -41,6 +41,13 @@
     "undo": "Urungkan",
     "redo": "Ulangi"
   },
+  "compare": {
+    "label": "Bandingkan sebelum dan sesudah diedit",
+    "before": "Sebelum",
+    "after": "Sesudah",
+    "unedited": "Halaman ini belum diedit",
+    "unavailable": "Tutup alat ini untuk membandingkan"
+  },
   "pages": {
     "label": "Daftar halaman",
     "select": "Halaman {{number}}",
