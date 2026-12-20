@@ -35,6 +35,7 @@ const OPTIONS = {
   imageFormat: ['jpeg', 'png'],
 } as const satisfies { [K in keyof ExportSettings]: readonly ExportSettings[K][] };
 
+// The key predates the name Papero; changing it would lose saved settings.
 const STORAGE_KEY = 'pdf-scan-like:export-settings';
 
 /** Returns the last settings this browser used, ignoring anything stale or tampered with. */

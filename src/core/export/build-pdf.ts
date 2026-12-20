@@ -32,7 +32,7 @@ export interface BuildPdfInput {
   title: string;
 }
 
-const APP_NAME = 'pdf-scan-like';
+const APP_NAME = 'Papero';
 
 /**
  * Assembles the exported PDF. PDF pages stay vector: copied untouched when they already have the

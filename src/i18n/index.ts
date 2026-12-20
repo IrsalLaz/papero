@@ -6,6 +6,7 @@ import id from './id.json';
 export const LANGUAGES = ['id', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+// The key predates the name Papero; changing it would lose the saved choice.
 const STORAGE_KEY = 'pdf-scan-like:language';
 
 function isLanguage(value: unknown): value is Language {

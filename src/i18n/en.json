@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "pdf-scan-like",
+    "name": "Papero",
     "language": {
       "label": "Language",
       "switchTo": "Ganti ke Bahasa Indonesia"
@@ -12,8 +12,8 @@
     "notifications": "Notifications"
   },
   "upload": {
-    "title": "Tidy up documents without uploading them",
-    "subtitle": "Pick a PDF or a photo of a document, tidy it up, then export. Everything is processed on your device.",
+    "title": "Scan. Clean. Sign. Done.",
+    "subtitle": "Everything you need to make your documents look better, all in one place. No uploads. No hassle.",
     "choose": "Choose files",
     "importing": "Opening files…",
     "dropHint": "or drag files here",
@@ -34,9 +34,9 @@
     "confirmText": "{{name}} and all its edits are removed from this tab and cannot be brought back. The original file on your device does not change."
   },
   "privacy": {
-    "badge": "Files are processed on your device, never uploaded",
+    "badge": "Your files never leave your device",
     "how": "How?",
-    "explanation": "This app runs entirely in your browser. Files are read straight from your device, processed in memory, and the result is downloaded back to your device. No server ever receives your documents."
+    "explanation": "Your documents stay yours. Papero opens and edits files right in your browser, then saves the result back to your device. Your files are never uploaded to our servers."
   },
   "password": {
     "title": "This PDF is password protected",

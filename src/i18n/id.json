@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "pdf-scan-like",
+    "name": "Papero",
     "language": {
       "label": "Bahasa",
       "switchTo": "Switch to English"
@@ -12,8 +12,8 @@
     "notifications": "Notifikasi"
   },
   "upload": {
-    "title": "Rapikan dokumen tanpa mengunggahnya",
-    "subtitle": "Pilih PDF atau foto dokumen, rapikan, lalu export. Semuanya diproses di perangkat Anda.",
+    "title": "Scan. Rapikan. Tanda\u00a0tangani. Beres.",
+    "subtitle": "Semua yang Anda perlukan agar dokumen tampil rapi, di satu tempat. Tanpa unggah, tanpa ribet.",
     "choose": "Pilih file",
     "importing": "Membuka file…",
     "dropHint": "atau tarik file ke sini",
@@ -34,9 +34,9 @@
     "confirmText": "{{name}} beserta semua editannya dihapus dari tab ini dan tidak bisa dikembalikan. File asli di perangkat Anda tidak berubah."
   },
   "privacy": {
-    "badge": "File diproses di perangkat Anda, tidak diunggah",
+    "badge": "File Anda tetap di perangkat ini",
     "how": "Caranya?",
-    "explanation": "Aplikasi ini berjalan sepenuhnya di browser. File dibaca langsung dari perangkat, diolah di memori, lalu hasilnya diunduh kembali ke perangkat Anda. Tidak ada server yang menerima dokumen Anda."
+    "explanation": "Dokumen Anda tetap milik Anda. Papero membuka dan mengolah file langsung di browser, lalu menyimpan hasilnya kembali ke perangkat Anda. File Anda tidak pernah diunggah ke server kami."
   },
   "password": {
     "title": "PDF ini dilindungi kata sandi",

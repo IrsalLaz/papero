@@ -55,6 +55,6 @@ test('explains HEIC photos the browser cannot open', async ({ page, browserName 
 
   await expect(page.getByText(/belum bisa membuka foto HEIC seperti IMG_0001\.HEIC/)).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Rapikan dokumen tanpa mengunggahnya' }),
+    page.getByRole('heading', { name: 'Scan. Rapikan. Tanda tangani. Beres.' }),
   ).toBeVisible();
 });

@@ -9,6 +9,7 @@ export interface SavedSignature {
   createdAt: number;
 }
 
+// The name predates Papero; changing it would lose the signatures people already saved.
 const DATABASE = 'pdf-scan-like';
 const STORE = 'signatures';
 

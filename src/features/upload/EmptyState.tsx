@@ -36,7 +36,7 @@ export function EmptyState() {
 
       <main className="flex flex-1 items-center justify-center px-4 pb-16">
         <div className="w-full max-w-lg text-center">
-          <h1 className="text-balance font-semibold text-3xl tracking-tight sm:text-4xl">
+          <h1 className="text-balance font-semibold text-4xl tracking-tight sm:text-5xl">
             {t('upload.title')}
           </h1>
           <p className="mt-3 text-pretty text-muted-foreground">{t('upload.subtitle')}</p>

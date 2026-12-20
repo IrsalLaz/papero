@@ -20,7 +20,7 @@ test('edits several documents in one session', async ({ page }) => {
   await openLibrary(page);
   await page.getByRole('button', { name: 'Dokumen baru' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Rapikan dokumen tanpa mengunggahnya' }),
+    page.getByRole('heading', { name: 'Scan. Rapikan. Tanda tangani. Beres.' }),
   ).toBeVisible();
   await uploadFiles(page, [photoOfSheetFile('ktp.png')]);
   await expect(page.getByText('Halaman 1 dari 1')).toBeVisible();

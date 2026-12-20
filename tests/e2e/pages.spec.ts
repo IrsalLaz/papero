@@ -85,6 +85,6 @@ test('returns to the start screen when the last page is deleted', async ({ page 
 
   await page.keyboard.press('Delete');
   await expect(
-    page.getByRole('heading', { name: 'Rapikan dokumen tanpa mengunggahnya' }),
+    page.getByRole('heading', { name: 'Scan. Rapikan. Tanda tangani. Beres.' }),
   ).toBeVisible();
 });

@@ -13,9 +13,9 @@ describe('EmptyState', () => {
   it('states the privacy promise next to the file picker', () => {
     render(<EmptyState />);
     expect(
-      screen.getByRole('heading', { name: 'Rapikan dokumen tanpa mengunggahnya' }),
+      screen.getByRole('heading', { name: 'Scan. Rapikan. Tanda\u00a0tangani. Beres.' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('File diproses di perangkat Anda, tidak diunggah')).toBeInTheDocument();
+    expect(screen.getByText('File Anda tetap di perangkat ini')).toBeInTheDocument();
   });
 
   it('imports the files the user picks', async () => {

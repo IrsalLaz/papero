@@ -3,7 +3,7 @@ import { expect, pdfFile, pngFile, test, uploadFiles } from './fixtures';
 test('imports a PDF and an image as pages', async ({ page }) => {
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Rapikan dokumen tanpa mengunggahnya' }),
+    page.getByRole('heading', { name: 'Scan. Rapikan. Tanda tangani. Beres.' }),
   ).toBeVisible();
 
   await uploadFiles(page, [
@@ -42,15 +42,13 @@ test('explains files it cannot open', async ({ page }) => {
   await expect(page.getByText('data.xlsx tidak didukung', { exact: false })).toBeVisible();
   await expect(page.getByText('rusak.docx tidak bisa dibuka', { exact: false })).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Rapikan dokumen tanpa mengunggahnya' }),
+    page.getByRole('heading', { name: 'Scan. Rapikan. Tanda tangani. Beres.' }),
   ).toBeVisible();
 });
 
 test('switches the interface to English', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Switch to English' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Tidy up documents without uploading them' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Scan. Clean. Sign. Done.' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
