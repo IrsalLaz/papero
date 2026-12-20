@@ -18,6 +18,7 @@ import {
 } from '@/core/annotate/geometry';
 import { assetUrl } from '@/core/document/assets';
 import type { Annotation, Page, Point, TextAnnotation } from '@/core/document/types';
+import { useZoomStore } from '@/features/editor/zoom-store';
 import { cn } from '@/lib/cn';
 import { selectAnnotation, setAnnotateMode, useAnnotateStore } from './annotate-store';
 import { addAnnotation, removeAnnotation, updateAnnotation } from './annotation-commands';
@@ -60,6 +61,16 @@ export function AnnotationLayer({ page, width, height, canvasRef }: AnnotationLa
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset only when the page changes
   useEffect(() => selectAnnotation(null), [page.id]);
 
+  // A second finger means zooming, so the first one was not drawing after all.
+  const pinching = useZoomStore((state) => state.pinching);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when a pinch starts
+  useEffect(() => {
+    if (!pinching) return;
+    setGesture(null);
+    const editing = page.edits.annotations.find((a) => a.id === store.editingId);
+    if (editing?.kind === 'text' && editing.text === '') finishEditing(editing);
+  }, [pinching]);
+
   function pointFrom(event: PointerEvent): Point {
     const rect = layerRef.current?.getBoundingClientRect();
     if (!rect) return { x: 0, y: 0 };
@@ -91,7 +102,7 @@ export function AnnotationLayer({ page, width, height, canvasRef }: AnnotationLa
   }
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || store.editingId) return;
+    if (event.button !== 0 || store.editingId || pinching) return;
     // Stops the follow-up mousedown from moving focus to the page body, which would blur a text
     // box created by this tap before the user can type in it.
     event.preventDefault();

@@ -48,6 +48,14 @@
     "unedited": "This page has no edits yet",
     "unavailable": "Close this tool to compare"
   },
+  "zoom": {
+    "label": "Zoom",
+    "area": "Zoomed page area",
+    "in": "Zoom in",
+    "out": "Zoom out",
+    "fit": "Fit to screen",
+    "reset": "Zoom {{percent}}%, reset to fit the screen"
+  },
   "pages": {
     "label": "Pages",
     "select": "Page {{number}}",

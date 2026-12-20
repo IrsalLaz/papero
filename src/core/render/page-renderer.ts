@@ -74,6 +74,28 @@ export function renderPage(
   return job;
 }
 
+/**
+ * Renders a page for zooming in, at exactly `width` device pixels or the photo's own size. The
+ * bitmap is the caller's to close: at tens of megabytes each, these must never pile up in the
+ * cache. Renders that are still waiting when `signal` aborts are skipped.
+ */
+export function renderSharpPage(
+  source: PageSource,
+  view: PageView,
+  width: number,
+  signal: AbortSignal,
+): Promise<ImageBitmap> {
+  return withSlot('high', async () => {
+    signal.throwIfAborted();
+    const natural = editedSize(source, view).width;
+    const target = source.kind === 'image' ? Math.min(width, Math.round(natural)) : width;
+    const canvas = await renderView(source, view, target);
+    const bitmap = await createImageBitmap(canvas);
+    releaseCanvas(canvas);
+    return bitmap;
+  });
+}
+
 /** Drops every cached bitmap, e.g. when the document is cleared. */
 export function clearRenderCache(): void {
   for (const bitmap of cache.values()) bitmap.close();

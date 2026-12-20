@@ -7,6 +7,8 @@ import { deletePageWithUndo, movePageBy, selectPageBy } from '@/features/pages/p
 import { TOOLS } from '@/features/tools/ToolBar';
 import { closeTool, toggleTool, useToolStore } from '@/features/tools/tool-store';
 import { canCompareWith, hasVisibleEdits, setOriginal, useCompareStore } from './compare-store';
+import { stepZoom } from './zoom';
+import { setZoom, useZoomStore } from './zoom-store';
 
 const NON_TEXT_INPUTS = new Set([
   'button',
@@ -76,7 +78,18 @@ export function useEditorShortcuts(): void {
         openExportDialog();
         return;
       }
-      if (command || event.shiftKey || isFormControl(event.target)) return;
+      if (command || isFormControl(event.target)) return;
+
+      // Before the Shift check: many keyboards type + with Shift. Ctrl with + or - stays with the
+      // browser, whose own zoom people rely on to read the interface.
+      if (!event.altKey && ['+', '=', '-', '0'].includes(event.key)) {
+        event.preventDefault();
+        const { zoom } = useZoomStore.getState();
+        if (event.key === '0') setZoom(1);
+        else setZoom(stepZoom(zoom, event.key === '-' ? -1 : 1));
+        return;
+      }
+      if (event.shiftKey) return;
 
       const selected = store.selectedPageId;
       if (event.altKey) {

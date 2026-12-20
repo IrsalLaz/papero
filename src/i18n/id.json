@@ -48,6 +48,14 @@
     "unedited": "Halaman ini belum diedit",
     "unavailable": "Tutup alat ini untuk membandingkan"
   },
+  "zoom": {
+    "label": "Zoom",
+    "area": "Area halaman yang diperbesar",
+    "in": "Perbesar",
+    "out": "Perkecil",
+    "fit": "Pas layar",
+    "reset": "Zoom {{percent}}%, kembalikan ke pas layar"
+  },
   "pages": {
     "label": "Daftar halaman",
     "select": "Halaman {{number}}",

@@ -1,8 +1,16 @@
-import { type KeyboardEvent, type PointerEvent, type RefObject, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDocumentStore } from '@/core/document/store';
 import type { Page, Point, Quad } from '@/core/document/types';
 import { FULL_QUAD, isFullQuad } from '@/core/geometry/quad';
+import { useZoomStore } from '@/features/editor/zoom-store';
 import { boundingBox, boxToQuad, moveCropCorner, movePerspectiveCorner } from './quad-editing';
 
 interface QuadEditorProps {
@@ -37,6 +45,14 @@ export function QuadEditor({ page, mode, aspect, width, height, canvasRef }: Qua
   const [loupe, setLoupe] = useState<Point | null>(null);
   const loupeRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+
+  // A second finger means zooming: put the corner back instead of dragging it along.
+  const pinching = useZoomStore((state) => state.pinching);
+  useEffect(() => {
+    if (!pinching) return;
+    setDraft(null);
+    setLoupe(null);
+  }, [pinching]);
 
   const committed = page.edits.quad ?? FULL_QUAD;
   const shown = draft ?? (mode === 'crop' ? boxToQuad(boundingBox(committed)) : committed);
