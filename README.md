@@ -149,10 +149,11 @@ To open the app on a phone on the same Wi-Fi network, add `--host` (for example,
 
 ## Hosting
 
-`pnpm build` produces a static site in `dist/` that can be hosted anywhere, such as Cloudflare, Vercel, or Netlify. The plan for the first free deployment is in [docs/deploy-plan.md](docs/deploy-plan.md) (in Indonesian).
+`pnpm build` produces a static site in `dist/` that can be hosted anywhere, such as Cloudflare, Vercel, or Netlify. The repository is set up for Cloudflare's free plan (`wrangler.jsonc` and `public/_headers`); the steps are in [docs/deploy-plan.md](docs/deploy-plan.md) (in Indonesian).
 
 - The Content Security Policy is added to `index.html` at build time.
-- `frame-ancestors` does not work in a `<meta>` tag, so set it as an HTTP header on your host: `Content-Security-Policy: frame-ancestors 'none'`.
+- `frame-ancestors` does not work in a `<meta>` tag, so it has to be an HTTP header: `Content-Security-Policy: frame-ancestors 'none'`. `public/_headers` sets it on Cloudflare; set it yourself on other hosts.
+- Serve `/assets/*` with `Cache-Control: public, max-age=31536000, immutable`, as `public/_headers` does. Open tabs rely on it to keep working after you deploy a new version.
 - `img-src` allows `data:` URLs: Word pages are drawn from SVG images, and Chrome only lets the app read those pixels when the SVG comes from a data URL. Data URLs never make a network request.
 
 ## License

@@ -124,7 +124,7 @@ Jika ada alat yang belum kompatibel dengan TypeScript 7, kunci di 6.0.x dan cata
 
 ```text
 src/
-  app/              # App: memilih layar awal atau editor
+  app/              # App: memilih layar (daftar dokumen, awal, editor); preload modul berat
   components/       # komponen bersama (AppMark, LanguageToggle)
     ui/             # primitive: Button, DropdownMenu, Toaster
   core/
@@ -186,7 +186,7 @@ pnpm tidak perlu dipasang global: jalankan `npx -y pnpm@12.16.1 <perintah>`. Unt
 3. **Proxy untuk pratinjau.** Pratinjau memakai salinan dengan sisi terpanjang ≤ 1600 px; resolusi penuh hanya saat export. Pengecualian: saat zoom, halaman yang terlihat dirender lebih tajam dengan batas 16 MP (8 MP di layar sentuh), tanpa masuk cache (`renderSharpPage`).
 4. **Deterministik.** Noise dan efek acak memakai PRNG ber-seed per halaman, sehingga pratinjau sama dengan hasil export.
 5. **Pertahankan vektor.** Halaman PDF tanpa edit geometri, filter, atau efek scan disalin apa adanya; anotasi ditulis sebagai objek PDF.
-6. **Lazy-load modul berat.** pdf.js dan docx-preview dimuat saat pertama dibutuhkan, bukan di bundle awal (JS awal ≤ 300 KB gzip).
+6. **Lazy-load modul berat.** pdf.js dan docx-preview dimuat saat pertama dibutuhkan, bukan di bundle awal (JS awal ≤ 300 KB gzip). Setelah dokumen pertama terbuka, semua modul diunduh di latar belakang agar tab tetap berfungsi setelah deploy baru. Modul lazy, worker, atau font baru wajib ditambahkan ke `src/app/preload-modules.ts`.
 7. **Satu dokumen aktif.** `useDocumentStore` selalu berisi dokumen yang terbuka; dokumen lain menunggu di `useLibraryStore`. Kode yang menulis ke dokumen setelah `await` (impor, deteksi tepi) wajib memakai `addPagesTo` atau `updateEditsIn` dengan id dokumennya, karena pengguna bisa sudah berpindah dokumen.
 8. **Kelola memori.** Panggil `mat.delete()` untuk setiap `cv.Mat`, `bitmap.close()` untuk `ImageBitmap`, dan `URL.revokeObjectURL()` setelah dipakai.
 

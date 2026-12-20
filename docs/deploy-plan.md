@@ -1,6 +1,6 @@
 # Rencana deploy
 
-Status: **rencana, belum dijalankan.** Info harga dan batas dicek 20 Desember 2026.
+Status: **kode siap (langkah 1 selesai), belum di-deploy.** Info harga dan batas dicek 20 Desember 2026.
 
 ## Keputusan
 
@@ -20,34 +20,13 @@ Biaya: **Rp0**. Satu-satunya biaya opsional adalah domain sendiri.
 
 ## Langkah
 
-### 1. Persiapan kode
+### 1. Persiapan kode (selesai)
 
-1. `public/_headers`:
+- **Header:** [public/_headers](../public/_headers) melarang aplikasi dibingkai situs lain dan membuat file di `/assets/` disimpan lama oleh browser, karena namanya memuat hash. `index.html` tetap diperiksa ulang tiap kunjungan (bawaan Cloudflare). Saat kamera langsung (F04) dibangun, ubah `camera=()` menjadi `camera=(self)`.
+- **Konfigurasi:** [wrangler.jsonc](../wrangler.jsonc) hanya menunjuk ke `dist/`, tanpa kode Worker.
+- **Tab lama tetap berfungsi setelah ada versi baru.** Setiap deploy menghapus file versi lama dari server, padahal modul export, pdf.js, dan Word baru diunduh saat dipakai. Tanpa penanganan, export di tab yang sudah terbuka gagal, dan memuat ulang halaman menghapus dokumennya. Sekarang semua modul (±1,1 MB terkompresi) diunduh di latar belakang begitu dokumen pertama terbuka ([preload-modules.ts](../src/app/preload-modules.ts)). Pengunjung yang tidak membuka dokumen tidak mengunduhnya.
 
-   ```text
-   /*
-     Content-Security-Policy: frame-ancestors 'none'
-     X-Content-Type-Options: nosniff
-     Referrer-Policy: no-referrer
-     Permissions-Policy: camera=(), microphone=(), geolocation=()
-
-   /assets/*
-     Cache-Control: public, max-age=31536000, immutable
-   ```
-
-   File di `/assets/` punya hash di namanya, jadi aman disimpan lama. `index.html` tetap diperiksa ulang tiap kunjungan (bawaan Cloudflare). Saat kamera langsung (F04) dibangun, ubah `camera=()` menjadi `camera=(self)`.
-
-2. `wrangler.jsonc`, tanpa kode Worker:
-
-   ```jsonc
-   {
-     "name": "pdf-scan-like",
-     "compatibility_date": "2026-12-20",
-     "assets": { "directory": "./dist" }
-   }
-   ```
-
-3. **Cegah export gagal setelah ada versi baru.** Modul export, pdf.js, dan Word baru diunduh saat dipakai. Bila versi baru dirilis saat tab pengguna masih terbuka, file lama sudah tidak ada di server: export gagal, dan memuat ulang halaman menghapus dokumennya. Solusi: unduh semua modul di latar belakang setelah aplikasi siap. Kerjakan ini **sebelum** rilis publik.
+Sudah diperiksa dengan `wrangler dev` dan `wrangler deploy --dry-run` di laptop. Tes `tests/e2e/deploy.spec.ts` mengganti versi di tengah sesi, lalu mengimpor PDF dan Word serta mengekspor.
 
 ### 2. Deploy pertama, manual
 
@@ -55,11 +34,13 @@ Dijalankan oleh pemilik repo, karena butuh akun Cloudflare:
 
 ```bash
 npx -y pnpm@12.16.1 build
-npx wrangler login
-npx wrangler deploy
+npx -y wrangler@4.176.0 login
+npx -y wrangler@4.176.0 deploy
 ```
 
-Hasilnya alamat `https://pdf-scan-like.<subdomain-akun>.workers.dev`. Cara ini tidak butuh GitHub, jadi cocok untuk mencoba dulu.
+Hasilnya alamat `https://pdf-scan-like.<subdomain-akun>.workers.dev`. Cara ini tidak butuh GitHub, jadi cocok untuk mencoba dulu. Wrangler butuh Node.js 22.19 atau lebih baru.
+
+Untuk mencoba di laptop dengan header yang sama seperti di Cloudflare, tanpa akun: `npx -y wrangler@4.176.0 dev`.
 
 ### 3. Verifikasi di alamat asli
 
@@ -73,7 +54,7 @@ Hasilnya alamat `https://pdf-scan-like.<subdomain-akun>.workers.dev`. Cara ini t
 
 1. Pemilik repo membuat repo GitHub (boleh privat), menambah remote, lalu push. Agen AI tidak melakukan ini (AGENTS §1.1).
 2. Di dashboard Cloudflare: Workers & Pages › `pdf-scan-like` › Settings › Builds › hubungkan repo.
-3. Branch produksi: `master`. Perintah build: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`. Perintah deploy: `npx wrangler deploy`.
+3. Branch produksi: `master`. Perintah build: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`. Perintah deploy: `npx -y wrangler@4.176.0 deploy`.
 
 Versi pnpm dibaca dari `packageManager` di `package.json`, dan Node.js 24 sudah menjadi bawaan. E2E tetap dijalankan di laptop sebelum push, atau nanti di GitHub Actions.
 
@@ -83,7 +64,7 @@ Tunggu nama produk. Setelah domain masuk ke Cloudflare, tambahkan lewat Settings
 
 ## Bila ada masalah
 
-`npx wrangler rollback`, atau pilih versi sebelumnya di dashboard (Deployments). Tidak ada data pengguna di server, jadi rollback selalu aman.
+`npx -y wrangler@4.176.0 rollback`, atau pilih versi sebelumnya di dashboard (Deployments). Tidak ada data pengguna di server, jadi rollback selalu aman.
 
 ## Yang perlu diputuskan sebelum rilis publik
 
