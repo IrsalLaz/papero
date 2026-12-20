@@ -87,7 +87,7 @@ docs(prd): clarify free edit scope
 
 Aplikasi web editor dokumen yang 100% berjalan di browser. Pengguna mengunggah PDF, gambar, atau Word; merapikan hasil foto/scan (crop, posisi, perspektif, rotate, distort, filter, efek noise ala scanner); menambah teks dan tanda tangan; lalu mengekspor ke PDF atau gambar. Target pengguna: pelajar/mahasiswa, pekerja kantoran, dan masyarakat umum. Detail lengkap ada di [PRD.md](PRD.md).
 
-Status saat ini: tahapan **M6 (Word, HEIC, dan pengerasan) selesai**; keenam tahapan MVP sudah dibangun. Berikutnya: hal yang tertunda di changelog M6 (autosave, PWA, uji Safari/Firefox). Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
+Status saat ini: tahapan **M7 (multi-dokumen dan tampilan) selesai**, di atas keenam tahapan MVP. Berikutnya: hal yang tertunda di changelog M7 (autosave, PWA, uji Safari/Firefox). Daftar tahapan ada di [PRD.md §10](PRD.md#10-rencana-rilis), dan ringkasan tiap tahapan di [docs/changelog/](docs/changelog/).
 
 ## 4. Stack
 
@@ -128,7 +128,7 @@ src/
   components/       # komponen bersama (AppMark, LanguageToggle)
     ui/             # primitive: Button, DropdownMenu, Toaster
   core/
-    document/       # model halaman, store + undo/redo, registry sumber biner
+    document/       # model halaman, store dokumen aktif + undo/redo, library dokumen lain, registry sumber biner
     pdf/            # pemuatan pdf.js, membuka PDF, kata sandi
     image/          # filter warna, efek scan (murni, tanpa DOM), ukuran gambar
     render/         # render halaman ke bitmap (cache LRU) dan rasterisasi halaman PDF
@@ -139,7 +139,8 @@ src/
     pipeline/       # renderView: render halaman dengan edit; klien image worker
   features/
     upload/         # layar awal, pemilih file, drop zone, impor, dialog kata sandi
-    editor/         # layout editor, top bar, tampilan halaman, shortcut
+    library/        # daftar dokumen, pindah/buat/hapus dokumen
+    editor/         # layout editor, top bar, tampilan halaman, zoom, sebelum/sesudah, shortcut
     pages/          # rail thumbnail, toolbar dan menu halaman
     export/         # dialog export dan build di latar belakang
     tools/          # toolbar, panel, crop/perspektif (QuadEditor), putar, posisi, filter, efek scan
@@ -182,11 +183,12 @@ pnpm tidak perlu dipasang global: jalankan `npx -y pnpm@12.16.1 <perintah>`. Unt
 
 1. **Non-destruktif.** Sumber asli tidak pernah diubah. Setiap edit disimpan sebagai parameter pada halaman dan dirender ulang dari sumber.
 2. **Thread UI tetap ringan.** Pemrosesan berat (warp, deteksi, filter, penyusunan PDF) berjalan di Web Worker. Gunakan transferable (`ArrayBuffer`, `ImageBitmap`) dan jangan menyalin buffer besar.
-3. **Proxy untuk pratinjau.** Pratinjau memakai salinan dengan sisi terpanjang ≤ 1600 px; resolusi penuh hanya saat export.
+3. **Proxy untuk pratinjau.** Pratinjau memakai salinan dengan sisi terpanjang ≤ 1600 px; resolusi penuh hanya saat export. Pengecualian: saat zoom, halaman yang terlihat dirender lebih tajam dengan batas 16 MP (8 MP di layar sentuh), tanpa masuk cache (`renderSharpPage`).
 4. **Deterministik.** Noise dan efek acak memakai PRNG ber-seed per halaman, sehingga pratinjau sama dengan hasil export.
 5. **Pertahankan vektor.** Halaman PDF tanpa edit geometri, filter, atau efek scan disalin apa adanya; anotasi ditulis sebagai objek PDF.
 6. **Lazy-load modul berat.** pdf.js dan docx-preview dimuat saat pertama dibutuhkan, bukan di bundle awal (JS awal ≤ 300 KB gzip).
-7. **Kelola memori.** Panggil `mat.delete()` untuk setiap `cv.Mat`, `bitmap.close()` untuk `ImageBitmap`, dan `URL.revokeObjectURL()` setelah dipakai.
+7. **Satu dokumen aktif.** `useDocumentStore` selalu berisi dokumen yang terbuka; dokumen lain menunggu di `useLibraryStore`. Kode yang menulis ke dokumen setelah `await` (impor, deteksi tepi) wajib memakai `addPagesTo` atau `updateEditsIn` dengan id dokumennya, karena pengguna bisa sudah berpindah dokumen.
+8. **Kelola memori.** Panggil `mat.delete()` untuk setiap `cv.Mat`, `bitmap.close()` untuk `ImageBitmap`, dan `URL.revokeObjectURL()` setelah dipakai.
 
 ## 8. Gaya kode
 
