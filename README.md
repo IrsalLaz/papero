@@ -149,7 +149,7 @@ To open the app on a phone on the same Wi-Fi network, add `--host` (for example,
 
 ## Hosting
 
-`pnpm build` produces a static site in `dist/` that can be hosted anywhere, such as Cloudflare Pages, Vercel, or Netlify.
+`pnpm build` produces a static site in `dist/` that can be hosted anywhere, such as Cloudflare, Vercel, or Netlify. The plan for the first free deployment is in [docs/deploy-plan.md](docs/deploy-plan.md) (in Indonesian).
 
 - The Content Security Policy is added to `index.html` at build time.
 - `frame-ancestors` does not work in a `<meta>` tag, so set it as an HTTP header on your host: `Content-Security-Policy: frame-ancestors 'none'`.
