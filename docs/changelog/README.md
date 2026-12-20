@@ -16,6 +16,7 @@ Terbaru di atas.
 
 | Tanggal selesai | Tahapan | Fase PRD | Ringkasan |
 | --- | --- | --- | --- |
+| 2026-12-20 | [M8 · Merek Papero dan persiapan deploy](2026-12-20-m8-merek-papero.md) | v1 | Nama, logo, warna, dan gaya bahasa Papero; konfigurasi hosting gratis |
 | 2026-12-20 | [M7 · Multi-dokumen dan tampilan](2026-12-20-m7-multi-dokumen-dan-tampilan.md) | v1 | Beberapa dokumen per sesi, toggle sebelum/sesudah, zoom 100–400%, hapus halaman dari thumbnail |
 | 2026-10-31 | [M6 · Word, HEIC, dan pengerasan](2026-10-31-m6-word-heic-dan-pengerasan.md) | MVP | Word dan HEIC, tes privasi, audit aksesibilitas, export 20 halaman 6,6 detik |
 | 2026-10-31 | [M5 · Anotasi dan tanda tangan](2026-10-31-m5-anotasi.md) | MVP | Teks, pena, stabilo, whiteout, tanda tangan; anotasi diekspor sebagai objek PDF asli |
