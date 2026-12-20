@@ -1,6 +1,7 @@
 import { FilePlus2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLibraryStore } from '@/core/document/library';
 import { importIntoDocument } from './import-into-document';
 
 function carriesFiles(event: DragEvent): boolean {
@@ -11,6 +12,7 @@ function carriesFiles(event: DragEvent): boolean {
 export function FileDropOverlay() {
   const { t } = useTranslation();
   const [active, setActive] = useState(false);
+  const startsNew = useLibraryStore((state) => state.activeId === null);
 
   useEffect(() => {
     // dragenter/dragleave fire for every child element, so count the nesting depth.
@@ -58,7 +60,7 @@ export function FileDropOverlay() {
     <div className="pointer-events-none fixed inset-3 z-40 grid place-items-center rounded-2xl border-2 border-accent border-dashed bg-accent-soft/85 backdrop-blur-sm">
       <p className="flex items-center gap-2 font-medium text-lg">
         <FilePlus2 aria-hidden className="size-5 text-accent" />
-        {t('upload.dropToAdd')}
+        {t(startsNew ? 'upload.dropToStart' : 'upload.dropToAdd')}
       </p>
     </div>
   );

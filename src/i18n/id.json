@@ -19,7 +19,19 @@
     "dropHint": "atau tarik file ke sini",
     "formats": "PDF, Word (.docx), JPG, PNG, WEBP, HEIC",
     "addMore": "Tambah file",
-    "dropToAdd": "Lepaskan untuk menambahkan file"
+    "dropToAdd": "Lepaskan untuk menambahkan file",
+    "dropToStart": "Lepaskan untuk membuat dokumen baru"
+  },
+  "library": {
+    "title": "Dokumen saya ({{count}})",
+    "open": "Dokumen saya",
+    "new": "Dokumen baru",
+    "sessionOnly": "Dokumen tersimpan selama tab ini terbuka. Export sebelum menutup atau memuat ulang halaman.",
+    "untitled": "Dokumen baru",
+    "delete": "Hapus dokumen {{name}}",
+    "deleteShort": "Hapus dokumen",
+    "confirmTitle": "Hapus dokumen ini?",
+    "confirmText": "{{name}} beserta semua editannya dihapus dari tab ini dan tidak bisa dikembalikan. File asli di perangkat Anda tidak berubah."
   },
   "privacy": {
     "badge": "File diproses di perangkat Anda, tidak diunggah",

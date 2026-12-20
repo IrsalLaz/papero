@@ -1,20 +1,36 @@
-import { FileUp, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, FileUp, LoaderCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppMark } from '@/components/AppMark';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { Button } from '@/components/ui/Button';
+import { useLibraryStore } from '@/core/document/library';
+import { showLibrary } from '@/features/library/document-commands';
 import { AddFilesButton } from './AddFilesButton';
 import { useImportStatus } from './import-into-document';
 import { PrivacyNote } from './PrivacyNote';
 
 export function EmptyState() {
   const { t } = useTranslation();
-  const importing = useImportStatus((state) => state.pending > 0);
-  const converting = useImportStatus((state) => state.converting);
+  const activeId = useLibraryStore((state) => state.activeId);
+  const importing = useLibraryStore((state) =>
+    state.documents.some((entry) => entry.id === state.activeId && entry.importing > 0),
+  );
+  const hasOthers = useLibraryStore((state) => state.documents.length > 1);
+  const converting = useImportStatus((state) =>
+    state.converting?.documentId === activeId ? state.converting : null,
+  );
 
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-4 py-3 sm:px-6">
-        <AppMark />
+        {hasOthers ? (
+          <Button variant="ghost" onClick={showLibrary}>
+            <ArrowLeft aria-hidden />
+            {t('library.open')}
+          </Button>
+        ) : (
+          <AppMark />
+        )}
         <LanguageToggle />
       </header>
 

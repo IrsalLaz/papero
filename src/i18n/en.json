@@ -19,7 +19,19 @@
     "dropHint": "or drag files here",
     "formats": "PDF, Word (.docx), JPG, PNG, WEBP, HEIC",
     "addMore": "Add files",
-    "dropToAdd": "Drop to add files"
+    "dropToAdd": "Drop to add files",
+    "dropToStart": "Drop to start a new document"
+  },
+  "library": {
+    "title": "My documents ({{count}})",
+    "open": "My documents",
+    "new": "New document",
+    "sessionOnly": "Documents are kept while this tab is open. Export before you close or reload the page.",
+    "untitled": "New document",
+    "delete": "Delete document {{name}}",
+    "deleteShort": "Delete document",
+    "confirmTitle": "Delete this document?",
+    "confirmText": "{{name}} and all its edits are removed from this tab and cannot be brought back. The original file on your device does not change."
   },
   "privacy": {
     "badge": "Files are processed on your device, never uploaded",

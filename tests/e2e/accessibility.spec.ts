@@ -140,6 +140,14 @@ test('every screen names its controls and meets contrast and target sizes', asyn
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Export dokumen' })).toBeVisible();
   await audit(page, 'export', { targets });
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Dokumen saya' }).click();
+  await expect(page.getByRole('heading', { name: /^Dokumen saya/ })).toBeVisible();
+  await audit(page, 'documents', { targets });
+  await page.getByRole('button', { name: 'Hapus dokumen surat.pdf' }).click();
+  await expect(page.getByRole('dialog', { name: 'Hapus dokumen ini?' })).toBeVisible();
+  await audit(page, 'delete document', { targets });
 });
 
 test('works with the keyboard alone', async ({ page }) => {
@@ -194,4 +202,8 @@ test('dark mode keeps text contrast', async ({ page }) => {
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Export dokumen' })).toBeVisible();
   expect(await lowContrastText(page), 'export').toEqual([]);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Dokumen saya' }).click();
+  await page.getByRole('button', { name: 'Hapus dokumen surat.pdf' }).click();
+  expect(await lowContrastText(page), 'documents').toEqual([]);
 });

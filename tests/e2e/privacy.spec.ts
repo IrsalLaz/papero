@@ -49,6 +49,13 @@ test('no request carries the file name or content through a full session', async
   await expect(download).toBeEnabled({ timeout: 30_000 });
   await Promise.all([page.waitForEvent('download'), download.click()]);
 
+  // Start a second document, then look at both in the list.
+  await page.getByRole('button', { name: 'Dokumen saya' }).click();
+  await page.getByRole('button', { name: 'Dokumen baru' }).click();
+  await uploadFiles(page, [pdfFile(`${FILE_STEM}-2.pdf`, [SECRET])]);
+  await page.getByRole('button', { name: 'Dokumen saya' }).click();
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(2);
+
   const leaks = requests.filter((request) => {
     const url = request.url();
     if (url.startsWith('blob:') || url.startsWith('data:')) return false;
