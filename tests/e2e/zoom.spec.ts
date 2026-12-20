@@ -100,12 +100,23 @@ test('places annotations correctly on a zoomed page', async ({ page }) => {
   const share = { x: (start.x - zoomed.x) / zoomed.width, y: (start.y - zoomed.y) / zoomed.height };
 
   await page.keyboard.press('0');
-  const fit = await boxOf(preview);
-  const annotation = await boxOf(page.locator('button[data-annotation-id]'));
-  expect((annotation.x - fit.x) / fit.width).toBeCloseTo(share.x, 2);
-  expect((annotation.y - fit.y) / fit.height).toBeCloseTo(share.y, 2);
-  // As a share: the tool panel grows once something is selected, so "fit" may be smaller now.
-  expect(annotation.width / fit.width).toBeCloseTo(60 / zoomed.width, 2);
+  await expect(page.getByRole('button', { name: /^Zoom 100%/ })).toBeVisible();
+  // Both boxes in one go: the tool panel grows once something is selected, which moves the page.
+  const shares = () =>
+    page.evaluate(() => {
+      const fit = document.querySelector('main canvas[role="img"]')?.getBoundingClientRect();
+      const box = document.querySelector('button[data-annotation-id]')?.getBoundingClientRect();
+      if (!fit || !box) throw new Error('not visible');
+      return [
+        (box.x - fit.x) / fit.width,
+        (box.y - fit.y) / fit.height,
+        box.width / fit.width,
+      ] as const;
+    });
+  const [x, y, width] = await shares();
+  expect(x).toBeCloseTo(share.x, 2);
+  expect(y).toBeCloseTo(share.y, 2);
+  expect(width).toBeCloseTo(60 / zoomed.width, 2);
 });
 
 test('pinching zooms the page and never leaves a pen stroke behind', async ({ page }, info) => {
