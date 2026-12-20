@@ -1,0 +1,6 @@
+{
+  // Static files only, no Worker code: see docs/deploy-plan.md.
+  "name": "pdf-scan-like",
+  "compatibility_date": "2026-12-20",
+  "assets": { "directory": "./dist" }
+}
