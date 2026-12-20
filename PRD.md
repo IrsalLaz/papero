@@ -90,7 +90,7 @@ flowchart LR
   O -. "lewati bila hasil sudah pas" .-> X
 ```
 
-Satu sesi boleh mencampur beberapa jenis file; semuanya digabung menjadi satu daftar halaman yang bisa diurutkan. Semua langkah berjalan di browser.
+Satu dokumen boleh mencampur beberapa jenis file; semuanya digabung menjadi satu daftar halaman yang bisa diurutkan. Satu sesi boleh berisi beberapa dokumen: "Dokumen baru" memulai lagi dari layar upload, dan daftar "Dokumen saya" dipakai untuk berpindah (F21). Semua langkah berjalan di browser.
 
 ### User stories
 
@@ -107,7 +107,7 @@ Satu sesi boleh mencampur beberapa jenis file; semuanya digabung menjadi satu da
 
 ## 5. Kebutuhan Fungsional
 
-MVP memuat 15 dari 20 fitur di bawah. Distort, kamera langsung, autosave, dan mode offline menyusul di v1, sedangkan OCR di v2.
+MVP memuat 15 dari 23 fitur di bawah. Distort, kamera langsung, autosave, dan mode offline menyusul di v1, sedangkan OCR di v2.
 
 Prioritas: **P0** = MVP, **P1** = v1, **P2** = v2.
 
@@ -133,6 +133,9 @@ Prioritas: **P0** = MVP, **P1** = v1, **P2** = v2.
 | F18 | Autosave lokal | Sesi tersimpan di perangkat dan pulih setelah tab tertutup. | P1 |
 | F19 | Mode offline (PWA) | Bisa dipasang ke home screen dan jalan tanpa internet. | P1 |
 | F20 | OCR | Teks hasil scan bisa dicari dan disalin. | P2 |
+| F21 | Multi-dokumen | Beberapa dokumen dalam satu sesi, masing-masing dengan halaman dan riwayat undo sendiri; hanya selama tab terbuka. | P1 |
+| F22 | Bandingkan sebelum/sesudah | Toggle untuk melihat halaman asli dan hasil edit. | P1 |
+| F23 | Zoom | Perbesar tampilan 100–400%, juga saat memotong dan memberi anotasi. | P1 |
 
 ### Kriteria penerimaan
 
@@ -175,7 +178,7 @@ Prioritas: **P0** = MVP, **P1** = v1, **P2** = v2.
 
 **Halaman dan export (F14–F16)**
 
-- Thumbnail bisa di-drag untuk mengurutkan; multi-select untuk hapus atau rotate massal.
+- Thumbnail bisa di-drag untuk mengurutkan; tombol hapus ada di tiap thumbnail, dengan "Urungkan". Multi-select untuk hapus atau rotate massal belum dibangun.
 - Export PDF: ukuran kertas (A4 sebagai default, F4/Folio, Letter, Asli), orientasi (Otomatis, Potret, Lanskap), dan kualitas (Kecil 150 DPI, Standar 200 DPI, Tinggi 300 DPI).
 - "Asli" mempertahankan ukuran halaman PDF. Foto tidak punya ukuran fisik, jadi dibuat selebar A4 dengan rasio aslinya.
 - Pada kertas A4/F4/Letter, isi halaman diskalakan agar muat dan diletakkan di tengah. Orientasi "Otomatis" mengikuti bentuk halamannya.
@@ -190,6 +193,13 @@ Prioritas: **P0** = MVP, **P1** = v1, **P2** = v2.
 - Autosave setiap perubahan (jeda 2 detik) ke penyimpanan lokal; saat dibuka lagi muncul tawaran "Lanjutkan dokumen terakhir?".
 - Menu menyediakan tombol "Hapus semua data di perangkat ini".
 
+**Dokumen dan tampilan (F21–F23)**
+
+- File yang masih dibaca masuk ke dokumen tempat file itu dipilih, walaupun pengguna sudah membuka dokumen lain.
+- Menghapus dokumen meminta konfirmasi, membebaskan memorinya, dan tidak bisa diurungkan. Daftar dokumen memberi tahu bahwa isinya hilang saat tab ditutup atau dimuat ulang.
+- "Sebelum" adalah halaman saat diunggah, tanpa crop dan filter otomatis. Toggle ini tidak masuk riwayat undo, tidak memengaruhi export, dan nonaktif saat alat Potong, Perspektif, Posisi, Anotasi, atau Tanda tangan terbuka.
+- Zoom lewat tombol, keyboard (+, -, 0), Ctrl+scroll, dan cubit dua jari; titik di bawah kursor atau jari tetap di tempatnya. Halaman dirender ulang agar tetap tajam.
+
 ## 6. Prinsip UI/UX
 
 Satu layar editor, satu tombol utama (Export), dan alat yang hanya muncul saat dibutuhkan; kebanyakan dokumen harus bisa diekspor tanpa membuka satu alat pun.
@@ -197,12 +207,12 @@ Satu layar editor, satu tombol utama (Export), dan alat yang hanya muncul saat d
 1. **Default yang cerdas.** Foto otomatis di-crop, diluruskan, dan diberi filter Kertas. Untuk kasus umum, pengguna langsung menekan Export.
 2. **Alur linear.** Upload → Edit → Export. Tombol Export selalu di kanan atas (desktop) atau kanan bawah (HP).
 3. **Toolbar kontekstual.** Maksimal 7 alat utama terlihat; pengaturan detail muncul di panel atau bottom sheet hanya untuk alat yang aktif.
-4. **Non-destruktif dan bisa dibandingkan.** Semua bisa di-undo; tekan-tahan kanvas untuk melihat versi asli.
+4. **Non-destruktif dan bisa dibandingkan.** Semua bisa di-undo; toggle Sebelum/Sesudah di kanan atas kanvas menampilkan versi asli.
 5. **Feedback instan.** Pratinjau real-time; proses lebih dari 1 detik menampilkan progress berketerangan, bukan spinner kosong.
 6. **Ramah sentuhan.** Target sentuh ≥ 44 px, pinch-zoom dan pan, kaca pembesar saat menarik titik.
 7. **Privasi terlihat.** Layar upload menampilkan "File diproses di perangkat Anda, tidak diunggah" beserta tautan penjelasan singkat.
 8. **Label, bukan hanya ikon.** Ikon selalu disertai teks pendek; bahasa Indonesia default, Inggris tersedia.
-9. **Aksesibel.** WCAG 2.2 AA, navigasi keyboard penuh, shortcut (C potong, P perspektif, R putar, F filter, S efek scan, T anotasi, G tanda tangan, L posisi di kertas), mode gelap.
+9. **Aksesibel.** WCAG 2.2 AA, navigasi keyboard penuh, shortcut (C potong, P perspektif, R putar, F filter, S efek scan, T anotasi, G tanda tangan, L posisi di kertas, B bandingkan, +/-/0 zoom), mode gelap.
 10. **Tanpa tutorial panjang.** Petunjuk kontekstual muncul sekali pada pemakaian pertama tiap alat dan bisa ditutup.
 
 **Gaya visual:** latar netral putih atau abu sangat muda, satu warna aksen, font sans (Inter, di-host sendiri), ikon garis (Lucide), grid spasi 8 px, tanpa iklan di sekitar kanvas.
@@ -380,6 +390,12 @@ MVP dibangun dalam 6 tahapan. Export dikerjakan di tahapan kedua agar alur uploa
 | M4 · Filter dan efek scan | Filter preset, brightness dan kontras, efek scan (noise) | F12, F13 |
 | M5 · Anotasi | Teks, pena, stabilo, whiteout, sisip gambar, tanda tangan | F10, F11 |
 | M6 · Word, HEIC, dan pengerasan | Upload Word, foto HEIC, tes privasi E2E, aksesibilitas, performa | F03, F02 (HEIC) |
+
+### Tahapan development v1
+
+| Tahapan | Isi | Fitur |
+| --- | --- | --- |
+| M7 · Multi-dokumen dan tampilan | Beberapa dokumen per sesi, hapus halaman dari thumbnail, toggle sebelum/sesudah, zoom | F21, F22, F23, F14 |
 
 ## 11. Risiko dan Pertanyaan Terbuka
 
