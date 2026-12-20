@@ -126,4 +126,8 @@ test('pinching zooms the page and never leaves a pen stroke behind', async ({ pa
   const area = await boxOf(page.getByRole('region', { name: 'Area halaman yang diperbesar' }));
   await pinch(page, { x: area.x + area.width / 2, y: area.y + area.height / 2 }, 80, 60);
   await expect(page.locator('[data-annotation-id]')).toHaveCount(0);
+
+  // Nor in the history: the import is the only step to undo.
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('button', { name: 'Pilih file' })).toBeVisible();
 });
