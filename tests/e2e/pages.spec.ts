@@ -29,6 +29,21 @@ test('duplicates and deletes pages from the page menu, with undo', async ({ page
   await expect(thumbnails).toHaveCount(4);
 });
 
+test('deletes a page straight from its thumbnail, with undo', async ({ page }, info) => {
+  const thumbnails = await openThreePages(page);
+
+  // Touch screens only show the button on the selected page; a mouse reveals it on any page.
+  if (info.project.name === 'mobile') await thumbnails.nth(1).click();
+  else await thumbnails.nth(1).hover();
+  await page.getByRole('button', { name: 'Hapus halaman 2' }).click();
+  await expect(thumbnails).toHaveCount(2);
+
+  const notifications = page.getByRole('region', { name: 'Notifikasi' });
+  await expect(notifications).toContainText('Halaman 2 dihapus');
+  await notifications.getByRole('button', { name: 'Urungkan' }).click();
+  await expect(thumbnails).toHaveCount(3);
+});
+
 test('reorders pages by dragging a thumbnail', async ({ page }) => {
   const thumbnails = await openThreePages(page);
   await thumbnails.nth(2).click();

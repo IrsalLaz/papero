@@ -23,6 +23,7 @@ import type { Page } from '@/core/document/types';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/cn';
 import { PageThumbnail } from './PageThumbnail';
+import { deletePageWithUndo } from './page-commands';
 
 export function PageRail({ className }: { className?: string }) {
   const { t } = useTranslation();
@@ -90,6 +91,7 @@ export function PageRail({ className }: { className?: string }) {
                 selected={page.id === selectedPageId}
                 size={thumbnailSize}
                 onSelect={() => selectPage(page.id)}
+                onDelete={() => deletePageWithUndo(page.id)}
               />
             ))}
           </ol>
@@ -105,6 +107,7 @@ interface SortablePageProps {
   selected: boolean;
   size: number;
   onSelect: () => void;
+  onDelete: () => void;
 }
 
 function SortablePage({ page, ...thumbnail }: SortablePageProps) {

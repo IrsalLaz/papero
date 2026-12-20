@@ -51,6 +51,7 @@
     "moveLater": "Move later",
     "duplicate": "Duplicate page",
     "delete": "Delete page",
+    "deleteNumber": "Delete page {{number}}",
     "deleted": "Page {{number}} deleted",
     "drag": {
       "start": "Picked up page {{number}}.",

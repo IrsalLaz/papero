@@ -51,6 +51,7 @@
     "moveLater": "Pindahkan ke berikutnya",
     "duplicate": "Gandakan halaman",
     "delete": "Hapus halaman",
+    "deleteNumber": "Hapus halaman {{number}}",
     "deleted": "Halaman {{number}} dihapus",
     "drag": {
       "start": "Halaman {{number}} diambil.",
