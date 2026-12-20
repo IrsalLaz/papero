@@ -4,9 +4,18 @@ A web app for tidying up photographed or scanned documents, signing them, and ex
 
 > `pdf-scan-like` is a working name; the product name is not final yet.
 
-## What it does
+| Before | After |
+| --- | --- |
+| ![A photo of a letter lying at an angle on a wooden table](docs/images/before.png) | ![The same letter, cropped, straightened and evenly lit](docs/images/after.png) |
+
+_The photo on the left becomes the page on the right as soon as you add it. The letter is made up._
+
+## Main features
 
 - **Opens** PDF (including password-protected ones), Word (.docx), JPG, PNG, WEBP, and HEIC files. Several files can be combined into one document.
+- **Works on several documents at once**: start a new document at any time and switch between them, each with its own pages and undo history.
+- **Compares before and after**: one switch shows the page as you uploaded it, next to the edited result.
+- **Zooms in** up to 400%, also while cropping, annotating, or signing.
 - **Tidies up photos automatically**: when you add a photo of a document, it is cropped to the paper's edges and given the Paper filter.
 - **Fixes the page**: crop, perspective correction (with automatic edge detection), rotate, straighten a tilted photo, and position the page on A4, F4, or Letter paper.
 - **Cleans up the colours** with the Original, Paper, White, Black & white, and Grey filters, plus brightness and contrast.
@@ -27,23 +36,75 @@ The interface is available in Indonesian and English and works on both phones an
 
 ## How to use it
 
-1. **Open files.** Click **Choose files** or drag files onto the page. Use **Add files** to append more files to the same document.
-2. **Pick a page** in the page strip, then choose a tool from the toolbar:
+### 1. Open your files
 
-   | Tool | Shortcut | Use it to |
-   | --- | --- | --- |
-   | Crop | `C` | Drag the corners to cut away the edges, with a free or fixed aspect ratio |
-   | Perspective | `P` | Drag four corners to the paper's edges, or use **Detect edges**, to straighten a photo taken at an angle |
-   | Rotate | `R` | Rotate in 90° steps, or straighten a slightly tilted photo |
-   | Filter | `F` | Choose a colour filter and adjust brightness and contrast |
-   | Scan effect | `S` | Make the page look like it came out of a scanner |
-   | Annotate | `T` | Add text, write with the pen, highlight, or cover something with whiteout |
-   | Signature | `G` | Draw or upload a signature, then place it on the page |
-   | Position | `L` | Set the margin and how the page fits on the paper (also in the page menu) |
+Click **Choose files** or drag files onto the page. Photos of a document are cropped, straightened, and cleaned up automatically; a notification lets you undo that.
 
-   Most tools offer **Apply to all pages**. Click **Done** or press `Esc` to close a tool.
-3. **Manage pages** from the page strip: drag a thumbnail (or long-press it on a touch screen) to reorder pages, or open its menu to move, duplicate, or delete it.
-4. **Export.** Click **Export** (or press `Ctrl+S`), choose PDF or images, the paper size, orientation, and quality, then click **Download**.
+![The start screen with the file picker](docs/images/start.png)
+
+Use **Add files** in the top bar to append more files to the document that is open.
+
+### 2. Edit a page
+
+Pick a page in the page strip, then choose a tool from the toolbar:
+
+| Tool | Shortcut | Use it to |
+| --- | --- | --- |
+| Crop | `C` | Drag the corners to cut away the edges, with a free or fixed aspect ratio |
+| Perspective | `P` | Drag four corners to the paper's edges, or use **Detect edges**, to straighten a photo taken at an angle |
+| Rotate | `R` | Rotate in 90° steps, or straighten a slightly tilted photo |
+| Filter | `F` | Choose a colour filter and adjust brightness and contrast |
+| Scan effect | `S` | Make the page look like it came out of a scanner |
+| Annotate | `T` | Add text, write with the pen, highlight, or cover something with whiteout |
+| Signature | `G` | Draw or upload a signature, then place it on the page |
+| Position | `L` | Set the margin and how the page fits on the paper (also in the page menu) |
+
+Filter, Scan effect, Rotate, and Position can be applied to all pages at once. Click **Done** or press `Esc` to close a tool.
+
+**Perspective:** put the four corners on the edges of the paper.
+
+![The perspective tool with a handle on each corner of the paper](docs/images/perspective.png)
+
+**Filter:** each option shows a preview of your own page.
+
+![The filter panel with five previews](docs/images/filter.png)
+
+**Signature:** draw one or upload a photo of one, then drag it into place.
+
+![A signature being placed on the page](docs/images/signature.png)
+
+### 3. Check the result
+
+- **Before / After**, at the top right of the page, switches between the page as you uploaded it and the edited result. It is off on pages without edits, and while a tool that draws on the page is open.
+- **Zoom**, at the top left, goes from fit to 400%. You can also pinch, or hold `Ctrl` and scroll. Click the percentage to fit the page on screen again.
+
+![A page at 300% zoom](docs/images/zoom.png)
+
+### 4. Manage pages
+
+- **Delete** a page with the bin on its thumbnail, or press `Delete`. A notification lets you undo it.
+- **Reorder** pages by dragging a thumbnail (long-press it on a touch screen).
+- Open the page menu (**⋮**) below the page to move or duplicate it.
+
+### 5. Export
+
+Click **Export** (or press `Ctrl+S`), choose PDF or images, the paper size, orientation, and quality, then click **Download**. The file size is shown before you download.
+
+![The export dialog](docs/images/export.png)
+
+### 6. Work on several documents
+
+Click **New document** to start over at the upload screen without losing the current document. **My documents** lists everything that is open in this tab. On a phone, tap the arrow at the top left to get to the list and its **New document** button.
+
+![The list of documents](docs/images/documents.png)
+
+Documents only live in this browser tab: **closing or reloading it removes them**, so export first.
+
+### On a phone
+
+The same tools sit at the bottom of the screen, within reach of your thumb.
+
+<img src="docs/images/phone.png" alt="The editor on a phone" width="280">
 
 ### Keyboard shortcuts
 
@@ -53,6 +114,9 @@ The interface is available in Indonesian and English and works on both phones an
 | `Ctrl+S` | Open the export dialog |
 | `Page Up` / `Page Down` | Previous / next page |
 | `Alt+↑` / `Alt+↓` | Move the selected page earlier / later |
+| `B` | Switch between before and after |
+| `+` / `-` / `0` | Zoom in / zoom out / fit to screen |
+| `Ctrl` + scroll | Zoom in or out at the cursor |
 | `Delete` | Delete the selected page, or the selected annotation while annotating |
 | `Esc` | Deselect an annotation, or close the active tool |
 
